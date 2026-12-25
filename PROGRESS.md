@@ -55,8 +55,8 @@
 - [ ] API: shipments
 - [x] API: custody (seal, pickup, relay, handover, failed handover, return)
 - [ ] API: COD, wallets, payouts, invoices
-- [ ] API: private network
-- [ ] API: branding
+- [x] API: private network
+- [x] API: branding
 - [ ] API: carrier capacity requests and overflow
 - [ ] API: partner point
 - [ ] API: verification and identity documents, encrypted with view log and retention
@@ -64,9 +64,9 @@
 - [ ] API: conversations, notifications, push tokens
 - [ ] API: safety (pause trip, block, share handover, safety report)
 - [ ] API: account deletion
-- [ ] API: company keys, test mode, team
-- [ ] API: signed webhooks with retries
-- [ ] API: CSV import with row errors
+- [x] API: company keys, test mode, team
+- [x] API: signed webhooks with retries
+- [x] API: CSV import with row errors
 - [ ] API: admin
 - [x] OpenAPI document at /api/docs
 - [ ] Live updates: SSE with polling fallback, LISTEN/NOTIFY on Postgres

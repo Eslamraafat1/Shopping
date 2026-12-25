@@ -6,10 +6,11 @@ import type { Auth } from '../auth';
 import { AppError } from '../errors';
 import { failure, json, match, once, type Endpoint } from './kit';
 import { commuterApi } from './people';
+import { companyApi } from './company';
 import { openApi } from './open';
 import { shippingApi } from './shipping';
 
-export const endpoints: readonly Endpoint[] = [...openApi, ...shippingApi, ...commuterApi];
+export const endpoints: readonly Endpoint[] = [...openApi, ...shippingApi, ...commuterApi, ...companyApi];
 const BASE = '/api/v1';
 const MAX_BODY = 256 * 1024;
 
