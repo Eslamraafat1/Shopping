@@ -16,6 +16,7 @@ export const reverse = (t: LedgerTransaction): LedgerTransaction =>
 export const accounts = {
   commuterCash: (id: string) => `commuter:${id}:cash_held`,
   commuterPayable: (id: string) => `commuter:${id}:payable`,
+  pointCash: (id: string) => `point:${id}:cash_held`,
   companyPayable: (id: string) => `company:${id}:payable`,
   pointPayable: (id: string) => `point:${id}:payable`,
   claimsReserve: 'platform:claims_reserve',

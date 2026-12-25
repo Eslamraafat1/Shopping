@@ -1,6 +1,7 @@
 import { index, jsonb, pgTable, text, uniqueIndex } from 'drizzle-orm/pg-core';
 import { createdAt, currency, id, instant, minor } from './_shared';
 import { companies } from './companies';
+import { points } from './geography';
 import { commuters } from './people';
 import { shipments } from './shipments';
 
@@ -8,7 +9,9 @@ export const codCollections = pgTable('cod_collections', {
   id: id(),
   shipmentId: text('shipment_id').notNull().unique().references(() => shipments.id),
   companyId: text('company_id').notNull().references(() => companies.id),
-  commuterId: text('commuter_id').notNull().references(() => commuters.id),
+  /** Exactly one of commuter and point holds the cash. */
+  commuterId: text('commuter_id').references(() => commuters.id),
+  pointId: text('point_id').references(() => points.id),
   amount: minor('amount').notNull(),
   currency: currency(),
   status: text('status', { enum: ['held', 'deposited', 'reconciled'] }).notNull().default('held'),

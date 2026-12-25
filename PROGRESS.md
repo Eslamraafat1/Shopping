@@ -29,7 +29,7 @@
 - [x] Drizzle schema: incidents, claims, disputes, ratings, messages, notifications
 - [x] Drizzle schema: API keys, webhooks, leads, testimonials, audit
 - [ ] PGlite fallback and Postgres driver, single instance per process
-- [ ] Migrations
+- [x] Migrations
 - [ ] Seed: deterministic demo data, refuses production
 - [ ] Better Auth: email and password
 - [ ] Better Auth: phone OTP, hashed, expiring, rate limited, dev driver refuses production
@@ -45,7 +45,7 @@
 - [x] Engine: custody
 - [x] Engine: settlement
 - [x] Engine: risk signals
-- [ ] Shipment state machine with logged transitions
+- [x] Shipment state machine with logged transitions
 - [x] Double-entry append-only ledger
 - [x] Phone normalisation and Cairo daylight saving helpers
 - [ ] API: conventions (errors, validation, cursor pagination, idempotency)

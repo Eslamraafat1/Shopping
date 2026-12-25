@@ -89,7 +89,7 @@ describe('ledger and settlement', () => {
   const s = { id: 's', companyId: 'co', currency: 'EGP', cod: 60_000, companyPrice: 5000, platformFee: 1000,
     payouts: [{ commuterId: 'a', amount: 2000 }, { commuterId: 'b', amount: 1700 }], pointFees: [{ pointId: 'p', amount: 300 }] };
   it('ends with everyone paid and the platform holding its fee', () => {
-    const t = [cashCollected(s, 'b')!, settleShipment(s), cashDeposited('1', 'b', 60_000, 'EGP'), payOut('1', accounts.companyPayable('co'), 55_000, 'EGP'),
+    const t = [cashCollected(s, accounts.commuterCash('b'))!, settleShipment(s), cashDeposited('1', accounts.commuterCash('b'), 60_000, 'EGP'), payOut('1', accounts.companyPayable('co'), 55_000, 'EGP'),
       payOut('2', accounts.commuterPayable('a'), 2000, 'EGP'), payOut('3', accounts.commuterPayable('b'), 1700, 'EGP'), payOut('4', accounts.pointPayable('p'), 300, 'EGP')];
     const b = balances(t);
     expect([...b.values()].reduce((x, y) => x + y, 0)).toBe(0);

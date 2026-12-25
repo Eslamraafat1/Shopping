@@ -17,15 +17,19 @@ async function run(name) {
   const start = Date.now();
   let out = '';
   const code = await new Promise((done) => {
-    const child = spawn(process.execPath, args, { env: { ...process.env, FORCE_COLOR: '0' } });
+    const child = spawn(process.execPath, args, { env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0' } });
     child.stdout.on('data', (d) => { out += d; });
     child.stderr.on('data', (d) => { out += d; });
     child.on('close', done);
   });
-  if (code !== 0) failed = true;
+  // eslint-disable-next-line no-control-regex
+  out = out.replace(/\u001b\[[0-9;]*m/g, '');
   const summary = out.split('\n').filter((l) => /^\s*(Test Files|Tests)\s/.test(l)).map((l) => l.trim()).join(' | ');
-  console.log(`${code === 0 ? 'PASS' : 'FAIL'} ${name} ${((Date.now() - start) / 1000).toFixed(1)}s ${summary}`);
-  if (code !== 0) console.log(out.slice(-6000));
+  // A test run that reports no tests is a failure, not a pass.
+  const ok = code === 0 && (!args.some((a) => a.includes('vitest')) || /Tests\s+\d+ passed/.test(summary));
+  if (!ok) failed = true;
+  console.log(`${ok ? 'PASS' : 'FAIL'} ${name} ${((Date.now() - start) / 1000).toFixed(1)}s ${summary}`);
+  if (!ok) console.log(out.slice(-6000));
 }
 const queue = [...wanted];
 await Promise.all([0, 1].map(async () => { while (queue.length) await run(queue.shift()); }));

@@ -15,7 +15,7 @@ const failure = async (p: Promise<unknown>): Promise<string> => {
 };
 
 describe('ledger in the database', () => {
-  const t = cashDeposited('d1', 'c1', 5000, 'EGP');
+  const t = cashDeposited('d1', accounts.commuterCash('c1'), 5000, 'EGP');
   it('posts once, however often it is retried', async () => {
     expect(await h.db.transaction((tx) => post(tx, t))).toBe(true);
     expect(await h.db.transaction((tx) => post(tx, t))).toBe(false);

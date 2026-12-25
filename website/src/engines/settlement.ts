@@ -9,18 +9,18 @@ export type SettledShipment = {
 };
 const lines = (l: LedgerLine[]): LedgerLine[] => l.filter((x) => x.amount !== 0);
 
-/** The commuter who hands the parcel over now holds the company's cash. */
-export function cashCollected(s: SettledShipment, commuterId: string): LedgerTransaction | null {
+/** Whoever hands the parcel over, a commuter or a point, now holds the company's cash. */
+export function cashCollected(s: Pick<SettledShipment, 'id' | 'companyId' | 'currency' | 'cod'>, cashAccount: string): LedgerTransaction | null {
   if (s.cod === 0) return null;
   return balanced({ key: `cod:${s.id}`, kind: 'cod_collected', currency: s.currency, lines: [
-    { account: a.commuterCash(commuterId), amount: s.cod }, { account: a.companyPayable(s.companyId), amount: -s.cod },
+    { account: cashAccount, amount: s.cod }, { account: a.companyPayable(s.companyId), amount: -s.cod },
   ] });
 }
 
-export function cashDeposited(key: string, commuterId: string, amount: number, currency: string): LedgerTransaction {
+export function cashDeposited(key: string, cashAccount: string, amount: number, currency: string): LedgerTransaction {
   if (amount <= 0) throw new RangeError('A deposit must be positive');
   return balanced({ key: `deposit:${key}`, kind: 'cash_deposited', currency, lines: [
-    { account: a.bank, amount }, { account: a.commuterCash(commuterId), amount: -amount },
+    { account: a.bank, amount }, { account: cashAccount, amount: -amount },
   ] });
 }
 
