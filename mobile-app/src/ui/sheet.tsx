@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useT } from '@/lib/t';
+import { Dir } from './dir';
 import { IconButton } from './kit';
 import { Hx } from './text';
 import { useTheme } from './theme';
@@ -11,7 +12,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   const { c } = useTheme(), { t, l } = useT(), { bottom, top } = useSafeAreaInsets();
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
-      <View dir={l === 'ar' ? 'rtl' : 'ltr'} style={{ flex: 1 }}>
+      <Dir to={l === 'ar' ? 'rtl' : 'ltr'} style={{ flex: 1 }}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, justifyContent: 'flex-end', paddingTop: top + 40 }}>
           <Pressable accessibilityLabel={t('اقفل', 'Close')} onPress={onClose} style={{ position: 'absolute', top: 0, bottom: 0, start: 0, end: 0, backgroundColor: 'rgba(26,11,23,0.62)' }} />
           <View accessibilityViewIsModal style={{ maxHeight: '100%', backgroundColor: c.bg, borderTopStartRadius: 18, borderTopEndRadius: 18, borderTopWidth: 9, borderColor: c.mango }}>
@@ -19,7 +20,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
             <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingTop: 8, paddingBottom: bottom + 24, gap: 18 }}>{children}</ScrollView>
           </View>
         </KeyboardAvoidingView>
-      </View>
+      </Dir>
     </Modal>
   );
 }

@@ -13,7 +13,7 @@ export const HIT = 58;
 type Style = StyleProp<ViewStyle>;
 /** Everything that can be pressed gives way a little under the thumb. */
 export function Press({ children, style, down = true, onPress, ...rest }: Omit<PressableProps, 'style' | 'children'> & { children: ReactNode; style?: Style; down?: boolean }) {
-  return <Pressable accessibilityRole="button" {...rest} onPress={onPress ? (e) => { buzz('press'); onPress(e); } : null} style={({ pressed }) => [style, pressed && down ? { transform: [{ translateY: 2 }], opacity: 0.86 } : null]}>{children}</Pressable>;
+  return <Pressable accessibilityRole="button" {...rest} onPress={onPress ? (e) => { buzz('press'); onPress(e); } : undefined} style={({ pressed }) => [style, pressed && down ? { transform: [{ translateY: 2 }], opacity: 0.86 } : null]}>{children}</Pressable>;
 }
 /** Work in progress: the dot rides along its line. */
 export function Riding({ width = 64, color, dot }: { width?: number; color?: string; dot?: string }) {

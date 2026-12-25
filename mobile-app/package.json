@@ -22,9 +22,16 @@
     "check": "npm run typecheck && npm run lint && npm run test && npm run contract:check"
   },
   "dependencies": {
+    "@better-auth/expo": "1.7.32",
+    "@expo-google-fonts/changa": "0.4.2",
+    "@expo-google-fonts/vazirmatn": "0.4.1",
     "@expo/metro-runtime": "~58.0.19",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@shopify/react-native-skia": "2.14.0",
+    "@tanstack/query-async-storage-persister": "5.108.9",
+    "@tanstack/react-query": "5.108.9",
+    "@tanstack/react-query-persist-client": "5.108.9",
+    "better-auth": "1.7.32",
     "expo": "~58.1.5",
     "expo-asset": "~58.0.21",
     "expo-build-properties": "~58.0.12",
@@ -32,7 +39,9 @@
     "expo-clipboard": "~58.0.4",
     "expo-constants": "~58.0.16",
     "expo-crypto": "~58.0.9",
+    "expo-dev-client": "~58.0.23",
     "expo-device": "~58.0.5",
+    "expo-file-system": "~58.0.18",
     "expo-font": "~58.0.12",
     "expo-haptics": "~58.0.8",
     "expo-image": "~58.0.19",
@@ -61,23 +70,15 @@
     "react-native-svg": "15.16.0",
     "react-native-web": "~0.21.4",
     "react-native-worklets": "0.13.3",
-    "better-auth": "1.7.32",
-    "@better-auth/expo": "1.7.32",
-    "@tanstack/react-query": "5.108.9",
-    "@tanstack/react-query-persist-client": "5.108.9",
-    "@tanstack/query-async-storage-persister": "5.108.9",
-    "zod": "4.6.7",
-    "@expo-google-fonts/changa": "0.4.2",
-    "@expo-google-fonts/vazirmatn": "0.4.1",
-    "expo-file-system": "~58.0.18",
-    "expo-dev-client": "~58.0.23"
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "typescript": "~6.0.3",
+    "@types/node": "^24.19.5",
     "@types/react": "~19.3.4",
     "eslint": "9.39.5",
     "eslint-config-expo": "~58.0.4",
-    "vitest": "5.1.2",
-    "sharp": "0.35.6"
+    "sharp": "0.35.6",
+    "typescript": "~6.0.3",
+    "vitest": "5.1.2"
   }
 }
