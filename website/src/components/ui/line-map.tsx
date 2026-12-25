@@ -2,6 +2,7 @@
 import { useEffect, useRef } from 'react';
 import { useTheme } from 'next-themes';
 import type { GeoJSONSource, Map as Maplibre, Marker } from 'maplibre-gl';
+import type { Feature } from 'geojson';
 import { calm } from '@/lib/motion';
 import { useT } from '@/lib/t';
 
@@ -19,7 +20,7 @@ export default function LineMap({ line, points, colour = '#ffa91f', className = 
       if (g.getRTLTextPluginStatus() === 'unavailable') void g.setRTLTextPlugin('/vendor/rtl-text.js', true).catch(() => undefined);
       draw.current = () => {
         if (!m.isStyleLoaded()) return; const { line: pts, points: ps, colour: c, onPick: pick } = data.current, co = pts.map((p) => [p.lng, p.lat] as [number, number]);
-        const shape = (n: number): GeoJSON.Feature => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: co.length < 2 ? [] : part(co, n) } });
+        const shape = (n: number): Feature => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: co.length < 2 ? [] : part(co, n) } });
         if (!m.getSource('line')) { m.addSource('line', { type: 'geojson', data: shape(0) }); m.addLayer({ id: 'line-edge', type: 'line', source: 'line', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#2b0f25', 'line-width': 15 } }); m.addLayer({ id: 'line', type: 'line', source: 'line', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c, 'line-width': 9 } }); }
         m.setPaintProperty('line', 'line-color', c); cancelAnimationFrame(raf.current); const src = m.getSource('line') as GeoJSONSource;
         if (calm() || co.length < 2) src.setData(shape(1)); else { const t0 = performance.now(), step = (t: number) => { const k = Math.min(1, (t - t0) / 1100); src.setData(shape(1 - Math.pow(1 - k, 3))); if (k < 1) raf.current = requestAnimationFrame(step); }; raf.current = requestAnimationFrame(step); }

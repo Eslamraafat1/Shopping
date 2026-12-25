@@ -68,6 +68,7 @@ export const pictures: Picture[] = [
 
   p('world', 'city-morning', 'A Cairo-like street in the morning: old apartment blocks with laundry, a microbus, a bus and people walking to work.', 'شارع الصبح: عمارات وغسيل وميكروباص وأتوبيس وناس رايحة شغلها', 'A morning street with apartment blocks, laundry, a microbus, a bus and people heading to work'),
   p('world', 'last-stop', 'A student has dozed off on a train at night, a parcel on the seat beside him.', 'راكب نام في العربية بالليل وجنبه طرد', 'A passenger who dozed off in a night train beside a parcel'),
+  p('world', 'fare-bus', 'Inside a microbus seen from the back seat: four rows of passengers from behind, the driver at the wheel, coloured beads over the windscreen, a sunny street ahead.', 'جوه الميكروباص من الكنبة اللي ورا: صفوف ركاب من ضهرهم والسواق قدام', 'Inside a microbus from the back seat, rows of passengers from behind and the driver ahead', { size: [2000, 1200] }),
   p('world', 'turnstile', 'Four turnstiles with coloured tops; a woman passes through with a ticket.', 'بوابات تذاكر ملونة وواحدة معدّية منها', 'Coloured turnstiles with a woman passing through'),
   p('world', 'help-window', 'A smiling clerk in a plum headscarf waves from a wooden ticket window.', 'موظفة مبتسمة بتسلّم من شباك الاستعلامات', 'A smiling clerk waving from an enquiry window'),
 ];

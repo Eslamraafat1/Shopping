@@ -194,3 +194,10 @@
 .map-ring { width: 30px; height: 30px; background: #fff; border: 8px solid #2b0f25; } .map-dot { width: 18px; height: 18px; background: #ffa91f; border: 4px solid #2b0f25; } .map-shop { width: 24px; height: 24px; background: #1fa9d6; border: 5px solid #2b0f25; border-radius: 6px; }
 button.map-mark { cursor: pointer; } button.map-mark::after { content: ''; position: absolute; inset: -12px; }
 .maplibregl-ctrl-attrib { font-size: 11px; }
+
+/* A tool that swaps in late must not stand between the pin and its stage. */
+.late-stage > .contents-ish, .late-stage > .contents-ish > * { display: contents; }
+.late-stage > .contents-ish > .stage { display: flex; }
+[data-motion='on'] .late-stage.pinned .stage { position: sticky; top: var(--head); height: calc(100svh - var(--head) - var(--dock, 0px)); overflow: hidden; }
+/* The escalator on devices that skip live 3D: the same stairs, drawn. */
+.stairs { background: linear-gradient(#0000 62%, #2b0f2533) , conic-gradient(from 90deg at 5.5rem 3.4rem, #0000 25%, #6a1b5226 0) 50% 50% / 5.5rem 3.4rem; }

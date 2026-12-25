@@ -3,14 +3,9 @@ import { createRoot } from 'react-dom/client';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { ease, mix, span } from '../stage';
+import { figures, type Figure } from './figures';
 
 type State = { p: number };
-interface Figure { hold: boolean; skirt: boolean; geometry: THREE.BufferGeometry }
-async function figures(): Promise<Figure[]> {
-  const raw = await (await fetch('/models/crowd.bin')).arrayBuffer(), n = new DataView(raw).getUint32(0, true), start = 4 + n;
-  const head = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 4, n))) as { hold: boolean; skirt: boolean; v: number; i: number; pos: number; nor: number; col: number; idx: number }[];
-  return head.map((h) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Int16Array(raw, start + h.pos, h.v * 3), 3, false)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(raw, start + h.nor, h.v * 3), 3, true)); g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(raw, start + h.col, h.v * 3), 3, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(raw, start + h.idx, h.i), 1)); return { hold: h.hold, skirt: h.skirt, geometry: g }; });
-}
 /** The same lines as the rendered still, so one becomes the other. */
 const lanes: [number, number][][] = [
   [[-19, 3.2], [-4.6, 3.2], [-1.2, -0.2], [4, -0.2], [7.4, -3.6], [19, -3.6]], [[-19, -3.4], [-6.4, -3.4], [-3, 0], [0.8, 3.8], [19, 3.8]], [[-8.8, -17], [-8.8, -5.4], [-4.4, -1], [-4.4, 9]], [[8.8, -17], [8.8, -1.6], [4.6, 2.6], [4.6, 9]], [[1.8, -17], [1.8, -4.4], [-1.6, -1], [-1.6, 9]],

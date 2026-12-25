@@ -11,6 +11,7 @@ const list: Record<string, { size: [number, number]; ar: string; en: string; tri
   ...Object.fromEntries(['sit-a', 'sit-b', 'sit-c'].map((n) => [`cut-${n}`, { size: [760, 900] as [number, number], ar: 'مجسّم راكب قاعد', en: 'Clay figure of a seated commuter', trim: true }])),
   'cut-bag': { size: [1200, 1200], ar: 'شنطة ضهر', en: 'A backpack' }, 'cut-bag-xray': { size: [1200, 1200], ar: 'الشنطة تحت الأشعة', en: 'The backpack seen by a scanner' },
   'cut-parcel': { size: [1100, 860], ar: 'طرد كرتون', en: 'A cardboard parcel' }, 'cut-tape': { size: [1100, 860], ar: 'شريط الطرد', en: 'The tape on the parcel' },
+  ...Object.fromEntries(['a', 'b', 'c', 'd'].map((n) => [`cut-hand-${n}`, { size: [520, 760] as [number, number], ar: 'إيد ممدودة', en: 'An open hand', trim: true }])),
   'cut-microbus': { size: [1500, 760], ar: 'ميكروباص', en: 'A microbus', trim: true }, 'cut-van': { size: [1500, 760], ar: 'عربية بيضا', en: 'A white van', trim: true },
 };
 async function main() {

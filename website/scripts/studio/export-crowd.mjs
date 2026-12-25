@@ -16,7 +16,7 @@ const r = await studio.page(async () => {
     const all = []; g.traverse((o) => { if (o.isMesh) all.push(o); });
     for (const o of all) {
       let geo = o.geometry.clone().applyMatrix4(o.matrixWorld); for (const k of Object.keys(geo.attributes)) if (k !== 'position') geo.deleteAttribute(k);
-      geo = weld(geo); const n = geo.attributes.position.count, keep = Math.max(40, Math.round(n * 0.2)); if (n > 120) geo = await new SimplifyModifier().modify(geo, n - keep);
+      geo = weld(geo); const n = geo.attributes.position.count, keep = Math.max(40, Math.round(n * 0.12)); if (n > 120) geo = await new SimplifyModifier().modify(geo, n - keep);
       const flat = geo.index ? geo.toNonIndexed() : geo, p = flat.attributes.position, col = (o.material.color ?? new THREE.Color('#888')).clone();
       for (let k = 0; k < p.count; k++) { v.fromBufferAttribute(p, k); P.push(v.x, v.y, v.z); C.push(col.r, col.g, col.b); }
     }

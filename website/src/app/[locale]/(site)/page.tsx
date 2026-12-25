@@ -1,18 +1,33 @@
-import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { Logo } from '@/components/brand/logo';
+import type { Metadata } from 'next';
+import { setRequestLocale } from 'next-intl/server';
 import type { Locale } from '@/config/brand';
+import { BagStation } from '@/components/home/bag';
+import { CarriagesStation } from '@/components/home/carriages';
+import { CrowdStation } from '@/components/home/crowd';
+import { EscalatorStation } from '@/components/home/escalator';
+import { FareStation } from '@/components/home/fare';
+import { JunctionStation } from '@/components/home/junction';
+import { LastStation } from '@/components/home/last';
+import { NameStation } from '@/components/home/name';
+import { RaceStation } from '@/components/home/race';
+import { SealStation } from '@/components/home/seal';
+import { SignalStation } from '@/components/home/signal';
+import { Strip } from '@/components/home/strip';
+import { TicketsStation } from '@/components/home/tickets';
+import { TripStation } from '@/components/home/trip';
+import { TunnelStation } from '@/components/home/tunnel';
+import { WeaveStation } from '@/components/home/weave';
+import { tFor } from '@/lib/pair';
 
-export default async function Home({ params }: { params: Promise<{ locale: Locale }> }) {
-  const { locale } = await params;
-  setRequestLocale(locale);
-  const t = await getTranslations('Home');
+type Props = { params: Promise<{ locale: Locale }> };
+export async function generateMetadata({ params }: Props): Promise<Metadata> { const t = tFor((await params).locale); return { title: { absolute: t('بالمرّة: شحن مع ناس ماشية في نفس السكة', 'Belmarra: deliveries with people already going that way') }, description: t('بالمرّة شبكة توصيل من ناس بتتحرك كل يوم. اكسب من مشوارك العادي، أو ابعت أوردراتك باسم براندك مع حد متحقّق منه رايح نفس الاتجاه.', 'Belmarra is a delivery network made of people who travel every day. Earn on your normal trip, or send your orders under your own brand with a verified person going the same way.') }; }
+export default async function Home({ params }: Props) {
+  const l = (await params).locale; setRequestLocale(l);
   return (
-    <main className="tiles relative isolate flex min-h-dvh flex-col overflow-hidden px-5 py-6 md:px-12">
-      <Logo locale={locale} />
-      <div className="my-auto max-w-5xl py-16">
-        <h1 className="text-[clamp(2.75rem,9vw,8rem)] font-extrabold">{t('title')}</h1>
-        <p className="mt-10 max-w-2xl bg-bg py-2 text-lg text-ink-muted md:mt-14 md:text-xl">{t('lead')}</p>
-      </div>
-    </main>
+    <div className="home">
+      <CrowdStation l={l} /><SignalStation l={l} /><BagStation l={l} /><TunnelStation l={l} /><TripStation l={l} /><TicketsStation l={l} /><CarriagesStation l={l} /><NameStation l={l} />
+      <RaceStation l={l} /><EscalatorStation l={l} /><JunctionStation l={l} /><SealStation l={l} /><WeaveStation l={l} /><FareStation l={l} /><LastStation l={l} />
+      <Strip />
+    </div>
   );
 }

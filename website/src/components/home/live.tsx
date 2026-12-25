@@ -8,7 +8,7 @@ export interface Ctx { l: Locale; rtl: boolean; t: (ar: string, en: string) => s
 export type Mount = (section: HTMLElement, ctx: Ctx) => (() => void) | Promise<() => void>;
 const scenes = {
   crowd: () => import('./crowd/live'), signal: () => import('./signal/live'), bag: () => import('./bag/live'), tunnel: () => import('./tunnel/live'), tickets: () => import('./tickets/live'), carriages: () => import('./carriages/live'),
-  race: () => import('./race/live'), escalator: () => import('./escalator/live'), seal: () => import('./seal/live'), last: () => import('./last/live'),
+  race: () => import('./race/live'), escalator: () => import('./escalator/live'), seal: () => import('./seal/live'), fare: () => import('./fare/live'),
 } satisfies Record<string, () => Promise<{ default: Mount }>>;
 
 /** The section is already complete HTML. When it comes near, its own small script arrives and brings it to life; when motion is turned off it is put back. */

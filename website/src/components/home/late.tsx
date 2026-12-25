@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 
-const tools = { trip: () => import('./trip/tool'), studio: () => import('./name/studio'), junction: () => import('./junction/board'), weave: () => import('./weave/loom'), fare: () => import('./fare/bus'), last: () => import('./last/finale') } satisfies Record<string, () => Promise<{ default: ComponentType }>>;
+const tools = { trip: () => import('./trip/tool'), studio: () => import('./name/studio'), junction: () => import('./junction/board'), weave: () => import('./weave/loom'), last: () => import('./last/finale') } satisfies Record<string, () => Promise<{ default: ComponentType }>>;
 /** Shows the server's version until the visitor is near, then swaps in the working one at the same size. */
 export function Late({ tool, children }: { tool: keyof typeof tools; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null), [Tool, set] = useState<ComponentType | null>(null);
