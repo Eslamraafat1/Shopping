@@ -29,6 +29,13 @@
       "when": 1798163482990,
       "tag": "0003_otp_codes",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798165139107,
+      "tag": "0004_stores",
+      "breakpoints": true
     }
   ]
 }

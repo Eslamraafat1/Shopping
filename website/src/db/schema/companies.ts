@@ -141,3 +141,28 @@ export const webhookDeliveries = pgTable('webhook_deliveries', {
   nextAttemptAt: instant('next_attempt_at').notNull().defaultNow(),
   createdAt: createdAt(),
 }, (t) => [index('webhook_deliveries_due_idx').on(t.status, t.nextAttemptAt), index('webhook_deliveries_company_idx').on(t.companyId)]);
+
+/** A shop connected to a company. Its orders become draft shipments. */
+export const storeConnections = pgTable('store_connections', {
+  id: id(),
+  companyId: text('company_id').notNull().references(() => companies.id, { onDelete: 'cascade' }),
+  kind: text('kind', { enum: ['shopify', 'woocommerce'] }).notNull(),
+  shopDomain: text('shop_domain').notNull(),
+  secretCipher: text('secret_cipher').notNull(),
+  originPointId: text('origin_point_id').notNull().references(() => points.id),
+  category: text('category').notNull(),
+  active: boolean('active').notNull().default(true),
+  createdAt: createdAt(),
+}, (t) => [index('store_connections_company_idx').on(t.companyId)]);
+
+export const storeOrders = pgTable('store_orders', {
+  id: id(),
+  connectionId: text('connection_id').notNull().references(() => storeConnections.id, { onDelete: 'cascade' }),
+  companyId: text('company_id').notNull().references(() => companies.id, { onDelete: 'cascade' }),
+  externalId: text('external_id').notNull(),
+  number: text('number').notNull(),
+  status: text('status', { enum: ['drafted', 'needs_attention'] }).notNull(),
+  problem: text('problem'),
+  shipmentId: text('shipment_id'),
+  createdAt: createdAt(),
+}, (t) => [uniqueIndex('store_orders_unique').on(t.connectionId, t.externalId), index('store_orders_company_idx').on(t.companyId)]);

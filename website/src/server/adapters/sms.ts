@@ -24,4 +24,5 @@ const twilio: SmsSender = {
   },
 };
 
+export { twilio };
 export const sms = (): SmsSender => (process.env.SMS_DRIVER === 'twilio' ? twilio : consoleSms);

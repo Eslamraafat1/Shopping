@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, gt, inArray, ne, sql } from 'drizzle-orm';
 import type { Database, Tx } from '@/db/client';
 import {
-  availability, blocks, codCollections, commuters, companies, custodyRecords, incidents, matchOffers, networkMembers, partnerShops,
+  availability, blocks, codCollections, commuters, companies, custodyRecords, incidents, matchOffers, networkMembers, notifications, partnerShops,
   points, pricingRules, plans, privateNetworks, seals, shipmentEvents, shipmentLegs, shipments, subscriptions, tripInstances,
   trustEvents, trustLevels, trips, webhookDeliveries, webhooks, workPreferences,
 } from '@/db/schema';
@@ -294,6 +294,10 @@ async function writeOffers(tx: Tx, leg: Leg, matches: Match[], now: number): Pro
     legId: leg.id, shipmentId: leg.shipmentId, commuterId: m.commuterId, tripInstanceId: m.tripId, scoreBp: Math.round(m.score * 100), addedMinutes: m.addedMinutes,
     payout: leg.payout, reasons: m.reasons, pickupAt: new Date(m.pickupAt), dropoffAt: new Date(m.dropoffAt), expiresAt: new Date(Math.min(now + 2 * HOUR, m.pickupAt - 5 * MINUTE)),
   }))).onConflictDoNothing().returning({ id: matchOffers.id });
+  if (rows.length > 0) {
+    const people = await tx.select({ userId: commuters.userId }).from(commuters).where(inArray(commuters.id, matches.map((m) => m.commuterId)));
+    await tx.insert(notifications).values(people.map((p) => ({ userId: p.userId, kind: 'offer', data: { shipmentId: leg.shipmentId } })));
+  }
   if (rows.length > 0) await tx.update(shipmentLegs).set({ status: 'offered' }).where(eq(shipmentLegs.id, leg.id));
   return rows.length;
 }

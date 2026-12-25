@@ -1,0 +1,1 @@
+export function startMock(port?: number): Promise<{ url: string; calls: { method: string; path: string; headers: Record<string, string>; body: string }[]; files: Map<string, Buffer>; fail: number[]; close: () => Promise<void> }>;

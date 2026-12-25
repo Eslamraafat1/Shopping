@@ -5,7 +5,7 @@ import { auditLogs, commuters, identityDocuments, incidents, ledgerEntries, matc
 import { accounts } from '@/engines/ledger';
 import { defaultPricing } from '@/engines/pricing';
 import { loadUserActor, type UserActor } from '@/server/actor';
-import { useStore } from '@/server/adapters/storage';
+import { setStore } from '@/server/adapters/storage';
 import * as C from '@/server/company';
 import { balanceOf, post } from '@/server/ledger';
 import * as O from '@/server/operations';
@@ -22,9 +22,9 @@ const person = async (id: string): Promise<UserActor> => { await h.db.insert(use
 beforeAll(async () => {
   h = await testDb(); w = await buildWorld(h.db);
   shop = await w.company('shop'); admin = await w.staff('admin'); finance = await w.staff('finance'); support = await w.staff('support');
-  useStore({ put: async (k, d) => { files.set(k, Buffer.from(d)); }, get: async (k) => files.get(k) ?? null, remove: async (k) => { files.delete(k); } });
+  setStore({ put: async (k, d) => { files.set(k, Buffer.from(d)); }, get: async (k) => files.get(k) ?? null, remove: async (k) => { files.delete(k); } });
 });
-afterAll(() => { useStore(null); return h.close(); });
+afterAll(() => { setStore(null); return h.close(); });
 
 describe('becoming a commuter', () => {
   let me: UserActor, photo: string;

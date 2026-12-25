@@ -4,6 +4,7 @@ import { drafts, idempotencyKeys, jobRuns, matchOffers, otpCodes, rateLimits, sh
 import { MINUTE } from '@/engines/time';
 import { invoiceMonth, refreshReliability } from './growth';
 import { deleteExpiredIdentity } from './people';
+import { pushDue } from './push';
 import { dispatch } from './shipments';
 import { planTripInstances } from './trips';
 import { deliverWebhooks } from './webhooks';
@@ -29,6 +30,7 @@ export const jobs = {
     return { parcels: waiting.length, offers };
   } },
   'webhooks': { every: 1, run: (db: Database, now: number) => deliverWebhooks(db, now) },
+  'push': { every: 1, run: (db: Database, now: number) => pushDue(db, now) },
   'invoices': { every: 24 * 60, run: async (db: Database, now: number) => ({ invoices: await invoiceMonth(db, now) }) },
   'reliability': { every: 60, run: async (db: Database) => ({ updated: await refreshReliability(db) }) },
   'clean': { every: 60, run: async (db: Database, now: number) => {

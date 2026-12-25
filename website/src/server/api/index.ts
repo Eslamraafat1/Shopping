@@ -8,12 +8,13 @@ import { failure, json, match, once, type Endpoint } from './kit';
 import { commuterApi } from './people';
 import { accountApi } from './account';
 import { companyApi } from './company';
+import { connectionsApi } from './connections';
 import { growthApi } from './growth';
 import { openApi } from './open';
 import { operationsApi } from './operations';
 import { shippingApi } from './shipping';
 
-export const endpoints: readonly Endpoint[] = [...openApi, ...shippingApi, ...commuterApi, ...companyApi, ...accountApi, ...operationsApi, ...growthApi];
+export const endpoints: readonly Endpoint[] = [...openApi, ...shippingApi, ...commuterApi, ...companyApi, ...accountApi, ...operationsApi, ...growthApi, ...connectionsApi];
 const BASE = '/api/v1';
 const MAX_BODY = 256 * 1024;
 const MAX_PHOTO_BODY = 12 * 1024 * 1024;
