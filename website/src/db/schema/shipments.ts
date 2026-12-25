@@ -41,6 +41,10 @@ export const shipments = pgTable('shipments', {
   policySnapshot: jsonb('policy_snapshot').$type<Record<string, unknown>>().notNull().default({}),
   testMode: boolean('test_mode').notNull().default(false),
   isDemo: boolean('is_demo').notNull().default(false),
+  confirmedAt: instant('confirmed_at'),
+  /** When a company's own network stopped being enough and the open network was asked. */
+  overflowedAt: instant('overflowed_at'),
+  recipientNotifiedAt: instant('recipient_notified_at'),
   deliveredAt: instant('delivered_at'),
   settledAt: instant('settled_at'),
   createdAt: createdAt(),

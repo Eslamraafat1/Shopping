@@ -4,6 +4,7 @@ import { shipments } from '@/db/schema';
 import { createShipmentSchema, handoverSchema, sealSchema } from '@/contract/shipments';
 import { shipmentStates } from '@/engines/shipment-state';
 import { requireCompany } from '../actor';
+import { requirePhoto } from '../photos';
 import { AppError } from '../errors';
 import * as S from '../shipments';
 import { endpoint, idParams } from './kit';
@@ -38,7 +39,7 @@ export const shippingApi = [
   endpoint({ method: 'POST', path: '/shipments/{id}/cancel', tag: 'Shipments', summary: 'Cancel before pickup', access: 'user_or_key', params: idParams,
     handler: async (c, i) => companyShipmentView(await S.cancelShipment(c.db, c.actor, i.params.id)) }),
   endpoint({ method: 'POST', path: '/shipments/{id}/seal', tag: 'Custody', summary: 'Record the photo and the numbered seal', access: 'user_or_key', params: idParams, body: sealSchema,
-    handler: async (c, i) => shipmentView(await S.sealShipment(c.db, c.actor, i.params.id, i.body, c.now)) }),
+    handler: async (c, i) => shipmentView(await (async () => { await requirePhoto(i.body.photoKey, c.actor); return S.sealShipment(c.db, c.actor, i.params.id, i.body, c.now); })()) }),
   endpoint({ method: 'POST', path: '/shipments/{id}/handover', tag: 'Custody', summary: 'Pass the parcel to the next party', access: 'user_or_key', params: idParams, body: handoverSchema,
     handler: async (c, i) => shipmentView(await S.recordHandover(c.db, c.actor, i.params.id, i.body, c.now)) }),
   endpoint({ method: 'GET', path: '/shipments/{id}/code', tag: 'Custody', summary: 'The code this party shows at the next handover', access: 'user_or_key', params: idParams,

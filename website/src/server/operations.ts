@@ -1,6 +1,6 @@
 import { and, asc, count, desc, eq, gte, ilike, inArray, isNotNull, ne, or, sql } from 'drizzle-orm';
 import type { Database } from '@/db/client';
-import { areas, auditLogs, capacityRequests, carrierCompanies, claims, codCollections, commuters, companies, countries, custodyRecords, disputes, identityDocuments, incidents, leads, ledgerAccounts, ledgerEntries, matchOffers, partnerShops, payouts, points, pricingRules, shipmentEvents, shipmentLegs, shipments, testimonials, tripInstances, trustEvents, trustLevels, users } from '@/db/schema';
+import { areas, auditLogs, capacityRequests, carrierCompanies, claims, codCollections, commuters, companies, countries, custodyRecords, conversations, lines, messages, plans, settings, disputes, identityDocuments, incidents, leads, ledgerAccounts, ledgerEntries, matchOffers, partnerShops, payouts, points, pricingRules, shipmentEvents, shipmentLegs, shipments, testimonials, tripInstances, trustEvents, trustLevels, users } from '@/db/schema';
 import { accounts, reverse } from '@/engines/ledger';
 import { matchOne } from '@/engines/matching';
 import { priceShipment, type PricingRule } from '@/engines/pricing';
@@ -8,7 +8,7 @@ import { payOut } from '@/engines/settlement';
 import { isStaff, requireCompany, requireStaff, type Actor } from './actor';
 import { AppError } from './errors';
 import { balanceOf, post } from './ledger';
-import { matcherInputs } from './shipments';
+import { matcherInputs, workPolicies } from './shipments';
 
 const by = (a: Actor): string | null => (a.kind === 'user' ? a.userId : null);
 const log = (db: Pick<Database, 'insert'>, a: Actor, action: string, targetKind: string, targetId: string | null, data: Record<string, unknown> = {}) => db.insert(auditLogs).values({ actorId: by(a), action, targetKind, targetId, data });
@@ -194,6 +194,13 @@ const tables = {
   balances: { who: ['finance'], run: (db: Database) => db.select({ account: ledgerAccounts.key, balance: sql<string>`coalesce(sum(${ledgerEntries.amount}), 0)` }).from(ledgerAccounts).leftJoin(ledgerEntries, eq(ledgerEntries.accountKey, ledgerAccounts.key)).groupBy(ledgerAccounts.key).orderBy(asc(ledgerAccounts.key)) },
   pricing: { who: ['finance'], run: (db: Database) => db.select().from(pricingRules).orderBy(desc(pricingRules.createdAt)).limit(50) },
   'trust-levels': { who: [], run: (db: Database) => db.select().from(trustLevels).orderBy(asc(trustLevels.level)) },
+  areas: { who: ['support'], run: (db: Database) => db.select().from(areas).orderBy(asc(areas.slug)) },
+  lines: { who: ['support'], run: (db: Database) => db.select().from(lines).orderBy(asc(lines.slug)) },
+  plans: { who: ['finance'], run: (db: Database) => db.select().from(plans).orderBy(asc(plans.monthlyPrice)) },
+  shops: { who: ['support'], run: (db: Database) => db.select({ id: partnerShops.id, pointId: partnerShops.pointId, nameAr: points.nameAr, nameEn: points.nameEn, operator: users.email, shelfCapacity: partnerShops.shelfCapacity, status: partnerShops.status }).from(partnerShops).innerJoin(points, eq(points.id, partnerShops.pointId)).innerJoin(users, eq(users.id, partnerShops.operatorUserId)) },
+  support: { who: ['support'], run: (db: Database) => db.select({ id: conversations.id, subject: conversations.subject, status: conversations.status, createdAt: conversations.createdAt, last: sql<string>`(select body from ${messages} m where m.conversation_id = ${conversations.id} order by m.created_at desc limit 1)` }).from(conversations).where(eq(conversations.kind, 'support')).orderBy(desc(conversations.createdAt)).limit(200) },
+  documents: { who: ['support'], run: (db: Database, q: string) => db.select({ id: identityDocuments.id, commuterId: identityDocuments.commuterId, kind: identityDocuments.kind, status: identityDocuments.status, createdAt: identityDocuments.createdAt, deleteAfter: identityDocuments.deleteAfter }).from(identityDocuments).where(q ? eq(identityDocuments.commuterId, q) : undefined).orderBy(desc(identityDocuments.createdAt)).limit(200) },
+  capacity: { who: ['support'], run: (db: Database) => db.select({ id: capacityRequests.id, company: companies.name, areaAr: areas.nameAr, areaEn: areas.nameEn, startsOn: capacityRequests.startsOn, endsOn: capacityRequests.endsOn, dailyVolume: capacityRequests.dailyVolume, coveredDaily: capacityRequests.coveredDaily, status: capacityRequests.status }).from(capacityRequests).innerJoin(companies, eq(companies.id, capacityRequests.companyId)).innerJoin(areas, eq(areas.id, capacityRequests.areaId)).orderBy(desc(capacityRequests.createdAt)).limit(200) },
   countries: { who: [], run: (db: Database) => db.select().from(countries).orderBy(asc(countries.code)) },
   leads: { who: ['support'], run: (db: Database) => db.select().from(leads).orderBy(desc(leads.createdAt)).limit(200) },
   testimonials: { who: ['support'], run: (db: Database) => db.select().from(testimonials).orderBy(desc(testimonials.createdAt)).limit(200) },
@@ -206,4 +213,118 @@ export const adminTables = Object.keys(tables) as (keyof typeof tables)[];
 export async function adminList(db: Database, actor: Actor, table: keyof typeof tables, q = ''): Promise<unknown[]> {
   requireStaff(actor, ...tables[table].who);
   return tables[table].run(db, q.replace(/[%_\\]/g, '\\$&'));
+}
+
+// ---------- what the owner edits ----------
+export async function analytics(db: Database, actor: Actor, now = Date.now()) {
+  requireStaff(actor, 'support', 'finance');
+  const since = new Date(now - 30 * 86_400_000);
+  const day = (c: unknown) => sql<string>`to_char(${c} at time zone 'Africa/Cairo', 'YYYY-MM-DD')`;
+  const [created, delivered, revenue, byCategory, relay, people] = await Promise.all([
+    db.select({ day: day(shipments.createdAt).as('day'), n: count() }).from(shipments).where(gte(shipments.createdAt, since)).groupBy(sql`day`).orderBy(sql`day`),
+    db.select({ day: day(shipments.deliveredAt).as('day'), n: count(), onTime: sql<number>`count(*) filter (where ${shipments.deliveredAt} <= ${shipments.deadline})::int` }).from(shipments).where(gte(shipments.deliveredAt, since)).groupBy(sql`day`).orderBy(sql`day`),
+    db.select({ day: day(ledgerEntries.createdAt).as('day'), n: sql<string>`-sum(${ledgerEntries.amount})` }).from(ledgerEntries).where(and(eq(ledgerEntries.accountKey, accounts.revenue), gte(ledgerEntries.createdAt, since))).groupBy(sql`day`).orderBy(sql`day`),
+    db.select({ category: shipments.category, n: count() }).from(shipments).where(gte(shipments.createdAt, since)).groupBy(shipments.category).orderBy(desc(count())),
+    db.select({ n: sql<number>`count(distinct ${shipmentLegs.shipmentId})::int` }).from(shipmentLegs).where(eq(shipmentLegs.position, 1)),
+    db.select({ status: commuters.status, n: count() }).from(commuters).groupBy(commuters.status),
+  ]);
+  return { created, delivered, revenue: revenue.map((r) => ({ day: r.day, amount: Number(r.n) })), byCategory, relayParcels: relay[0]!.n, commuters: Object.fromEntries(people.map((p) => [p.status, p.n])) };
+}
+export async function savePoint(db: Database, actor: Actor, id: string, v: Omit<typeof points.$inferInsert, 'id'>) {
+  requireStaff(actor, 'support');
+  const [p] = id === 'new' ? await db.insert(points).values(v).returning() : await db.update(points).set(v).where(eq(points.id, id)).returning();
+  if (!p) throw new AppError('not_found');
+  await log(db, actor, id === 'new' ? 'point.created' : 'point.changed', 'point', p.id, { ...v });
+  return p;
+}
+export async function saveArea(db: Database, actor: Actor, id: string, v: Partial<typeof areas.$inferInsert> & { slug: string; nameAr: string; nameEn: string; lat: number; lng: number }) {
+  requireStaff(actor);
+  const [city] = await db.select({ id: areas.cityId }).from(areas).limit(1);
+  const [a] = id === 'new' ? await db.insert(areas).values({ ...v, cityId: v.cityId ?? city!.id }).returning() : await db.update(areas).set(v).where(eq(areas.id, id)).returning();
+  if (!a) throw new AppError('not_found');
+  await log(db, actor, 'area.saved', 'area', a.id, { ...v });
+  return a;
+}
+export async function saveLine(db: Database, actor: Actor, id: string, v: { nameAr: string; nameEn: string; published: boolean; content: { ar: string; en: string } | null }) {
+  requireStaff(actor);
+  // A page with nothing to say must not reach a search engine.
+  if (v.published && (!v.content || v.content.ar.length < 200 || v.content.en.length < 200)) throw new AppError('invalid', { field: 'content', reason: 'too_short_to_publish' });
+  const [l] = await db.update(lines).set({ ...v, updatedAt: new Date() }).where(eq(lines.id, id)).returning();
+  if (!l) throw new AppError('not_found');
+  await log(db, actor, 'line.saved', 'line', id, { published: v.published });
+  return l;
+}
+export async function savePlan(db: Database, actor: Actor, id: string, v: { nameAr: string; nameEn: string; monthlyPrice: number; discountBp: number; active: boolean }) {
+  requireStaff(actor, 'finance');
+  const [p] = await db.update(plans).set(v).where(eq(plans.id, id)).returning();
+  if (!p) throw new AppError('not_found');
+  await log(db, actor, 'plan.saved', 'plan', id, v);
+  return p;
+}
+export async function saveTestimonial(db: Database, actor: Actor, id: string, v: Omit<typeof testimonials.$inferInsert, 'id' | 'createdAt'>) {
+  requireStaff(actor, 'support');
+  if (v.published && !v.consentNote) throw new AppError('invalid', { field: 'consentNote', reason: 'consent_required' });
+  const [t] = id === 'new' ? await db.insert(testimonials).values(v).returning() : await db.update(testimonials).set(v).where(eq(testimonials.id, id)).returning();
+  if (!t) throw new AppError('not_found');
+  await log(db, actor, 'testimonial.saved', 'testimonial', t.id, { published: v.published ?? false });
+  return t;
+}
+export async function deleteTestimonial(db: Database, actor: Actor, id: string): Promise<void> {
+  requireStaff(actor, 'support');
+  if ((await db.delete(testimonials).where(eq(testimonials.id, id)).returning({ id: testimonials.id })).length === 0) throw new AppError('not_found');
+  await log(db, actor, 'testimonial.deleted', 'testimonial', id);
+}
+export async function saveCountry(db: Database, actor: Actor, code: string, v: { live: boolean; transportModes: string[]; identityDocuments: string[] }) {
+  requireStaff(actor);
+  const [c] = await db.update(countries).set(v).where(eq(countries.code, code)).returning();
+  if (!c) throw new AppError('not_found');
+  await log(db, actor, 'country.saved', 'country', code, v);
+  return c;
+}
+export async function setLeadStatus(db: Database, actor: Actor, id: string, status: 'new' | 'contacted' | 'closed') {
+  requireStaff(actor, 'support');
+  const [l] = await db.update(leads).set({ status }).where(eq(leads.id, id)).returning();
+  if (!l) throw new AppError('not_found');
+  return { id, status: l.status };
+}
+/** Suspending is reversible and always made by a person. */
+export async function suspendUser(db: Database, actor: Actor, id: string, suspended: boolean) {
+  requireStaff(actor);
+  if (id === by(actor)) throw new AppError('forbidden', { reason: 'own_account' });
+  const [u] = await db.update(users).set({ suspendedAt: suspended ? new Date() : null }).where(eq(users.id, id)).returning();
+  if (!u) throw new AppError('not_found');
+  await log(db, actor, suspended ? 'user.suspended' : 'user.restored', 'user', id);
+  return { id, suspendedAt: u.suspendedAt };
+}
+export async function saveShop(db: Database, actor: Actor, i: { pointId: string; operatorEmail: string; shelfCapacity: number; status: 'applied' | 'active' | 'paused' }) {
+  requireStaff(actor, 'support');
+  const [u] = await db.select({ id: users.id }).from(users).where(eq(users.email, i.operatorEmail.toLowerCase()));
+  if (!u) throw new AppError('invalid', { field: 'operatorEmail' });
+  const row = { operatorUserId: u.id, shelfCapacity: i.shelfCapacity, status: i.status };
+  const [s] = await db.insert(partnerShops).values({ pointId: i.pointId, ...row }).onConflictDoUpdate({ target: partnerShops.pointId, set: row }).returning();
+  await db.update(points).set({ kind: 'partner_shop' }).where(eq(points.id, i.pointId));
+  await log(db, actor, 'shop.saved', 'partner_shop', s!.id, row);
+  return s!;
+}
+export async function readSettings(db: Database, actor: Actor) {
+  requireStaff(actor, 'support', 'finance');
+  const rows = await db.select().from(settings);
+  return { ...Object.fromEntries(rows.map((r) => [r.key, r.value])), work_policies: await workPolicies(db) };
+}
+export async function saveSetting(db: Database, actor: Actor, key: string, value: unknown) {
+  requireStaff(actor);
+  await db.insert(settings).values({ key, value, updatedBy: by(actor) }).onConflictDoUpdate({ target: settings.key, set: { value, updatedBy: by(actor), updatedAt: new Date() } });
+  await log(db, actor, 'setting.saved', 'setting', key, { value });
+  return value;
+}
+/** The control-room map: where parcels wait and where people travel, by area. */
+export async function networkMap(db: Database, actor: Actor, now = Date.now()) {
+  requireStaff(actor, 'support', 'finance');
+  const [all, waiting, moving, trips_] = await Promise.all([
+    db.select({ id: areas.id, slug: areas.slug, nameAr: areas.nameAr, nameEn: areas.nameEn, lat: areas.lat, lng: areas.lng, live: areas.live }).from(areas),
+    db.select({ id: points.areaId, n: count() }).from(shipments).innerJoin(points, eq(points.id, shipments.originPointId)).where(eq(shipments.state, 'matching')).groupBy(points.areaId),
+    db.select({ id: points.areaId, n: count() }).from(shipments).innerJoin(points, eq(points.id, shipments.destinationPointId)).where(inArray(shipments.state, ['picked_up', 'in_transit', 'ready_for_handover'])).groupBy(points.areaId),
+    db.execute(sql`select t.from_area_id as "from", t.to_area_id as "to", count(*)::int as n from trip_instances i join trips t on t.id = i.trip_id where i.status = 'planned' and i.departs_at > ${new Date(now).toISOString()}::timestamptz and i.departs_at < ${new Date(now + 86_400_000).toISOString()}::timestamptz group by 1, 2`),
+  ]);
+  return { areas: all.map((a) => ({ ...a, waiting: waiting.find((w) => w.id === a.id)?.n ?? 0, moving: moving.find((w) => w.id === a.id)?.n ?? 0 })), flows: (trips_ as unknown as { rows: { from: string; to: string; n: number }[] }).rows };
 }

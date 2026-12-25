@@ -26,3 +26,11 @@
 - A returned parcel still pays the commuters who carried it.
 - Better Auth's phone plugin stores its codes in plain text. Codes are issued and checked in `src/server/otp.ts` instead (keyed hash, five guesses, one message a minute, five an hour); the plugin's own row opens nothing, and a test proves it.
 - The API is one registry of typed endpoints. Routing, validation and `/api/docs` all come from it.
+
+- Payouts, identity review and transit data have one driver each on purpose: finance pays and marks payouts by hand, a person reviews identity, and routes come from our own lines and points. A paid provider can be added behind the same functions.
+- Provider facts not confirmed against the live service: the Paymob API base address (overridable), Tap's full status list, Resend and Twilio request formats (written from their well-known APIs), and the Shopify order sample. All were tested only against the local mock.
+- Live updates carry only "something changed". The page then asks the API again, so permissions are checked in one place. A database trigger announces changes, so it works the same on PGlite and Postgres.
+- The site and the portals have separate root layouts. Static marketing pages use a policy that allows inline scripts; portals use a per-request nonce.
+- "Mine first" companies: only approved people are asked until the company's own waiting time ends, then the open network is asked as well.
+- Someone on call is matched from the nearest public point, never from an exact position, and sees their whole journey as added time.
+- The recipient sees their handover code only after giving the last four digits of the phone the parcel was sent to (five tries an hour).

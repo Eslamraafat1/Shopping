@@ -9,14 +9,16 @@ import { commuterApi } from './people';
 import { accountApi } from './account';
 import { companyApi } from './company';
 import { connectionsApi } from './connections';
+import { networkApi } from './network';
 import { growthApi } from './growth';
 import { openApi } from './open';
 import { operationsApi } from './operations';
 import { shippingApi } from './shipping';
 
-export const endpoints: readonly Endpoint[] = [...openApi, ...shippingApi, ...commuterApi, ...companyApi, ...accountApi, ...operationsApi, ...growthApi, ...connectionsApi];
+export const endpoints: readonly Endpoint[] = [...openApi, ...shippingApi, ...commuterApi, ...companyApi, ...accountApi, ...operationsApi, ...growthApi, ...connectionsApi, ...networkApi];
 const BASE = '/api/v1';
 const MAX_BODY = 256 * 1024;
+const PHOTO_PATHS = /^\/(me\/commuter\/documents|photos|companies\/[^/]+\/logo)$/;
 const MAX_PHOTO_BODY = 12 * 1024 * 1024;
 
 async function identify(db: Database, auth: Auth, request: Request): Promise<Actor | null> {
@@ -47,7 +49,7 @@ export async function handle(request: Request, deps: { db: Database; auth: Auth;
     if (e.access !== 'public' && !actor) throw new AppError('unauthenticated');
     if (e.access === 'user' && actor?.kind !== 'user') throw new AppError('forbidden');
     const text = e.body ? await request.text() : '';
-    if (text.length > (path === '/me/commuter/documents' ? MAX_PHOTO_BODY : MAX_BODY)) throw new AppError('invalid', { reason: 'too_large' });
+    if (text.length > (PHOTO_PATHS.test(path) ? MAX_PHOTO_BODY : MAX_BODY)) throw new AppError('invalid', { reason: 'too_large' });
     let raw: unknown;
     try { raw = text ? JSON.parse(text) : undefined; } catch { throw new AppError('invalid', { reason: 'not_json' }); }
     const input = { params: e.params?.parse(found.params) ?? {}, query: e.query?.parse(Object.fromEntries(url.searchParams)) ?? {}, body: e.body?.parse(raw) };

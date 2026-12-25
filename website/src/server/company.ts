@@ -75,10 +75,16 @@ export async function saveSettings(db: Database, actor: Actor, companyId: string
   await audit(db, by, 'company.settings', 'company', companyId, settings);
   return c!.settings;
 }
+export async function saveProfile(db: Database, actor: Actor, companyId: string, p: { name: string; industry: string | null; phone: string | null }) {
+  const by = requireOwner(actor, companyId);
+  await db.update(companies).set(p).where(eq(companies.id, companyId));
+  await audit(db, by, 'company.profile', 'company', companyId, { name: p.name });
+  return companyProfile(db, actor, companyId);
+}
 export async function companyProfile(db: Database, actor: Actor, companyId: string) {
   requireCompany(actor, companyId);
   const [[c], [b]] = await Promise.all([db.select().from(companies).where(eq(companies.id, companyId)), db.select().from(companyBranding).where(eq(companyBranding.companyId, companyId))]);
-  return { id: c!.id, kind: c!.kind, name: c!.name, slug: c!.slug, industry: c!.industry, status: c!.status, settings: c!.settings, branding: b ?? null };
+  return { id: c!.id, kind: c!.kind, name: c!.name, slug: c!.slug, industry: c!.industry, phone: c!.phone, status: c!.status, settings: c!.settings, branding: b ?? null };
 }
 
 // ---------- private network ----------

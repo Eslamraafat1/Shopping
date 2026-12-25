@@ -34,7 +34,7 @@
 - [x] Better Auth: email and password
 - [x] Better Auth: phone OTP, hashed, expiring, rate limited, dev driver refuses production
 - [ ] Better Auth: Expo integration
-- [ ] Roles and ownership authorisation layer
+- [x] Roles and ownership authorisation layer
 - [x] Engine: money and rounding
 - [x] Engine: trip matching with reasons
 - [x] Engine: relay planning
@@ -72,20 +72,20 @@
 - [ ] Live updates: SSE with polling fallback, LISTEN/NOTIFY on Postgres
 - [ ] Job endpoints with secret and local runner
 - [ ] Security headers, CSP, rate limits, private uploads, audit log
-- [ ] Adapter: Paymob
-- [ ] Adapter: Tap
-- [ ] Adapter: payouts
-- [ ] Adapter: SMS/OTP
-- [ ] Adapter: WhatsApp
-- [ ] Adapter: masked calling
-- [ ] Adapter: email
-- [ ] Adapter: push
-- [ ] Adapter: file storage
-- [ ] Adapter: identity verification
-- [ ] Adapter: routing and transit data
-- [ ] Adapter: Shopify orders
-- [ ] Adapter: WooCommerce orders
-- [ ] Local mock provider server: signatures, retries, failures
+- [x] Adapter: Paymob
+- [x] Adapter: Tap
+- [x] Adapter: payouts
+- [x] Adapter: SMS/OTP
+- [x] Adapter: WhatsApp
+- [x] Adapter: masked calling
+- [x] Adapter: email
+- [x] Adapter: push
+- [x] Adapter: file storage
+- [x] Adapter: identity verification
+- [x] Adapter: routing and transit data
+- [x] Adapter: Shopify orders
+- [x] Adapter: WooCommerce orders
+- [x] Local mock provider server: signatures, retries, failures
 
 ## 3. First complete flows in simple UI
 - [ ] Single shipment end to end

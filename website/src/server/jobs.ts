@@ -4,8 +4,8 @@ import { drafts, idempotencyKeys, jobRuns, matchOffers, otpCodes, rateLimits, sh
 import { MINUTE } from '@/engines/time';
 import { invoiceMonth, refreshReliability } from './growth';
 import { deleteExpiredIdentity } from './people';
-import { pushDue } from './push';
-import { dispatch } from './shipments';
+import { pushDue, tellRecipient } from './push';
+import { dispatch, messageRecipients, overflowDue } from './shipments';
 import { planTripInstances } from './trips';
 import { deliverWebhooks } from './webhooks';
 
@@ -27,10 +27,12 @@ export const jobs = {
       .where(and(inArray(shipments.state, ['matching', 'in_transit', 'ready_for_handover']), sql`(${shipmentLegs.status} = 'open' or (${shipmentLegs.id} is null and ${shipments.state} = 'matching'))`)).orderBy(asc(shipments.deadline)).limit(100);
     let offers = 0;
     for (const s of waiting) offers += await dispatch(db, s.id, now);
+    for (const id of await overflowDue(db, now)) offers += await dispatch(db, id, now);
     return { parcels: waiting.length, offers };
   } },
   'webhooks': { every: 1, run: (db: Database, now: number) => deliverWebhooks(db, now) },
   'push': { every: 1, run: (db: Database, now: number) => pushDue(db, now) },
+  'recipients': { every: 1, run: async (db: Database, now: number) => ({ sent: await messageRecipients(db, (m) => tellRecipient(db, m), now) }) },
   'invoices': { every: 24 * 60, run: async (db: Database, now: number) => ({ invoices: await invoiceMonth(db, now) }) },
   'reliability': { every: 60, run: async (db: Database) => ({ updated: await refreshReliability(db) }) },
   'clean': { every: 60, run: async (db: Database, now: number) => {

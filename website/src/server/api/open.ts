@@ -31,8 +31,8 @@ export const openApi = [
     handler: async (c, i) => {
       await hit(c.db, `track:${c.ip}`, 60, 60_000, c.now);
       const { companyId, ...t } = await track(c.db, i.params.code);
-      const [b] = await c.db.select({ name: companyBranding.displayName, color: companyBranding.color, messageAr: companyBranding.messageAr, messageEn: companyBranding.messageEn }).from(companyBranding).where(eq(companyBranding.companyId, companyId));
-      return { ...t, brand: b ?? null };
+      const [b] = await c.db.select({ name: companyBranding.displayName, color: companyBranding.color, logo: companyBranding.logoKey, companyId: companyBranding.companyId, messageAr: companyBranding.messageAr, messageEn: companyBranding.messageEn }).from(companyBranding).where(eq(companyBranding.companyId, companyId));
+      return { ...t, brand: b ? { name: b.name, color: b.color, messageAr: b.messageAr, messageEn: b.messageEn, logoUrl: b.logo ? `/api/logo/${b.companyId}` : null } : null };
     } }),
   endpoint({ method: 'POST', path: '/leads', tag: 'Contact', summary: 'Send an enquiry or join the newsletter', access: 'public',
     body: z.object({ kind: z.enum(['contact', 'newsletter', 'enterprise', 'carrier', 'point']), name: z.string().trim().max(80).optional(), email: z.email().max(160).optional(), phone: z.string().max(25).optional(),

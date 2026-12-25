@@ -1,7 +1,7 @@
-import { inArray } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import type { Database } from '@/db/client';
-import { notifications, pushTokens, users } from '@/db/schema';
-import { sendPush, type Push } from './adapters/messaging';
+import { companyBranding, notifications, pushTokens, users } from '@/db/schema';
+import { sendPush, sendWhatsApp, type Push } from './adapters/messaging';
 import { duePushes } from './people';
 
 const texts: Record<string, { ar: [string, string]; en: [string, string] }> = {
@@ -24,4 +24,10 @@ export async function pushDue(db: Database, now = Date.now()): Promise<{ sent: n
   const { dead } = await sendPush(out);
   if (dead.length > 0) await db.delete(pushTokens).where(inArray(pushTokens.token, dead));
   return { sent: out.length - dead.length, removed: dead.length };
+}
+
+/** The buyer hears from the shop they bought from, with a link and nothing private. */
+export async function tellRecipient(db: Database, m: { to: string; name: string; code: string; companyId: string }): Promise<void> {
+  const [b] = await db.select({ name: companyBranding.displayName }).from(companyBranding).where(eq(companyBranding.companyId, m.companyId));
+  await sendWhatsApp(m.to, 'parcel_on_the_way', 'ar', [m.name, b?.name ?? '', `${process.env.APP_URL ?? 'http://localhost:4310'}/ar/track/${m.code}`]);
 }
