@@ -14,7 +14,8 @@
     "test": "vitest run",
     "check": "node scripts/check.mjs",
     "db:generate": "drizzle-kit generate",
-    "setup": "tsx scripts/setup.mts"
+    "setup": "tsx scripts/setup.mts",
+    "jobs": "node scripts/jobs.mjs"
   },
   "dependencies": {
     "@better-auth/expo": "1.7.32",

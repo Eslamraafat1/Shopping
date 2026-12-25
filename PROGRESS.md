@@ -49,25 +49,25 @@
 - [x] Double-entry append-only ledger
 - [x] Phone normalisation and Cairo daylight saving helpers
 - [x] API: conventions (errors, validation, cursor pagination, idempotency)
-- [ ] API: public (areas, lines, points, promise, estimate, track, leads)
+- [x] API: public (areas, lines, points, promise, estimate, track, leads)
 - [x] API: commuter trips and schedules
 - [x] API: offers and transactional accept
-- [ ] API: shipments
+- [x] API: shipments
 - [x] API: custody (seal, pickup, relay, handover, failed handover, return)
-- [ ] API: COD, wallets, payouts, invoices
+- [x] API: COD, wallets, payouts, invoices
 - [x] API: private network
 - [x] API: branding
-- [ ] API: carrier capacity requests and overflow
+- [x] API: carrier capacity requests and overflow
 - [x] API: partner point
 - [x] API: verification and identity documents, encrypted with view log and retention
-- [ ] API: incidents, claims, disputes, ratings
+- [x] API: incidents, claims, disputes, ratings
 - [x] API: conversations, notifications, push tokens
 - [x] API: safety (pause trip, block, share handover, safety report)
 - [x] API: account deletion
 - [x] API: company keys, test mode, team
 - [x] API: signed webhooks with retries
 - [x] API: CSV import with row errors
-- [ ] API: admin
+- [x] API: admin
 - [x] OpenAPI document at /api/docs
 - [ ] Live updates: SSE with polling fallback, LISTEN/NOTIFY on Postgres
 - [ ] Job endpoints with secret and local runner

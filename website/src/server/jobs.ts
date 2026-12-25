@@ -2,6 +2,7 @@ import { and, asc, eq, inArray, lt, lte, sql } from 'drizzle-orm';
 import type { Database } from '@/db/client';
 import { drafts, idempotencyKeys, jobRuns, matchOffers, otpCodes, rateLimits, shipmentLegs, shipments } from '@/db/schema';
 import { MINUTE } from '@/engines/time';
+import { invoiceMonth, refreshReliability } from './growth';
 import { deleteExpiredIdentity } from './people';
 import { dispatch } from './shipments';
 import { planTripInstances } from './trips';
@@ -28,6 +29,8 @@ export const jobs = {
     return { parcels: waiting.length, offers };
   } },
   'webhooks': { every: 1, run: (db: Database, now: number) => deliverWebhooks(db, now) },
+  'invoices': { every: 24 * 60, run: async (db: Database, now: number) => ({ invoices: await invoiceMonth(db, now) }) },
+  'reliability': { every: 60, run: async (db: Database) => ({ updated: await refreshReliability(db) }) },
   'clean': { every: 60, run: async (db: Database, now: number) => {
     const old = new Date(now);
     await db.delete(otpCodes).where(lt(otpCodes.expiresAt, old));
