@@ -52,7 +52,7 @@ export default function TripTool() {
         <p className="text-sm text-ink-muted">{t('مشوارك ما بيظهرش لأي شركة أو راكب تاني، وتقدر توقفه أو تمسحه في أي وقت.', 'No company or other commuter ever sees your trip, and you can pause or delete it at any time.')}</p>
       </form>
       <div className="relative flex min-h-[34rem] flex-col">
-        <LineMap className="absolute inset-0" label={t('خريطة مشوارك', 'Map of your trip')} line={line} points={[...ends.map((p) => ({ id: p.id, lat: p.lat, lng: p.lng, name: name(p), kind: 'ring' as const })), ...dots.map((p) => ({ id: p.id, lat: p.lat, lng: p.lng, name: name(p), kind: 'dot' as const }))]} />
+        <div className="absolute inset-0"><LineMap className="h-full" label={t('خريطة مشوارك', 'Map of your trip')} line={line} points={[...ends.map((p) => ({ id: p.id, lat: p.lat, lng: p.lng, name: name(p), kind: 'ring' as const })), ...dots.map((p) => ({ id: p.id, lat: p.lat, lng: p.lng, name: name(p), kind: 'dot' as const }))]} /></div>
         <div aria-live="polite" className="pointer-events-none relative z-10 mt-auto grid gap-3 p-3 md:p-6">
           {error ? <p role="alert" className="pointer-events-auto justify-self-start bg-bad px-4 py-2 font-semibold text-surface">{error}</p> : null}
           {got && !same ? <>

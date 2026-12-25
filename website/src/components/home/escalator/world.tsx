@@ -26,7 +26,7 @@ function Stairs({ people, ride, rtl, dark }: { people: Figure[]; ride: Ride; rtl
     // The rider stands on the step that is passing under them then lifts a foot to the next one.
     const up = ease(span(frac, 0.6, 1)), off = up - frac; man.current!.position.set(0.05, off * H + Math.sin(up * Math.PI) * 0.09, -off * D + 0.02); made.tiles.offset.y = travel * 0.12; man.current!.rotation.set(q.lean * 0.14 - Math.min(0.08, Math.abs(q.v) * 0.03), Math.PI - 0.35, Math.sin(travel * 3) * 0.012);
     belts.current.forEach((b) => { const mt = b.material as THREE.MeshLambertMaterial; if (mt.map) mt.map.offset.x = travel * 0.5; });
-    const wide = size.width > 760, side = rtl ? 1 : -1; camera.position.set(side * (wide ? 3.6 : 2.6), wide ? 2.5 : 3, wide ? 5.6 : 8.2); camera.lookAt(wide ? side * 1.05 : 0, wide ? 0.95 : 0.1, -0.4); (camera as THREE.PerspectiveCamera).fov = 34; camera.updateProjectionMatrix();
+    const wide = size.width > 760, side = rtl ? 1 : -1; camera.position.set(side * (wide ? 3.6 : 2.6), wide ? 3.5 : 3, wide ? 6 : 8.2); camera.lookAt(wide ? side * 1.75 : 0, wide ? 0.9 : 0.1, -0.4); (camera as THREE.PerspectiveCamera).fov = 34; camera.updateProjectionMatrix();
   });
   return (
     <group ref={root}>

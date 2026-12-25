@@ -28,7 +28,7 @@ export function Strip() {
       <div ref={box} className="strip">
         <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={t(`محطات الصفحة. وصلت ${pc}٪`, `Stops on this page. You are ${pc}% of the way`)} className="strip-line"><span className="strip-track" aria-hidden><i /></span>{stations.map((s, i) => <span key={s[0]} aria-hidden className="strip-stop" style={{ '--at': (i + 0.5) / stations.length } as React.CSSProperties} data-on={pc >= ((i + 0.35) / stations.length) * 100 || undefined} />)}<span className="strip-dot" aria-hidden /></button>
         <div className="strip-plate" aria-hidden>
-          <span className="strip-number" dir="ltr">{[...shown].map((d, i) => <span key={i} className="strip-digit" data-empty={d === ' ' || undefined}><span style={{ transform: `translateY(${-(d === ' ' ? 0 : Number(d)) * 10}%)` }}>{[...digits[l]].map((x) => <b key={x}>{x}</b>)}</span></span>)}<span>{l === 'ar' ? '٪' : '%'}</span></span>
+          <span className="strip-number" data-full={pc === 100 || undefined} dir="ltr">{l === 'ar' ? <span>٪</span> : null}{[...shown].map((d, i) => <span key={i} className="strip-digit" data-empty={d === ' ' || undefined}><span style={{ transform: `translateY(${-(d === ' ' ? 0 : Number(d)) * 10}%)` }}>{[...digits[l]].map((x) => <b key={x}>{x}</b>)}</span></span>)}{l === 'ar' ? null : <span>%</span>}</span>
           <span className="strip-mood">{t(mood[1], mood[2])}</span>
         </div>
       </div>

@@ -16,7 +16,7 @@ export const head = (): number => parseFloat(getComputedStyle(document.documentE
 /** Runs only while the element is on screen and the tab is open. */
 export function whileSeen(el: Element, frame: (t: number, dt: number) => void): () => void {
   let seen = false, id = 0, last = 0;
-  const loop = (t: number) => { frame(t / 1000, Math.min(0.05, (t - last) / 1000)); last = t; id = requestAnimationFrame(loop); };
+  const loop = (t: number) => { frame(t / 1000, Math.max(0, Math.min(0.05, (t - last) / 1000))); last = t; id = requestAnimationFrame(loop); };
   const sync = () => { const on = seen && !document.hidden; if (on && !id) { last = performance.now(); id = requestAnimationFrame(loop); } else if (!on && id) { cancelAnimationFrame(id); id = 0; } };
   const see = new IntersectionObserver(([e]) => { seen = !!e?.isIntersecting; sync(); }); see.observe(el); document.addEventListener('visibilitychange', sync);
   return () => { see.disconnect(); document.removeEventListener('visibilitychange', sync); cancelAnimationFrame(id); };

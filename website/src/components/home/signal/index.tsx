@@ -6,7 +6,7 @@ import { folds, outline, signs } from './hand';
 
 export const Hand = ({ i, className }: { i: number; className?: string }) => (
   <svg viewBox="-24 -12 248 300" className={className} fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <path data-hand d={outline(signs[i]!)} fill="var(--bg)" stroke="var(--on-line)" strokeWidth="9" />
+    <path data-hand d={outline(signs[i]!)} fill="#eff3f1" stroke="var(--on-line)" strokeWidth="9" />
     {folds(signs[i]!).map((f, k) => <path key={k} data-fold d={f.d} stroke="var(--on-line)" strokeWidth="7" opacity={f.o} />)}
   </svg>
 );
@@ -28,13 +28,13 @@ export function SignalStation({ l }: { l: Locale }) {
             <li key={word} data-who className="grid grid-cols-[8rem_1fr] items-center gap-x-5 border-t-4 border-on-line pt-6 live:invisible live:static live:block live:border-0 live:p-0">
               <div className="live:hidden"><Hand i={i} className="w-full" /></div>
               <div className="live:contents">
-                <p className="overflow-hidden live:absolute live:inset-x-0 live:top-[13%] live:px-4 md:live:top-[17%] md:live:px-8"><span data-word className={`block font-display font-extrabold leading-[1.35] text-4xl live:whitespace-nowrap max-md:live:whitespace-normal ${i < 2 ? 'live:text-[clamp(5rem,26vw,27rem)]' : 'live:text-[clamp(4rem,14vw,15rem)]'} live:leading-[1.25]`}>{word}</span></p>
-                <p data-line className="mt-2 max-w-md text-lg live:absolute live:bottom-8 live:start-4 live:mt-0 live:max-w-[min(26rem,55%)] live:text-xl live:font-semibold md:live:bottom-14 md:live:start-10 md:live:max-w-md md:live:text-2xl">{line}</p>
+                <p className="overflow-hidden live:absolute live:inset-x-0 live:top-[13%] live:px-4 md:live:top-[17%] md:live:px-8"><span data-word className={`block font-display font-extrabold leading-[1.35] text-4xl ${i < 2 ? 'live:whitespace-nowrap live:text-[clamp(5rem,29vw,27rem)] live:leading-[1.25]' : 'live:text-[clamp(4rem,min(12vw,21svh),14rem)] live:leading-[1.2] md:live:max-w-[75%]'}`}>{word}</span></p>
+                <p data-line className="mt-2 max-w-md text-lg live:absolute live:bottom-8 live:start-4 live:mt-0 live:max-w-[min(26rem,48%)] live:text-lg live:font-semibold md:live:bottom-14 md:live:start-10 md:live:max-w-md md:live:text-2xl">{line}</p>
               </div>
             </li>
           ))}
         </ol>
-        <div data-one className="absolute hidden live:block bottom-[-3%] end-[-6%] w-[min(62vw,58svh)] md:end-[6%] md:w-[min(40vw,72svh)]"><Hand i={0} className="w-full" /><Seat className="absolute start-[48%] top-[58%] w-9 md:w-14" /></div>
+        <div data-one className="absolute hidden live:block bottom-[-4%] end-[-10%] w-[min(92vw,56svh)] md:end-[2%] md:w-[min(60vw,60svh)] lg:w-[min(40vw,72svh)]"><Hand i={0} className="w-full" /><Seat className="absolute start-[48%] top-[58%] w-9 md:w-14" /></div>
       </div>
     </Station>
   );

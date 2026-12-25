@@ -7,7 +7,7 @@ export function Late({ tool, children }: { tool: keyof typeof tools; children: R
   const ref = useRef<HTMLDivElement>(null), [Tool, set] = useState<ComponentType | null>(null);
   useEffect(() => {
     const el = ref.current; if (!el || Tool) return; const load = () => { see.disconnect(); void tools[tool]().then((m) => set(() => m.default)); };
-    const see = new IntersectionObserver(([e]) => { if (e?.isIntersecting) load(); }, { rootMargin: '700px 0px' }); see.observe(el); el.addEventListener('focusin', load, { once: true }); return () => { see.disconnect(); el.removeEventListener('focusin', load); };
+    const see = new IntersectionObserver(([e]) => { if (e?.isIntersecting) load(); }, { rootMargin: '700px 0px' }); see.observe(el.closest('section') ?? el); el.addEventListener('focusin', load, { once: true }); return () => { see.disconnect(); el.removeEventListener('focusin', load); };
   }, [tool, Tool]);
   return <div ref={ref} className="contents-ish">{Tool ? <Tool /> : children}</div>;
 }

@@ -13,7 +13,7 @@ const fills = { aubergine: 'bg-aubergine text-on-aubergine', mango: 'bg-mango te
 /** The main button: a stretch of line with its dot waiting at the start. On hover the dot rides to the other end. */
 export function Go({ href, l, children, tone = 'aubergine', className = '', big = false }: { href: string; l: Locale; children: ReactNode; tone?: keyof typeof fills; className?: string; big?: boolean }) {
   return (
-    <To href={href} l={l} className={`go relative inline-flex items-center rounded-full font-display font-bold ${big ? 'min-h-16 ps-14 pe-9 text-xl md:min-h-[4.5rem] md:text-2xl' : 'min-h-13 ps-12 pe-7 text-lg'} ${fills[tone]} ${className}`}>
+    <To href={href} l={l} className={`go relative inline-flex items-center rounded-full font-display font-bold ${big ? 'min-h-16 whitespace-nowrap ps-14 pe-9 text-xl md:min-h-[4.5rem] md:text-2xl' : 'min-h-13 ps-12 pe-7 text-lg'} ${fills[tone]} ${className}`}>
       <span aria-hidden className="go-dot" />{children}
     </To>
   );

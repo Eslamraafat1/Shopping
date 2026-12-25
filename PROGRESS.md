@@ -10,7 +10,7 @@
 - [ ] Brand config `brand.ts` and mirror to the app
 - [ ] Contract folder, copy script and drift check
 - [x] Design tokens, day and night, with automated AA contrast check
-- [ ] Fonts: Changa, Vazirmatn, Rakkas self-hosted, Arabic coverage and licence checked
+- [x] Fonts: Changa, Vazirmatn, Rakkas self-hosted, Arabic coverage and licence checked
 - [ ] Logo SVG, Arabic and Latin wordmarks, legible at 16px
 - [ ] Favicons and web app icons
 - [ ] Animated logo loader
@@ -93,27 +93,27 @@
 - [x] Overflow shipment for a shipping company end to end
 
 ## 4. Imagery (40+ originals, all viewed)
-- [ ] Render pipeline `generate-images.ts` with manifest, AR/EN alt, AVIF and WebP, blur
+- [x] Render pipeline `generate-images.ts` with manifest, AR/EN alt, AVIF and WebP, blur
 - [ ] API image provider path behind an explicit setting
-- [ ] Image group: hero still, day and night
-- [ ] Image group: eight industries
-- [ ] Image group: audience pages
-- [ ] Image group: articles
-- [ ] Image group: line types and points
-- [ ] Image group: app store art
+- [x] Image group: hero still, day and night
+- [x] Image group: eight industries
+- [x] Image group: audience pages
+- [x] Image group: articles
+- [x] Image group: line types and points
+- [x] Image group: app store art
 - [ ] Image group: OG images with joined Arabic
 
 ## 5. Marketing shell
 - [ ] Header and full-screen network-map menu
-- [ ] Docked line strip with rolling percentage and station menu
+- [x] Docked line strip with rolling percentage and station menu
 - [ ] Footer: back of a microbus with changeable phrase
-- [ ] Theme switch: passing train
+- [x] Theme switch: passing train
 - [ ] Language switch keeps the page
 - [ ] Ctrl/Cmd+K palette
 - [ ] Page transitions: sliding doors
-- [ ] Contextual cursor on fine pointers
+- [x] Contextual cursor on fine pointers
 - [ ] WhatsApp button
-- [ ] Cookie preferences
+- [x] Cookie preferences
 - [ ] Newsletter
 - [ ] Toasts, skeletons, empty and error states
 - [ ] Motion toggle and designed reduced-motion versions
@@ -122,22 +122,22 @@
 - [ ] Lenis on first wheel event, synced to GSAP
 
 ## 6. Home, 15 stations
-- [ ] Home 1: the crowd
-- [ ] Home 2: hand signs
-- [ ] Home 3: room in the bag
-- [ ] Home 4: the tunnel
-- [ ] Home 5: your trip
-- [ ] Home 6: four tickets
-- [ ] Home 7: the carriages
-- [ ] Home 8: your name on it
-- [ ] Home 9: noon to evening
-- [ ] Home 10: the trust escalator
-- [ ] Home 11: the junction
-- [ ] Home 12: the seal
-- [ ] Home 13: the weave
-- [ ] Home 14: pass it forward
-- [ ] Home 15: the last station, with map saved as an image
-- [ ] Home critique pass one
+- [x] Home 1: the crowd
+- [x] Home 2: hand signs
+- [x] Home 3: room in the bag
+- [x] Home 4: the tunnel
+- [x] Home 5: your trip
+- [x] Home 6: four tickets
+- [x] Home 7: the carriages
+- [x] Home 8: your name on it
+- [x] Home 9: noon to evening
+- [x] Home 10: the trust escalator
+- [x] Home 11: the junction
+- [x] Home 12: the seal
+- [x] Home 13: the weave
+- [x] Home 14: pass it forward
+- [x] Home 15: the last station, with map saved as an image
+- [x] Home critique pass one
 - [ ] Home critique pass two
 
 ## 7. Other pages

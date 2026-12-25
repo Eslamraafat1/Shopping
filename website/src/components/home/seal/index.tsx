@@ -29,7 +29,7 @@ export function SealStation({ l }: { l: Locale }) {
             <p className="absolute inset-x-6 top-[62%] text-center text-xl font-semibold md:text-3xl">{t('شد السوستة وشوف إيه اللي حاميه', 'Pull the zip to see what protects it')}</p>
           </div>)}
           <svg data-teeth className="absolute inset-0 size-full" fill="none"><path data-edge stroke="#2b0f25" strokeWidth="34" /><path data-edge stroke="#ffa91f" strokeWidth="20" strokeDasharray="9 9" /></svg>
-          <div data-pull className="absolute left-1/2 top-0 -ms-9 w-[4.5rem]"><svg viewBox="0 0 72 170" className="w-full"><path d="M14 6h44l8 34-14 26H20L6 40Z" fill="#c9d1d2" stroke="#2b0f25" strokeWidth="6" /><path d="M36 50v34" stroke="#2b0f25" strokeWidth="10" /><rect x="19" y="78" width="34" height="84" rx="15" fill="#dfe5e6" stroke="#2b0f25" strokeWidth="6" /></svg><Seat className="absolute bottom-3 left-1/2 -ms-4 w-8" /></div>
+          <div data-pull className="absolute left-1/2 top-0 -ml-9 w-[4.5rem]"><svg viewBox="0 0 72 170" className="w-full"><path d="M14 6h44l8 34-14 26H20L6 40Z" fill="#c9d1d2" stroke="#2b0f25" strokeWidth="6" /><path d="M36 50v34" stroke="#2b0f25" strokeWidth="10" /><rect x="19" y="78" width="34" height="84" rx="15" fill="#dfe5e6" stroke="#2b0f25" strokeWidth="6" /></svg><Seat className="absolute bottom-3 left-1/2 -ml-4 w-8" /></div>
         </div>
       </div>
     </Station>

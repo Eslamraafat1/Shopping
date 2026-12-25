@@ -9,18 +9,18 @@ import { openCloth, type Cloth } from './cloth';
 import { START, threadColours } from './look';
 
 /** The slider is logarithmic: the first hundred people change as much as the last few thousand. */
-const toPeople = (v: number) => { const n = 100 * Math.pow(100, v / 100); return n < 1000 ? Math.round(n / 10) * 10 : Math.round(n / 100) * 100; };
+const toPeople = (v: number) => { const n = 100 * Math.pow(100, v / 100); return n < 1000 ? Math.max(100, Math.round(n / 50) * 50) : Math.round(n / 100) * 100; };
 export default function Loom() {
-  const { l, t } = useT(), id = useId(), still = useCalm(), [v, setV] = useState(Math.round(Math.log(START / 100) / Math.log(100) * 100)), [plain, setPlain] = useState(false), [flip, setFlip] = useState(false), canvas = useRef<HTMLCanvasElement>(null), cloth = useRef<Cloth | null>(null);
+  const { l, t } = useT(), id = useId(), still = useCalm(), [v, setV] = useState(Math.round(Math.log(START / 100) / Math.log(100) * 100)), [plain, setPlain] = useState(false), [flip, setFlip] = useState(false), field = useRef<HTMLDivElement>(null), cloth = useRef<Cloth | null>(null);
   const people = toPeople(v), now = useMemo(() => weave(people), [people]), latest = useRef(people);
-  useEffect(() => { const c = canvas.current; if (!c) return; const made = openCloth(c, still); if (!made) { const id2 = requestAnimationFrame(() => setPlain(true)); return () => cancelAnimationFrame(id2); } cloth.current = made; made.set(latest.current); return () => { made.stop(); cloth.current = null; }; }, [still]);
+  useEffect(() => { const box = field.current; if (!box) return; const c = document.createElement('canvas'); c.className = 'absolute inset-0 size-full'; box.prepend(c); const made = openCloth(c, still); if (!made) { c.remove(); const id2 = requestAnimationFrame(() => setPlain(true)); return () => cancelAnimationFrame(id2); } cloth.current = made; made.set(latest.current); return () => { made.stop(); c.remove(); cloth.current = null; }; }, [still]);
   useEffect(() => { latest.current = people; cloth.current?.set(people); }, [people]);
-  useEffect(() => { const c = canvas.current?.parentElement; if (!c) return; const r = new ResizeObserver(() => setFlip(c.clientWidth < c.clientHeight * 1.05)); r.observe(c); return () => r.disconnect(); }, []);
+  useEffect(() => { const c = field.current; if (!c) return; const r = new ResizeObserver(() => setFlip(c.clientWidth < c.clientHeight * 1.05)); r.observe(c); return () => r.disconnect(); }, []);
   const pos = (d: { x: number; y: number }) => { const [x, y, w, h] = flip ? [d.y, d.x, CITY.h, CITY.w] : [d.x, d.y, CITY.w, CITY.h]; return { left: `${((x + 0.6) / (w + 1.2)) * 100}%`, top: `${((y + 0.6) / (h + 1.2)) * 100}%` }; };
   return (
     <div className="relative mt-8 grid h-[38rem] grid-rows-[1fr_13rem] md:h-[46rem]">
-      <div className="relative" role="img" aria-label={t(`خريطة مدينة تخيلية: ${num(now.covered, l)} حي منوّر من ${num(districts.length, l)}`, `Map of an invented city: ${now.covered} of ${districts.length} districts lit`)}>
-        {plain ? <svg viewBox={`-.6 -.6 ${CITY.w + 1.2} ${CITY.h + 1.2}`} preserveAspectRatio="none" className="absolute inset-0 size-full" fill="none">{Array.from({ length: Math.min(420, people) }, (_, i) => { const h = thread(i), a = districts[h.from]!, b = districts[h.to]!; return <path key={i} d={`M${a.x} ${a.y}L${h.bend[0]} ${h.bend[1]}L${b.x} ${b.y}`} stroke={threadColours[i % 4]} strokeWidth=".05" opacity=".7" />; })}</svg> : <canvas key={String(still)} ref={canvas} className="absolute inset-0 size-full" />}
+      <div ref={field} className="relative" role="img" aria-label={t(`خريطة مدينة تخيلية: ${num(now.covered, l)} حي منوّر من ${num(districts.length, l)}`, `Map of an invented city: ${now.covered} of ${districts.length} districts lit`)}>
+        {plain ? <svg viewBox={`-.6 -.6 ${CITY.w + 1.2} ${CITY.h + 1.2}`} preserveAspectRatio="none" className="absolute inset-0 size-full" fill="none">{Array.from({ length: Math.min(420, people) }, (_, i) => { const h = thread(i), a = districts[h.from]!, b = districts[h.to]!; return <path key={i} d={`M${a.x} ${a.y}L${h.bend[0]} ${h.bend[1]}L${b.x} ${b.y}`} stroke={threadColours[i % 4]} strokeWidth=".05" opacity=".7" />; })}</svg> : null}
         {districts.map((d, i) => <span key={i} aria-hidden className={`absolute grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-[#22101e] transition-all duration-500 ${now.sameDay[i] ? 'size-9 border-[7px] bg-mango md:size-12 md:border-[9px]' : 'size-5 border-[5px] bg-white md:size-6'}`} style={pos(d)} />)}
       </div>
       <div className="grid content-center gap-x-12 gap-y-1 bg-mango px-4 text-[#2b0f25] md:grid-cols-[auto_1fr_auto] md:items-center md:px-10">

@@ -11,7 +11,7 @@ const mount: Mount = (section, { l, t }) => {
   const stop = progress(section, (raw) => {
     const p = Math.min(1, raw * 1.04), h = hours(p), i = Math.max(0, sky.findIndex((s, k) => h >= s[0] && h < (sky[k + 1]?.[0] ?? 999))), a = sky[i]!, b = sky[i + 1] ?? a, f = a === b ? 0 : (h - a[0]) / (b[0] - a[0]);
     ground.style.background = gsap.utils.interpolate(a[1], b[1], f); ground.style.color = f < 0.5 ? a[2] : b[2];
-    if (h <= 7.8) { const min = Math.round((h * 60) / 5) * 5, hh = Math.floor(min / 60) || 12; clock.textContent = `${n1.format(hh)}:${nf.format(min % 60)}`; clock.style.fontSize = ''; } else { clock.textContent = days[Math.min(2, Math.floor((h - 7.8) / 23.3))]!; clock.style.fontSize = 'clamp(4.5rem,17vw,17rem)'; }
+    if (h <= 7.8) { const min = Math.round((h * 60) / 5) * 5, hh = Math.floor(min / 60) || 12; clock.textContent = `${n1.format(hh)}:${nf.format(min % 60)}`; clock.style.fontSize = ''; } else { clock.textContent = days[Math.min(2, Math.floor((h - 7.8) / 23.3))]!; clock.style.fontSize = 'clamp(2.8rem,min(8.4vw,16svh),9rem)'; }
     const x = xAt(h) / W; cut.setAttribute('width', String(x * W + 20));
     face.style.left = l === 'ar' ? 'auto' : `${x * 100}%`; face.style.right = l === 'ar' ? `calc(${x * 100}% - ${face.offsetWidth}px)` : 'auto'; face.style.top = `${(yAt(h) / H) * 100}%`; const m = joy(h); mouth.setAttribute('d', `M25 ${(50 - (m - 0.45) * 8).toFixed(1)}Q40 ${(50 + (m - 0.45) * 34).toFixed(1)} 55 ${(50 - (m - 0.45) * 8).toFixed(1)}`);
     const go = Math.min(1, h / 5.5) * 60; same.style.width = seat.style[side] = `${go}%`; seat.style[side] = `${go}%`; wait.style.width = `${x * 100}%`; slow.style[side] = `${x * 100}%`;

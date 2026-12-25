@@ -21,7 +21,7 @@ export function TicketsStation({ l }: { l: Locale }) {
   return (
     <Station id="tickets" pin={5.6} className="bg-[#e6d9ea] dark:bg-[#33152c]" live={<Live scene="tickets" />}>
       <div className="stage px-4 py-16 md:px-10 live:py-0">
-        <h2 id="tickets-title" className="max-w-4xl text-[clamp(2.2rem,5vw,4.6rem)] font-extrabold leading-[1.2] live:absolute live:top-5 live:z-0 md:live:top-8">{t('أربع تذاكر. واقطع اللي يناسبك.', 'Four tickets. Take the one that suits you.')}</h2>
+        <h2 id="tickets-title" className="max-w-4xl text-[clamp(2.2rem,5vw,4.6rem)] font-extrabold leading-[1.2] md:live:max-w-none md:live:text-[clamp(2.2rem,4.4vw,4.6rem)] live:absolute live:top-5 live:z-0 md:live:top-8">{t('أربع تذاكر. واقطع اللي يناسبك.', 'Four tickets. Take the one that suits you.')}</h2>
         <ul data-stack className="mt-10 grid gap-6 live:mt-0 live:block">
           <Ticket i={0} l={l} bg="bg-mango text-on-line" title={t('على سكتي', 'On my way')} line={t('مشوارك الثابت زي ما هو. بنوريك بس الطرود اللي تركب عليه.', 'Your regular trip stays as it is. You only see parcels that fit it.')}>
             <svg viewBox="0 0 440 240" fill="none" className="w-full rtl:-scale-x-100" aria-hidden><path d="M20 200h90l70-70h90l70-90h80" stroke="currentColor" strokeWidth="18" strokeLinecap="round" strokeLinejoin="round" />{[[20, 200], [420, 40]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="17" fill="#fff" stroke="currentColor" strokeWidth="9" />)}<circle cx="180" cy="130" r="19" fill="#fff" stroke="currentColor" strokeWidth="8" /><circle cx="270" cy="130" r="19" fill="#fff" stroke="currentColor" strokeWidth="8" /></svg>
