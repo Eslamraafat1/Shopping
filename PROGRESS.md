@@ -4,7 +4,7 @@
 
 ## 1. Foundation
 - [x] Folder, BRIEF.md, stop hook, CLAUDE.md, caches on D:, git init, first commit
-- [ ] Name check across app stores and the web, recorded in DECISIONS.md
+- [x] Name check across app stores and the web, recorded in DECISIONS.md
 - [ ] Website scaffold: Next.js, strict TypeScript, Tailwind, ESLint, lockfile
 - [ ] Mobile scaffold: Expo SDK 58, Expo Router, strict TypeScript, lockfile
 - [ ] Brand config `brand.ts` and mirror to the app

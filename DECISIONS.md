@@ -9,3 +9,10 @@
 
 ## Hook
 - The stop hook already existed in `D:\belmarra`. The session started in another folder, so the same script is registered there by absolute path, as the brief asks.
+
+## Name check (25 Dec 2026)
+- App Store search (Egypt, Saudi Arabia, UAE) for "belmarra": no results. For "بالمرة" in Egypt: three unrelated apps (a prayer book, a shopping app, a molecule viewer).
+- Google Play search (Egypt) for both spellings: no app with this name among the results returned.
+- Two web searches for a delivery or shipping service with this name: nothing found.
+- Domain records: `belmarra.com` is registered; `belmarra.app` and `belmarra.net` returned 404 (no record).
+- Decision: keep the name. This is not a legal trademark clearance; the owner needs one before launch.
