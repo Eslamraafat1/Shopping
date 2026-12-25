@@ -7,8 +7,11 @@ export type Handle = { db: Database; driver: 'postgres' | 'pglite'; migrate: () 
 
 const migrationsFolder = 'drizzle';
 
+/** Tests point BELMARRA_DATA_DIR elsewhere, so they never touch the owner's data. */
+const dataDir = (): string => process.env.BELMARRA_DATA_DIR ?? '.data';
+
 /** `memory` gives each test its own database. */
-export async function openDatabase(target: string | 'memory' | undefined = process.env.DATABASE_URL): Promise<Handle> {
+export async function openDatabase(target: string | 'memory' | undefined = process.env.DATABASE_URL, options: { bulk?: boolean } = {}): Promise<Handle> {
   if (target && target !== 'memory') {
     const [{ Pool }, { drizzle }, { migrate }] = await Promise.all([
       import('pg'), import('drizzle-orm/node-postgres'), import('drizzle-orm/node-postgres/migrator'),
@@ -20,8 +23,9 @@ export async function openDatabase(target: string | 'memory' | undefined = proce
   const [{ PGlite }, { drizzle }, { migrate }] = await Promise.all([
     import('@electric-sql/pglite'), import('drizzle-orm/pglite'), import('drizzle-orm/pglite/migrator'),
   ]);
-  if (target !== 'memory') (await import('node:fs')).mkdirSync('.data', { recursive: true });
-  const client = target === 'memory' ? new PGlite() : new PGlite('.data/pg');
+  if (target !== 'memory') (await import('node:fs')).mkdirSync(dataDir(), { recursive: true });
+  // Bulk loading writes to disk once at the end; everyday use writes after every query.
+  const client = target === 'memory' ? new PGlite() : new PGlite(`${dataDir()}/pg`, { relaxedDurability: options.bulk ?? false });
   const db = drizzle(client, { schema });
   return { db: db as unknown as Database, driver: 'pglite', migrate: () => migrate(db, { migrationsFolder }), close: () => client.close() };
 }

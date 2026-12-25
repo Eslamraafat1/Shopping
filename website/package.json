@@ -13,7 +13,8 @@
     "lint": "eslint . --max-warnings=0",
     "test": "vitest run",
     "check": "node scripts/check.mjs",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "setup": "tsx scripts/setup.mts"
   },
   "dependencies": {
     "@better-auth/expo": "1.7.32",

@@ -11,7 +11,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
       <Logo locale={locale} />
       <div className="my-auto max-w-5xl py-16">
         <h1 className="text-[clamp(2.75rem,9vw,8rem)] font-extrabold">{t('title')}</h1>
-        <p className="mt-6 max-w-2xl text-lg text-ink-muted md:text-xl">{t('lead')}</p>
+        <p className="mt-10 max-w-2xl bg-bg py-2 text-lg text-ink-muted md:mt-14 md:text-xl">{t('lead')}</p>
       </div>
     </main>
   );

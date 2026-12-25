@@ -30,7 +30,7 @@
 - [x] Drizzle schema: API keys, webhooks, leads, testimonials, audit
 - [ ] PGlite fallback and Postgres driver, single instance per process
 - [x] Migrations
-- [ ] Seed: deterministic demo data, refuses production
+- [x] Seed: deterministic demo data, refuses production
 - [x] Better Auth: email and password
 - [x] Better Auth: phone OTP, hashed, expiring, rate limited, dev driver refuses production
 - [ ] Better Auth: Expo integration
