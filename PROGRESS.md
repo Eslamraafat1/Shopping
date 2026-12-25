@@ -149,11 +149,11 @@
 - [x] Page: shipping-companies
 - [x] Page: for/fashion
 - [x] Page: for/shoes-and-bags
-- [ ] Page: for/beauty-and-perfume
+- [x] Page: for/beauty-and-perfume
 - [x] Page: for/accessories
-- [ ] Page: for/books-and-gifts
-- [ ] Page: for/handmade
-- [ ] Page: for/electronics-and-spare-parts
+- [x] Page: for/books-and-gifts
+- [x] Page: for/handmade
+- [x] Page: for/electronics-and-spare-parts
 - [x] Page: for/print-and-documents
 - [x] Page: same-day
 - [x] Page: lines index
@@ -161,24 +161,24 @@
 - [x] Page: points
 - [x] Page: pricing
 - [x] Page: platform
-- [ ] Page: trust
-- [ ] Page: track lookup
-- [ ] Page: track/[code]
-- [ ] Page: developers
-- [ ] Page: about
-- [ ] Page: blog index
-- [ ] Blog: 8 articles in Arabic
-- [ ] Blog: 8 articles in English
-- [ ] Page: help and articles
-- [ ] Page: contact
-- [ ] Page: app
-- [ ] Page: privacy
-- [ ] Page: terms
-- [ ] Page: commuter-terms
-- [ ] Page: company-terms
-- [ ] Page: prohibited
-- [ ] Page: claims
-- [ ] Page: delete-account
+- [x] Page: trust
+- [x] Page: track lookup
+- [x] Page: track/[code]
+- [x] Page: developers
+- [x] Page: about
+- [x] Page: blog index
+- [x] Blog: 8 articles in Arabic
+- [x] Blog: 8 articles in English
+- [x] Page: help and articles
+- [x] Page: contact
+- [x] Page: app
+- [x] Page: privacy
+- [x] Page: terms
+- [x] Page: commuter-terms
+- [x] Page: company-terms
+- [x] Page: prohibited
+- [x] Page: claims
+- [x] Page: delete-account
 - [ ] Page: 404, error and offline
 - [ ] Page: sign-in and sign-up, with drafts carried over
 - [ ] Printable parcel label

@@ -13,7 +13,7 @@ export function LeadForm({ kind, button, ask, onSent, preset }: { kind: LeadKind
     if (!way) { fail(t('اكتب إيميلك أو موبايلك عشان نعرف نرد.', 'Add an email or a phone number so we can answer.')); return; }
     set('busy'); fail('');
     try { await api('POST', '/leads', { kind, locale: l, website: v('website'), ...(v('name') ? { name: v('name') } : {}), ...(mail ? { email: way } : { phone: way }), ...(v('message') || preset ? { message: [preset, v('message')].filter(Boolean).join('\n') } : {}) }); set('done'); onSent?.(); }
-    catch (x) { set('idle'); fail(x instanceof ApiError && x.code === 'rate_limited' ? t('بعت كتير في وقت قصير. جرّب بعد عشر دقايق.', 'Too many messages in a short time. Try again in ten minutes.') : x instanceof ApiError && x.code === 'invalid' ? t('الإيميل أو الرقم مش مظبوط. راجعه كده.', 'That email or number does not look right. Please check it.') : t('ما اتبعتش. النت أو السيرفر، جرّب تاني.', 'It did not go through. Please try again.')); }
+    catch (x) { set('idle'); fail(x instanceof ApiError && x.code === 'too_many_requests' ? t('بعت كتير في وقت قصير. جرّب بعد عشر دقايق.', 'Too many messages in a short time. Try again in ten minutes.') : x instanceof ApiError && x.code === 'invalid' ? t('الإيميل أو الرقم مش مظبوط. راجعه كده.', 'That email or number does not look right. Please check it.') : t('ما اتبعتش. النت أو السيرفر، جرّب تاني.', 'It did not go through. Please try again.')); }
   };
   if (state === 'done') return <p role="status" className="border-t-[10px] border-current py-6 font-display text-3xl font-extrabold leading-snug">{t('وصلنا كلامك. هنرد عليك في أقرب وقت شغل.', 'We have it. You will hear from us in working hours.')}</p>;
   return (

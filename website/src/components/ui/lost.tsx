@@ -5,12 +5,12 @@ import { useT } from '@/lib/t';
 import { Button } from './kit';
 
 /** You slept past your station: the line keeps going, your stop is behind you. */
-export function Lost({ failed }: { failed?: { error: Error; reset: () => void } }) {
-  const { l, t } = useT();
+export function Lost({ failed, inside = false }: { failed?: { error: Error; reset: () => void }; inside?: boolean }) {
+  const { l, t } = useT(), Box = inside ? 'div' : 'main';
   useEffect(() => { if (failed) console.error(failed.error); }, [failed]);
   return (
-    <main className="tiles relative grid min-h-dvh grid-rows-[auto_1fr] overflow-hidden bg-bg px-5 py-6 md:px-12">
-      <a href={`/${l}`} className="justify-self-start"><Logo locale={l} /></a>
+    <Box className="tiles relative grid min-h-[calc(100dvh-72px)] grid-rows-[auto_1fr] overflow-hidden bg-bg px-5 py-6 md:px-12">
+      {inside ? <span /> : <a href={`/${l}`} className="justify-self-start"><Logo locale={l} /></a>}
       <div className="grid content-center gap-10 py-10">
         <h1 className="max-w-5xl text-[clamp(2.75rem,9vw,7.5rem)] font-extrabold">{failed ? t('القطر وقف بين محطتين.', 'The train stopped between stations.') : t('نمت؟ محطتك عدّت.', 'Dozed off? You missed your stop.')}</h1>
         <svg viewBox="0 0 1200 150" className="w-[200%] max-w-none md:w-full rtl:-scale-x-100" fill="none" aria-hidden>
@@ -28,6 +28,6 @@ export function Lost({ failed }: { failed?: { error: Error; reset: () => void } 
           </div>
         </div>
       </div>
-    </main>
+    </Box>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
-import { create } from 'qrcode';
 import { Button, Code, Failed, Loading } from '@/components/ui/kit';
+import { Qr } from '@/components/ui/qr';
 import { code128 } from '@/lib/barcode';
 import { money, when } from '@/lib/format';
 import { sizeShort } from '@/lib/labels';
@@ -13,12 +13,6 @@ export function Bars({ value }: { value: string }) {
   const widths = code128(value), total = widths.reduce((a, b) => a + b, 0);
   const starts = widths.map((_, i) => widths.slice(0, i).reduce((a, b) => a + b, 0));
   return <svg viewBox={`0 0 ${total} 30`} preserveAspectRatio="none" className="h-20 w-full" role="img" aria-label={value}>{widths.map((w, i) => (i % 2 === 0 ? <rect key={i} x={starts[i]} width={w} height="30" fill="#000" /> : null))}</svg>;
-}
-export function Qr({ value, className = 'w-36' }: { value: string; className?: string }) {
-  const { modules: m } = create(value, { errorCorrectionLevel: 'M' });
-  let d = '';
-  for (let y = 0; y < m.size; y++) for (let x = 0; x < m.size; x++) if (m.get(y, x)) d += `M${x} ${y}h1v1h-1z`;
-  return <svg viewBox={`-2 -2 ${m.size + 4} ${m.size + 4}`} className={className} role="img" aria-label="QR"><rect x="-2" y="-2" width={m.size + 4} height={m.size + 4} fill="#fff" /><path d={d} fill="#000" /></svg>;
 }
 /** 100 × 150 mm, black on white, with nothing private on it: no phone and no full address. */
 export function Label({ id }: { id: string }) {
