@@ -1,0 +1,30 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "ar-SA": {
+        "title": "بالمرّة: وصّل في سكتك",
+        "subtitle": "طرد خفيف في مشوارك العادي",
+        "promoText": "ارسم سكتك مرة واحدة. لو فيه طرد رايح نفس الاتجاه هنقولك، وإنت تقرر.",
+        "description": "إنت رايح رايح. خد دي بالمرّة.\n\nكل يوم ناس كتير بتركب نفس الخطوط، وطرود صغيرة رايحة نفس الأماكن. بالمرّة بتوصل ده بده: اللي راكب المترو أو الأتوبيس أو الميكروباص ياخد طرد خفيف مقفول معاه، من محطة لمحطة، من غير ما يغيّر سكته.\n\nلو بتركب كل يوم\n• ارسم مشوارك بصباعك على خريطة الخطوط، واختار أيامه.\n• قبل ما توافق بتشوف نوع الطرد وحجمه وقيمته والدقايق الزيادة والمبلغ. الرفض مش بيضرك.\n• صوّر الختم أو امسحه، وامشي خطوة خطوة لحد التسليم.\n• التسليم بكود بين موبايلين. حتى لو مفيش شبكة، الخطوة بتتحفظ وتتبعت لما ترجع.\n• أرباحك والكاش اللي معاك وسحب فلوسك في مكان واحد.\n\nلو عندك شغل بيتبعت\n• اعمل شحنة وشوف السعر والميعاد وإنت بتكتب.\n• تابع كل طرد: مين شايله دلوقتي بالاسم الأول، والختم سليم ولا لأ.\n• محفظة التحصيل واضحة، جنيه جنيه.\n\nلو مستني طرد\n• تتبّع بالكود من غير حساب.\n• اختار النقطة والميعاد اللي يناسبوك، واستلم بكود.\n\nلو عندك محل على السكة\n• استلم وسلّم بمسحة واحدة، وشوف اللي على الرف.\n\nالأمان\n• كل طرد مختوم برقم، وصورته متاخدة قبل ما يتقفل.\n• زرار الأمان ظاهر طول ما معاك طرد. الزرار بيبلّغ فريقنا ويوريك أرقام الطوارئ، والمكالمة إنت اللي بتعملها.\n• مابنتتبعش مكانك. مفيش إعلانات ولا أدوات تتبّع.\n• امسح حسابك من التطبيق نفسه وقت ما تحب.\n\nالطرود المتاحة بتختلف من يوم ليوم ومن خط لخط، ومفيش دخل مضمون. لازم تكون ١٨ سنة أو أكتر وتأكد هويتك قبل ما تشيل أول طرد.",
+        "keywords": ["توصيل", "شحن", "طرود", "مترو", "تتبع", "شحنة", "مشوار", "أتوبيس", "ميكروباص", "كاش", "تسليم", "مندوب", "محطة", "القاهرة"],
+        "releaseNotes": "أول نسخة من بالمرّة: ارسم سكتك، اقبل طرد على طريقك، وسلّمه بكود. وللشركات والمحلات والمستلمين كل حاجة في نفس التطبيق.",
+        "marketingUrl": "https://belmarra.app/ar",
+        "supportUrl": "https://belmarra.app/ar/contact",
+        "privacyPolicyUrl": "https://belmarra.app/ar/privacy"
+      },
+      "en-US": {
+        "title": "Belmarra: parcels on your way",
+        "subtitle": "Carry one on your usual ride",
+        "promoText": "Draw your route once. If a parcel is going the same way we tell you, and you decide.",
+        "description": "You're going anyway. Take this along.\n\nEvery day people ride the same lines, and small parcels need to reach the same places. Belmarra puts the two together: someone already on the metro, bus or microbus takes one light sealed parcel along, station to station, without changing their way.\n\nIF YOU RIDE EVERY DAY\n• Draw your trip with one finger on the line map and pick its days.\n• Before you say yes you see the kind of goods, size, value, extra minutes and pay. Saying no costs you nothing.\n• Photograph or scan the seal, then follow one step at a time to the handover.\n• Handovers use a code between two phones. With no signal the step is kept and sent when you are back.\n• Earnings, cash you hold and payouts in one place.\n\nIF YOUR BUSINESS SENDS\n• Create a shipment and see its price and promised time as you type.\n• Follow each parcel: who holds it now, by first name, and whether the seal is whole.\n• A clear wallet for cash on delivery.\n\nIF YOU ARE WAITING FOR A PARCEL\n• Track with a code, no account needed.\n• Choose the point and time that suit you, and collect with a code.\n\nIF YOU RUN A SHOP ON THE WAY\n• Receive and hand over with one scan, and see what is on the shelf.\n\nSAFETY\n• Every parcel has a numbered seal and a photo taken before it is closed.\n• The safety button stays visible while you hold a parcel. It tells our team and shows emergency numbers; you make the call yourself.\n• We do not track where you are. No ads and no tracking tools.\n• Delete your account inside the app whenever you like.\n\nParcels on offer change by day and by line, and no income is guaranteed. You must be 18 or over and confirm your identity before you carry a first parcel.",
+        "keywords": ["delivery", "shipping", "metro", "commute", "courier", "track", "cairo", "egypt", "bus", "sender", "cod", "logistics"],
+        "releaseNotes": "The first Belmarra: draw your route, take a parcel that is on your way and hand it over with a code. Companies, shops and recipients are in the same app.",
+        "marketingUrl": "https://belmarra.app/en",
+        "supportUrl": "https://belmarra.app/en/contact",
+        "privacyPolicyUrl": "https://belmarra.app/en/privacy"
+      }
+    },
+    "categories": ["TRAVEL", "BUSINESS"]
+  }
+}

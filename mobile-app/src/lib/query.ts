@@ -26,7 +26,7 @@ if (Platform.OS !== 'web') {
 }
 
 export const useApi = <R,>(path: string | null, every?: number): UseQueryResult<R> =>
-  useQuery<R>({ queryKey: [path], enabled: path !== null, queryFn: () => api<R>('GET', path!), ...(every ? { refetchInterval: every } : {}) });
+  useQuery<R>({ queryKey: [path], enabled: path !== null, queryFn: () => api<R>('GET', path!), ...(every ? { refetchInterval: every, refetchOnMount: 'always' as const } : {}) });
 export const useMe = (): UseQueryResult<Me> => useQuery<Me>({ queryKey: ['/me'], queryFn: () => api<Me>('GET', '/me'), staleTime: 5 * 60_000, retry: (n, e) => n < 2 && !(e instanceof ApiError && e.status === 401) });
 
 /** Runs a change, says what happened, and refreshes everything on screen. */

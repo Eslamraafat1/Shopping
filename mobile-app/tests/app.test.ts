@@ -11,7 +11,7 @@ import { errorLabel, stateLabel } from '@/lib/labels';
 import { appPath, scannedValue, trackingCode } from '@/lib/links';
 import { describeReason } from '@/lib/reasons';
 import { clockText, digits, forward, fromClock, ltr, needsRestart, toClock, toMinor } from '@/lib/rtl';
-import { bend, between, buildNetwork, extend, lineOf, nearest, rideMinutes, routePath, rounded } from '@/map/layout';
+import { bend, between, buildNetwork, extend, lineOf, nearest, placeLabels, rideMinutes, routePath, rounded } from '@/map/layout';
 
 const website = fileURLToPath(new URL('../../website/', import.meta.url));
 
@@ -88,6 +88,13 @@ describe('the line map', () => {
 /** WCAG contrast, for every pair the app puts together. */
 const lum = (h: string): number => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!; };
 const contrast = (a: string, b: string): number => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x! + 0.05) / (y! + 0.05); };
+describe('names on the map', () => {
+  it('keeps every name on the map and apart from the others', () => {
+    const box = { width: 390, height: 430 }, net = buildNetwork(points, lines, { ...box, padX: 30, padY: 26 }), at = [...placeLabels(net, box, () => 60, new Set()).values()];
+    expect(at).toHaveLength(net.stations.size);
+    for (const [i, a] of at.entries()) { expect(a.left).toBeGreaterThanOrEqual(0); expect(a.left + a.width).toBeLessThanOrEqual(box.width); for (const b of at.slice(i + 1)) expect(a.left < b.left + b.width && b.left < a.left + a.width && a.top < b.top + 24 && b.top < a.top + 24).toBe(false); }
+  });
+});
 describe('colours', () => {
   it.each(['light', 'dark'] as const)('are readable in %s', (mode) => {
     const c = tokens[mode];

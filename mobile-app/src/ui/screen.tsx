@@ -59,14 +59,14 @@ type Props = {
 };
 export function Screen({ title, lead, line = 'mango', root = false, who, children, action, plain = false, above, onBack, scroll, reload = true }: Props) {
   const { c, dark, on } = useTheme(), { t } = useT(), { top, bottom } = useSafeAreaInsets(), router = useRouter(), me = useMe(), [busy, setBusy] = useState(false);
-  const color = c[line], ink = on(line), safe = Boolean(me.data?.commuter), light = line === 'aubergine' && !dark;
+  const color = c[line], ink = on(line), safe = Boolean(me.data?.commuter), light = line === 'aubergine' && !dark, hang = Boolean(who?.startsWith('strap'));
   const refresh = (): void => { setBusy(true); void queries.invalidateQueries().finally(() => setBusy(false)); };
   const back = (): void => { if (onBack) onBack(); else if (router.canGoBack()) router.back(); else router.replace('/'); };
   const head = root ? (
     <View style={{ minHeight: who ? top + 176 : top + 108 }}>
-      <View style={{ flex: 1, backgroundColor: color, paddingTop: top + 18, paddingStart: 20, paddingEnd: safe || who ? 96 : 20, justifyContent: 'flex-end' }}>{above}<Hx size={31} color={ink}>{title}</Hx>{lead ? <Tx color={ink} w="medium" size={15} style={{ marginTop: 2 }}>{lead}</Tx> : null}<View style={{ height: 10 }} /></View>
+      <View style={{ flex: 1, backgroundColor: color, paddingTop: top + 18, paddingStart: 20, paddingEnd: hang ? 96 : who && safe ? 156 : safe || who ? 96 : 20, justifyContent: 'flex-end' }}>{above}<Hx size={31} color={ink}>{title}</Hx>{lead ? <Tx color={ink} w="medium" size={15} style={{ marginTop: 2 }}>{lead}</Tx> : null}<View style={{ height: 10 }} /></View>
       <Edge color={color} dotAt={who ? 0.66 : 0.8} />
-      {who ? <Art name={who} height={safe ? 116 : 128} style={{ position: 'absolute', bottom: 2, end: 27, zIndex: 2 }} /> : null}
+      {who ? <Art name={who} height={safe ? (hang ? 116 : 104) : 128} style={{ position: 'absolute', bottom: 2, end: hang || !safe ? 27 : 88, zIndex: 2 }} /> : null}
     </View>
   ) : (
     <View style={{ zIndex: 3 }}><View style={{ backgroundColor: color, paddingTop: top + 6, paddingStart: 6, paddingEnd: safe ? 84 : 20, flexDirection: 'row', alignItems: 'center', minHeight: top + 62 }}><IconButton name="back" label={t('ارجع', 'Back')} onPress={back} color={ink} /><Hx w="bold" size={23} color={ink} style={{ flex: 1 }} numberOfLines={2}>{title}</Hx></View><Edge color={color} dotAt={0.78} /></View>

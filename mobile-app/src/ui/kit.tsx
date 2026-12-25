@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, TextInput, View, type PressableProps, type Style
 import Animated, { cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming, Easing } from 'react-native-reanimated';
 import { ApiError, errorText } from '@/lib/api';
 import { buzz } from '@/lib/haptics';
+import { clockText } from '@/lib/rtl';
 import { useT } from '@/lib/t';
 import { Art, type ArtName } from './art';
 import { Icon, type IconName } from './icon';
@@ -85,11 +86,11 @@ export function Facts({ items, color, muted }: { items: readonly (readonly [stri
 }
 
 export function Field({ label, hint, error, big = false, code = false, style, ...input }: TextInputProps & { label: string; hint?: string | undefined; error?: string | undefined; big?: boolean; code?: boolean }) {
-  const { c } = useTheme(), { rtl } = useT(), [on, setOn] = useState(false);
+  const { c } = useTheme(), { rtl, l } = useT(), [on, setOn] = useState(false), figures = !code && !big && /^(number|decimal)/.test(input.keyboardType ?? '');
   return (
     <View style={{ gap: 6 }}>
       <Tx w="semi">{label}</Tx>
-      <TextInput accessibilityLabel={hint ? `${label}. ${hint}` : label} placeholderTextColor={c.inkMuted} selectionColor={c.aubergine} maxFontSizeMultiplier={1.5} {...input}
+      <TextInput accessibilityLabel={hint ? `${label}. ${hint}` : label} placeholderTextColor={c.inkMuted} selectionColor={c.aubergine} maxFontSizeMultiplier={1.5} {...input} {...(figures && input.value ? { value: clockText(input.value, l) } : {})}
         onFocus={(e) => { setOn(true); input.onFocus?.(e); }} onBlur={(e) => { setOn(false); input.onBlur?.(e); }}
         style={[{ minHeight: big ? 72 : 58, borderRadius: 8, borderWidth: 2.5, borderColor: error ? c.bad : on ? c.aubergine : c.ink, backgroundColor: c.surface, color: c.ink, paddingHorizontal: 16, paddingVertical: 10, fontSize: big ? 32 : 18, fontFamily: code || big ? 'Changa_700Bold' : 'Vazirmatn_500Medium', textAlign: big ? 'center' : code ? trueLeft(rtl) : 'start', writingDirection: code ? 'ltr' : rtl ? 'rtl' : 'ltr' }, input.multiline ? { minHeight: 120, textAlignVertical: 'top', fontSize: 17 } : null, code && !big ? { letterSpacing: 1 } : null, { outlineStyle: 'none' } as object, style]} />
       {error ? <Tx w="semi" size={14} color={c.bad} accessibilityRole="alert">{error}</Tx> : hint ? <Tx size={14} color={c.inkMuted}>{hint}</Tx> : null}

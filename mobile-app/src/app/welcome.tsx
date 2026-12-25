@@ -23,7 +23,7 @@ export default function Welcome() {
       <View style={{ flex: 1 }} />
       <View style={{ backgroundColor: c.bg, borderTopWidth: 9, borderColor: c.aubergine, padding: 20, paddingBottom: Math.max(bottom, 14) + 4, gap: 10 }}>
         <Button onPress={() => router.push('/sign-in?mode=up')}>{t('اركب معانا', 'Get on board')}</Button>
-        <View style={{ flexDirection: 'row', gap: 10 }}><Button tone="line" style={{ flex: 1 }} onPress={() => router.push('/sign-in')}>{t('عندي حساب', 'Sign in')}</Button><Button tone="line" style={{ flex: 1 }} icon="search" onPress={() => router.push('/track')}>{t('فين طردي؟', 'Track')}</Button></View>
+        <View style={{ flexDirection: 'row', gap: 10 }}><Button tone="line" style={{ flex: 1 }} onPress={() => router.push('/sign-in')}>{t('عندي حساب', 'Sign in')}</Button><Button tone="line" style={{ flex: 1 }} onPress={() => router.push('/track')}>{t('فين طردي؟', 'Track')}</Button></View>
       </View>
     </View>
   );

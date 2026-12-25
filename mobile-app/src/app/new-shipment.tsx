@@ -15,6 +15,7 @@ import { openLegal } from '@/lib/legal';
 import { digits, toMinor } from '@/lib/rtl';
 import { useT } from '@/lib/t';
 import { queries } from '@/lib/query';
+import { useNow } from '@/lib/now';
 import { newId } from '@/offline/runtime';
 import { Button, Field, Pick, Press, Riding, Section, Stations } from '@/ui/kit';
 import { PointField } from '@/ui/points';
@@ -30,18 +31,18 @@ const deadlineFor = (days: number): string => { const d = new Date(Date.now() + 
 /** The promise and the price stay at the bottom and change while you type. */
 export default function NewShipment() {
   const { l, t } = useT(), { c: k } = useTheme(), c = useCompany(), router = useRouter(), [key] = useState(newId), [busy, setBusy] = useState<'go' | 'draft' | null>(null), [bad, setBad] = useState<string[]>([]), [kinds, setKinds] = useState(false), [price, setPrice] = useState(false);
-  const [f, set] = useState({ from: '', to: '', size: 'M' as Size, mode: 'route' as 'route' | 'on_demand', category: 'fashion' as (typeof categories)[number], description: '', weight: '500', value: '', cod: '', first: '', phone: '', reference: '', days: new Date(deadlineFor(0)).getTime() - Date.now() < 3 * 3_600_000 ? 1 : 0 }), put = (p: Partial<typeof f>): void => { set((x) => ({ ...x, ...p })); setBad((b) => b.filter((x) => !Object.keys(p).includes(x))); };
-  const value = toMinor(f.value), cod = f.cod.trim() ? toMinor(f.cod) : 0, weight = Number(digits(f.weight, 5)), deadline = deadlineFor(f.days), late = Date.parse(deadline) <= Date.now(), both = Boolean(f.from && f.to && f.from !== f.to), phone = toE164(f.phone, brand.defaultCountry);
+  const [f, set] = useState(() => ({ from: '', to: '', size: 'M' as Size, mode: 'route' as 'route' | 'on_demand', category: 'fashion' as (typeof categories)[number], description: '', weight: '500', value: '', cod: '', first: '', phone: '', reference: '', days: new Date(deadlineFor(0)).getTime() - Date.now() < 3 * 3_600_000 ? 1 : 0 })), put = (p: Partial<typeof f>): void => { set((x) => ({ ...x, ...p })); setBad((b) => b.filter((x) => !Object.keys(p).includes(x))); };
+  const now = useNow(), value = toMinor(f.value), cod = f.cod.trim() ? toMinor(f.cod) : 0, weight = Number(digits(f.weight, 5)), deadline = deadlineFor(f.days), late = Date.parse(deadline) <= now, both = Boolean(f.from && f.to && f.from !== f.to), phone = toE164(f.phone, brand.defaultCountry);
   const ask = { originPointId: f.from, destinationPointId: f.to, size: f.size, mode: f.mode, cod: cod ?? 0, declaredValue: value ?? 0, weightG: weight || 500, deadline };
-  const q = useQuery<Quote>({ queryKey: ['quote', c?.id, ask], enabled: both && !late && c !== null, queryFn: () => api<Quote>('POST', `/companies/${c!.id}/quote`, ask), placeholderData: (p) => p });
+  const q = useQuery<Quote>({ queryKey: ['quote', c?.id, ask], enabled: both && !late && c !== null, queryFn: () => api<Quote>('POST', `/companies/${c?.id}/quote`, ask), placeholderData: (p) => p });
   const save = async (go: boolean): Promise<void> => {
     const wrong = [...(f.from ? [] : ['from']), ...(f.to && f.to !== f.from ? [] : ['to']), ...(f.description.trim().length >= 3 ? [] : ['description']), ...(weight >= 1 && weight <= 8000 ? [] : ['weight']), ...(value !== null ? [] : ['value']), ...(cod !== null ? [] : ['cod']), ...(f.first.trim() ? [] : ['first']), ...(phone ? [] : ['phone'])];
     setBad(wrong); if (wrong.length) { buzz('bad'); toast(t('فيه خانات ناقصة أو محتاجة مراجعة.', 'Some fields are missing or need a look.'), true); return; }
     setBusy(go ? 'go' : 'draft');
     try {
-      const s = await api<Shipment>('POST', `/companies/${c!.id}/shipments`, { ...ask, category: f.category, description: f.description.trim(), recipientFirstName: f.first.trim(), recipientPhone: phone!, ...(f.reference.trim() ? { reference: f.reference.trim() } : {}) }, key);
-      if (go && c!.verified) await api('POST', `/shipments/${s.id}/confirm`);
-      buzz('ok'); toast(go && c!.verified ? t('اتأكدت، وبندوّر على مشوار', 'Confirmed. Looking for a trip') : t('اتحفظت مسودة', 'Saved as a draft')); void queries.invalidateQueries(); router.replace(`/shipment/${s.id}`);
+      const s = await api<Shipment>('POST', `/companies/${c?.id}/shipments`, { ...ask, category: f.category, description: f.description.trim(), recipientFirstName: f.first.trim(), recipientPhone: phone!, ...(f.reference.trim() ? { reference: f.reference.trim() } : {}) }, key);
+      if (go && c?.verified) await api('POST', `/shipments/${s.id}/confirm`);
+      buzz('ok'); toast(go && c?.verified ? t('اتأكدت، وبندوّر على مشوار', 'Confirmed. Looking for a trip') : t('اتحفظت مسودة', 'Saved as a draft')); void queries.invalidateQueries(); router.replace(`/shipment/${s.id}`);
     } catch (e) {
       const d = e instanceof ApiError ? (e.details as { path?: string }[] | { field?: string } | undefined) : undefined, names: Record<string, string> = { originPointId: 'from', destinationPointId: 'to', description: 'description', weightG: 'weight', declaredValue: 'value', cod: 'cod', recipientFirstName: 'first', recipientPhone: 'phone' };
       setBad((Array.isArray(d) ? d.map((x) => x.path ?? '') : d?.field ? [d.field] : []).map((x) => names[x] ?? x)); buzz('bad'); toast(errorText(e, l), true);

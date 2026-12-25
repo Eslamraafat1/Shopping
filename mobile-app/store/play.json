@@ -1,0 +1,15 @@
+{
+  "category": "Maps & Navigation",
+  "ar": {
+    "title": "بالمرّة: وصّل في سكتك",
+    "short": "خد طرد خفيف مقفول على مشوارك العادي، أو ابعت وتتبّع طردك من محطة لمحطة.",
+    "full": "same as store.config.json, ar-SA description",
+    "notes": "أول نسخة من بالمرّة: ارسم سكتك، اقبل طرد على طريقك، وسلّمه بكود. وللشركات والمحلات والمستلمين كل حاجة في نفس التطبيق."
+  },
+  "en-US": {
+    "title": "Belmarra: parcels on your way",
+    "short": "Take a light sealed parcel on your usual ride, or send and track one.",
+    "full": "same as store.config.json, en-US description",
+    "notes": "The first Belmarra: draw your route, take a parcel that is on your way and hand it over with a code. Companies, shops and recipients are in the same app."
+  }
+}

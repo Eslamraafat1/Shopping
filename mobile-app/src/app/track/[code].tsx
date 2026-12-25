@@ -12,6 +12,7 @@ import { useLive } from '@/lib/live';
 import { rememberCode } from '@/lib/prefs';
 import { useAction, useApi } from '@/lib/query';
 import { digits } from '@/lib/rtl';
+import { useNow } from '@/lib/now';
 import { useT } from '@/lib/t';
 import { Button, CodePlate, Failed, Field, Loading, Note, Panel, Pick, Row, Rows, Section, Stations } from '@/ui/kit';
 import { Screen } from '@/ui/screen';
@@ -24,7 +25,7 @@ const over = ['delivered', 'settled', 'returned', 'cancelled'];
 const evening = (days: number): string => { const d = new Date(Date.now() + 2 * 3_600_000); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + days, 19, 0)).toISOString(); };
 /** Everything the buyer needs, with only a tracking code. */
 export default function Tracking() {
-  const { code = '' } = useLocalSearchParams<{ code: string }>(), { l, t } = useT(), { c } = useTheme(), router = useRouter(), q = useApi<Track>(`/track/${code}`, 20_000), p = useApi<TrackPoints>(`/track/${code}/points`);
+  const now = useNow(), { code = '' } = useLocalSearchParams<{ code: string }>(), { l, t } = useT(), { c } = useTheme(), router = useRouter(), q = useApi<Track>(`/track/${code}`, 20_000), p = useApi<TrackPoints>(`/track/${code}/points`);
   const [open, setOpen] = useState<'code' | 'point' | 'time' | 'problem' | null>(null), [last4, setLast4] = useState(''), [mine, setMine] = useState<{ code: string; cod: number; currency: string } | null>(null), [days, setDays] = useState(1), [place, setPlace] = useState<string | null>(null);
   useLive(q.data ? !over.includes(q.data.state) : false, code);
   const found = q.data?.code; useEffect(() => { if (found) void rememberCode(found); }, [found]);
@@ -45,7 +46,7 @@ export default function Tracking() {
       <Rows><Row icon="alert" title={t('فيه مشكلة', 'Something is wrong')} note={t('الختم مكسور، حاجة ناقصة، أو أي حاجة', 'A broken seal, something missing, anything')} onPress={() => setOpen('problem')} /><View style={{ paddingVertical: 14, flexDirection: 'row', gap: 10, alignItems: 'center' }}><Tx color={c.inkMuted} size={14}>{t('كود التتبع', 'Tracking code')}</Tx><Code size={16}>{d.code}</Code></View></Rows>
       <Sheet open={open === 'code'} onClose={() => setOpen(null)} title={t('نتأكد إنه إنت', 'Making sure it is you')}><Field big label={t('آخر ٤ أرقام من موبايلك', 'Last 4 digits of your phone')} hint={t('الرقم اللي الطرد متبعت عليه.', 'The number this parcel was sent to.')} keyboardType="number-pad" value={last4} onChangeText={(v) => setLast4(digits(v, 4))} style={{ letterSpacing: 14, writingDirection: 'ltr' }} /><Button busy={show.isPending} disabled={last4.length !== 4} onPress={() => show.mutate()}>{t('وريني الكود', 'Show the code')}</Button></Sheet>
       <Sheet open={open === 'point'} onClose={() => setOpen(null)} title={t('تستلمه منين؟', 'Where do you collect it?')}>{p.data ? <Pick hideLabel label={t('النقط', 'Points')} value={place} onChange={setPlace} options={p.data.items.map((x) => [x.id, x[l], `${clock(x.opensMin, l)} – ${clock(x.closesMin, l)}`] as const)} /> : null}<Button busy={move.isPending} disabled={!place || place === p.data?.current} onPress={() => { if (place) move.mutate(place); }}>{t('هستلمه من هنا', 'I will collect it here')}</Button></Sheet>
-      <Sheet open={open === 'time'} onClose={() => setOpen(null)} title={t('إمتى يناسبك؟', 'When suits you?')}><Stations hideLabel label={t('اليوم', 'Day')} value={days} onChange={setDays} options={[[0, t('النهارده', 'Today')], [1, t('بكرة', 'Tomorrow')], [2, t('بعد بكرة', 'In two days')]]} /><Tx>{t(`هيوصلك قبل ${when(evening(days), l)}.`, `It arrives before ${when(evening(days), l)}.`)}</Tx><Button busy={later.isPending} disabled={Date.parse(evening(days)) < Date.now() + 3_600_000} onPress={() => later.mutate()}>{t('الميعاد ده مناسب', 'That time suits me')}</Button></Sheet>
+      <Sheet open={open === 'time'} onClose={() => setOpen(null)} title={t('إمتى يناسبك؟', 'When suits you?')}><Stations hideLabel label={t('اليوم', 'Day')} value={days} onChange={setDays} options={[[0, t('النهارده', 'Today')], [1, t('بكرة', 'Tomorrow')], [2, t('بعد بكرة', 'In two days')]]} /><Tx>{t(`هيوصلك قبل ${when(evening(days), l)}.`, `It arrives before ${when(evening(days), l)}.`)}</Tx><Button busy={later.isPending} disabled={Date.parse(evening(days)) < now + 3_600_000} onPress={() => later.mutate()}>{t('الميعاد ده مناسب', 'That time suits me')}</Button></Sheet>
       <TextSheet open={open === 'problem'} close={() => setOpen(null)} title={t('إيه المشكلة؟', 'What is wrong?')} lead={t('لو الختم مكسور ماتستلمش وماتقولش الكود.', 'If the seal is broken, do not take it and do not say the code.')} min={5} send={(details) => api('POST', `/track/${code}/problem`, { details })} done={t('وصلنا بلاغك، وحد مننا هيراجعه.', 'We have your report. A person will look at it.')} />
       {q.dataUpdatedAt ? <Tx size={13} color={c.inkMuted} center>{t(`آخر تحديث ${time(q.dataUpdatedAt, l)}`, `Last updated ${time(q.dataUpdatedAt, l)}`)}</Tx> : null}
     </Screen>

@@ -5,6 +5,7 @@ import { needOf, nextRide, useCarrying, useCommuter } from '@/features/commuter'
 import { money, num, time, when } from '@/lib/format';
 import { categoryLabel, sizeShort } from '@/lib/labels';
 import { useApi, useNetwork } from '@/lib/query';
+import { useNow } from '@/lib/now';
 import { useT } from '@/lib/t';
 import type { LocalCarry } from '@/offline/overlay';
 import { Icon } from '@/ui/icon';
@@ -17,7 +18,7 @@ import { Ticket } from '@/ui/ticket';
 
 export default function Today() {
   const { l, t } = useT(), router = useRouter(), h = useCommuter(60_000), o = useApi<{ items: Offer[] }>('/offers', 45_000), trips = useApi<{ items: Trip[] }>('/trips'), { short } = useNetwork(), mine = useCarrying(h.data).filter((c) => !c.finished);
-  const d = h.data, next = trips.data ? nextRide(trips.data.items) : null, paused = d?.preferences?.paused ?? false, busy = d?.preferences?.onDemandUntil && Date.parse(d.preferences.onDemandUntil) > Date.now();
+  const now = useNow(), d = h.data, next = trips.data ? nextRide(trips.data.items) : null, paused = d?.preferences?.paused ?? false, busy = d?.preferences?.onDemandUntil && Date.parse(d.preferences.onDemandUntil) > now;
   return (
     <Screen root who="strapA" title={d ? t(`يا ${d.firstName}، رايح فين؟`, `Where to, ${d.firstName}?`) : t('رايح فين؟', 'Where to?')} lead={next ? t(`مشوارك الجاي ${when(next.at, l)}`, `Your next trip is ${when(next.at, l)}`) : undefined}>
       {!d ? (h.error ? <Failed error={h.error} retry={() => void h.refetch()} /> : <Loading />) : <>

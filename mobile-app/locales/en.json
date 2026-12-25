@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Belmarra",
+    "NSCameraUsageDescription": "Belmarra uses the camera to read the code on a parcel or on another phone, and to photograph a seal or your documents when you choose to.",
+    "NSPhotoLibraryUsageDescription": "Belmarra opens the photo you choose, of a seal, a problem or a document. It sees no other photo.",
+    "NSLocationWhenInUseUsageDescription": "Belmarra uses your place once, when you ask, to find the station nearest to you. It is not saved or sent."
+  },
+  "android": { "app_name": "Belmarra" }
+}

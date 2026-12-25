@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
@@ -29,16 +30,17 @@ export default function Handover() {
   const show = q.side === 'show', gives = show || q.to === 'recipient', [end, setEnd] = useState<End | null>(null), step = useStepCode(q.id, show && !end, show), done = end !== null || step.done;
   useEffect(() => { if (step.done) { buzz('bite'); void queries.invalidateQueries(); } }, [step.done]);
   const other = q.to === 'point' ? t('المحل', 'the shop') : q.to === 'company' ? t('الراسل', 'the sender') : q.to === 'recipient' ? t('المستلم', 'the buyer') : q.from === 'shop' ? t('المحل', 'the shop') : t('الراسل', 'the sender');
-  const receiver = q.to === 'commuter' ? t('اللي هيشيله', 'the carrier') : other;
+  const receiver = q.to === 'commuter' ? t('للي هيشيله', 'the carrier') : q.to === 'point' ? t('للمحل', 'the shop') : q.to === 'company' ? t('للراسل', 'the sender') : t('للمستلم', 'the buyer');
   const title = done ? (end === 'reported' ? t('وصلنا البلاغ', 'We have the report') : end === 'saved' ? t('اتحفظت على موبايلك', 'Kept on your phone') : gives ? t('سلّمته', 'Handed over') : t('بقى معاك', 'It is with you')) : gives ? t('وقت التسليم', 'Time to hand it over') : t('وقت الاستلام', 'Time to take it');
   return (
     <Screen title={title} reload={false} line={end === 'reported' ? 'sky' : 'mango'} action={done ? <Button onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}>{t('تمام', 'Done')}</Button> : undefined}>
       <TwoPhones gives={gives} state={done && end !== 'reported' ? (end === 'saved' ? 'saved' : 'done') : 'waiting'} />
       {done ? <View style={{ gap: 10 }}><Hx size={28}>{q.title}</Hx><Tx size={17}>{end === 'saved' ? t('مفيش نت دلوقتي. الخطوة متسجّلة بوقتها، وهتتبعت لوحدها أول ما الشبكة ترجع. لو السيرفر لقى فيها حاجة هنقولك.', 'There is no network. The step is recorded with its time and goes out by itself when the network is back. If the server finds a problem we will tell you.') : end === 'reported' ? t('ماتستلمش الطرد وماتفتحوش. الدعم هيراجع البلاغ ويكلّمك. البلاغ عمره ما بيتحسب عليك.', 'Do not take the parcel and do not open it. Support will review the report and contact you. Reporting never counts against you.') : gives ? t('اتسجّل عند الاتنين، والمسؤولية اتنقلت.', 'Recorded on both sides. It is no longer your responsibility.') : t('خليه مقفول ومختوم لحد ما توصل.', 'Keep it closed and sealed until you arrive.')}</Tx></View>
         : show ? <View style={{ gap: 18 }}>
-          {step.code ? <><CodePlate code={step.code} label={t(`قول الكود ده لـ ${receiver}`, `Tell ${receiver} this code`)} /><Tx size={17}>{t('حطوا الموبايلين جنب بعض، إنت على اليمين. أول ما يكتبه، النقطة هتعدّي عنده.', 'Put the two phones side by side, yours on the right. When they type it, the dot crosses over.')}</Tx>{online ? null : <Note>{t('إنت من غير نت. التسليم بيتسجّل من موبايله، وهيظهر عندك أول ما الشبكة ترجع.', 'You are offline. The handover is recorded on their phone and shows here when the network is back.')}</Note>}</>
+          {step.code ? <><CodePlate code={step.code} label={t(`قول الكود ده ${receiver}`, `Tell ${receiver} this code`)} /><Tx size={17}>{t('حطوا الموبايلين جنب بعض، إنت على اليمين. أول ما يكتبه، النقطة هتعدّي عنده.', 'Put the two phones side by side, yours on the right. When they type it, the dot crosses over.')}</Tx>{online ? null : <Note>{t('إنت من غير نت. التسليم بيتسجّل من موبايله، وهيظهر عندك أول ما الشبكة ترجع.', 'You are offline. The handover is recorded on their phone and shows here when the network is back.')}</Note>}</>
             : step.error ? <Failed error={step.error} /> : <CodePlate code={null} label={t('الكود بيوصل…', 'Getting the code…')} />}
         </View> : <Entry q={q} other={other} gives={gives} onEnd={setEnd} />}
+      {show || done ? <Image source={require('@assets/art/handover.webp') as number} contentFit="cover" accessible={false} style={{ marginHorizontal: -20, marginBottom: -28, marginTop: 'auto', height: 250 }} /> : null}
     </Screen>
   );
 }

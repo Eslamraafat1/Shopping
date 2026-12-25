@@ -8,7 +8,7 @@ import { clockText } from '@/lib/rtl';
 import { useT } from '@/lib/t';
 import { between, buildNetwork } from '@/map/layout';
 import { LineMap, type Drawn } from '@/map/line-map';
-import { DayStrip } from '@/ui/clock';
+import { DayStrip, shortDays } from '@/ui/clock';
 import { Failed, Loading, Section } from '@/ui/kit';
 import { Screen } from '@/ui/screen';
 import { Hx, Tx } from '@/ui/text';
@@ -31,7 +31,7 @@ export default function Week() {
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}><Hx size={44} accessibilityRole="text">{money(total, l)}</Hx><Tx w="semi" style={{ paddingBottom: 10 }}>{t(count === 1 ? 'طرد واحد' : count === 2 ? 'طردين' : `${num(count, l)} ${count > 2 && count < 11 ? 'طرود' : 'طرد'}`, `${num(count, l)} parcel${count === 1 ? '' : 's'}`)}</Tx></View>
           <View accessible accessibilityLabel={week.map((x) => `${day(x.at, l)}: ${money(x.amount, l)}`).join('. ')} style={{ flexDirection: 'row', alignItems: 'flex-end', height: 132 }}>
             <View style={{ position: 'absolute', start: 0, end: 0, bottom: 30, height: 8, backgroundColor: c.ink }} />
-            {week.map((x) => <View key={x.at} style={{ flex: 1, alignItems: 'center' }}><View style={{ width: 12, height: x.amount ? 14 + (x.amount / top) * 62 : 0, backgroundColor: c.mango }} /><View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 5, borderColor: c.ink, backgroundColor: x.amount ? c.mango : c.surface, marginBottom: 5, marginTop: -8 }} /><Tx size={12} w="medium" color={c.inkMuted} maxFontSizeMultiplier={1.1} style={{ height: 20 }}>{day(x.at, l).split(/[،,\s]/)[0]!.replace(/^ال/, '')}</Tx></View>)}
+            {week.map((x) => <View key={x.at} style={{ flex: 1, alignItems: 'center' }}><View style={{ width: 12, height: x.amount ? 14 + (x.amount / top) * 62 : 0, backgroundColor: c.mango }} /><View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 5, borderColor: c.ink, backgroundColor: x.amount ? c.mango : c.surface, marginBottom: 5, marginTop: -8 }} /><Tx size={12} w="medium" color={c.inkMuted} maxFontSizeMultiplier={1.1} style={{ height: 20 }}>{shortDays(l)[shortDays('en').indexOf(day(x.at, 'en').slice(0, 3))]}</Tx></View>)}
           </View>
         </Section></>}
     </Screen>

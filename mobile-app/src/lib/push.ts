@@ -19,6 +19,7 @@ export type PushAnswer = 'on' | 'refused' | 'unavailable';
 /** Asked only from a button that says what will be sent. */
 export async function enablePush(): Promise<PushAnswer> {
   if (Platform.OS === 'web' || !Device.isDevice) return 'unavailable';
+  // eslint-disable-next-line import/namespace -- the plugin cannot follow this package's compiled enum; the type checker does
   if (Platform.OS === 'android') await Notifications.setNotificationChannelAsync('default', { name: prefs().locale === 'ar' ? 'طرود ورسايل' : 'Parcels and messages', importance: Notifications.AndroidImportance.DEFAULT });
   let p = await Notifications.getPermissionsAsync();
   if (!p.granted && p.canAskAgain) p = await Notifications.requestPermissionsAsync();

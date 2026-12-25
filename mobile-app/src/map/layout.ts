@@ -122,3 +122,35 @@ export function rideMinutes(lines: readonly Line[], route: readonly string[]): n
   }
   return sum;
 }
+
+export type Label = { left: number; top: number; width: number; /** Nothing runs under it, so it needs no patch behind it. */ clear: boolean };
+/** Puts each name where no line, station or other name is, beside its station first. */
+export function placeLabels(net: Network, box: { width: number; height: number }, wide: (id: string) => number, strong: ReadonlySet<string>, height = 24): Map<string, Label> {
+  const dots: (XY & { w: number })[] = [], out = new Map<string, Label>(), taken: Label[] = [];
+  for (const e of net.edges) {
+    const w = strong.has(e.a) && strong.has(e.b) ? 3 : 1, way = bend(net.stations.get(e.a)!, net.stations.get(e.b)!);
+    for (let i = 1; i < way.length; i++) { const a = way[i - 1]!, b = way[i]!, n = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.y - a.y) / 5)); for (let k = 0; k <= n; k++) dots.push({ x: a.x + ((b.x - a.x) * k) / n, y: a.y + ((b.y - a.y) * k) / n, w }); }
+  }
+  const half = height / 2, thick = 7;
+  for (const s of [...net.stations.values()].sort((a, b) => Number(strong.has(b.id)) - Number(strong.has(a.id)) || a.y - b.y)) {
+    const w = wide(s.id), gap = 18, near = 11;
+    const spots: XY[] = [
+      { x: s.x + gap, y: s.y - half }, { x: s.x - gap - w, y: s.y - half },
+      { x: s.x + near, y: s.y - height - 5 }, { x: s.x - near - w, y: s.y - height - 5 }, { x: s.x + near, y: s.y + 5 }, { x: s.x - near - w, y: s.y + 5 },
+      { x: s.x - w / 2, y: s.y - height - 14 }, { x: s.x - w / 2, y: s.y + 14 },
+    ];
+    let best: Label | null = null, least = Infinity;
+    spots.forEach((p, i) => {
+      let cost = i * 0.4;
+      if (p.x < 2 || p.x + w > box.width - 2 || p.y < 0 || p.y + height > box.height) cost += 400;
+      let hits = 0;
+      for (const d of dots) if (d.x > p.x - thick && d.x < p.x + w + thick && d.y > p.y - thick + 3 && d.y < p.y + height + thick - 3) hits += d.w;
+      for (const o of net.stations.values()) if (o.id !== s.id && o.x > p.x - 13 && o.x < p.x + w + 13 && o.y > p.y - 10 && o.y < p.y + height + 10) cost += 30;
+      for (const o of taken) if (p.x < o.left + o.width + 3 && p.x + w + 3 > o.left && p.y < o.top + height && p.y + height > o.top) cost += 80;
+      cost += hits * 3;
+      if (cost < least) { least = cost; best = { left: p.x, top: p.y, width: w, clear: hits === 0 }; }
+    });
+    if (best) { out.set(s.id, best); taken.push(best); }
+  }
+  return out;
+}

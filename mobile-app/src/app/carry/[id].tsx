@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { useWindowDimensions } from 'react-native';
 import { handoverHref, needOf, useCarrying, useCommuter } from '@/features/commuter';
 import { FailSheet, ReportSheet, startChat, TextSheet } from '@/features/sheets';
 import { api } from '@/lib/api';
@@ -26,7 +26,7 @@ export default function CarryScreen() {
   const [open, setOpen] = useState<'fail' | 'report' | 'message' | 'block' | null>(null);
   const share = useAction(() => api<{ token: string }>('POST', `/shipments/${id}/share`), undefined, (r) => void shareLink(`${SITE_URL}/${l}/shared/${r.token}`, t('اللينك اتنسخ', 'Link copied')));
   const call = useAction(() => api('POST', `/shipments/${id}/call`), t('هنتصل بيك ونوصّلك بالمستلم. رقمك ورقمه مابيظهروش.', 'We will call you and connect the buyer. Neither number is shown.'));
-  const block = useAction(() => api('POST', '/me/blocks', { kind: 'company', id: x!.companyId }), t('مش هيوصلك عروض من الشركة دي تاني', 'You will get no more offers from this company'), () => { void setPrefs({ blocked: [...prefs().blocked.filter((b) => b.id !== x!.companyId), { id: x!.companyId, name: x!.company }] }); setOpen(null); });
+  const block = useAction(() => api('POST', '/me/blocks', { kind: 'company', id: x?.companyId }), t('مش هيوصلك عروض من الشركة دي تاني', 'You will get no more offers from this company'), () => { void setPrefs({ blocked: x ? [...prefs().blocked.filter((b) => b.id !== x.companyId), { id: x.companyId, name: x.company }] : prefs().blocked }); setOpen(null); });
   const route = useMemo(() => (x && net.ready ? between(buildNetwork(net.points, net.lines, { width: w, height: 360, padX: 30, padY: 26 }), x.fromPointId, x.toPointId) ?? [] : []), [net.lines, net.points, net.ready, w, x]);
   if (!x || needOf(x) === 'done') return <Screen title={t('الطرد', 'The parcel')}>{!h.data ? (h.error ? <Failed error={h.error} retry={() => void h.refetch()} /> : <Loading />) : <Empty who="walkB" title={x ? t('سلّمته', 'You handed it over') : t('الطرد ده مابقاش معاك', 'You no longer have this parcel')} action={<Button style={{ alignSelf: 'stretch', marginTop: 8 }} onPress={() => router.replace('/today')}>{t('ارجع للنهارده', 'Back to today')}</Button>}>{x?.unsent ? t('الخطوة محفوظة على موبايلك وهتتبعت لوحدها.', 'The step is kept on your phone and goes out by itself.') : t('أجرك بيتضاف في «فلوسي» بعد الحساب.', 'Your pay is added under Money once the parcel is settled.')}</Empty>}</Screen>;
   const need = needOf(x), picked = x.status === 'carrying', main = need === 'pick_up' ? t('أنا عنده، هستلم', 'I am there, pick it up') : need === 'give_shop' ? t('وصلت المحل، هسلّم', 'At the shop, hand it over') : need === 'give_buyer' ? t(`سلّم ${x.recipientFirstName}`, `Hand it to ${x.recipientFirstName}`) : need === 'give_back' ? t('رجّعه للراسل', 'Give it back to the sender') : null;

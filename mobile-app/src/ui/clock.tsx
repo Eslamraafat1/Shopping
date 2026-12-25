@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
+import type { Locale } from '@/config/brand';
 import { buzz } from '@/lib/haptics';
 import { clockText } from '@/lib/rtl';
 import { useT } from '@/lib/t';
@@ -10,6 +11,8 @@ import { Hx, Tx } from './text';
 import { useTheme } from './theme';
 import { Icon } from './icon';
 
+/** Sunday first, as the API counts them. */
+export const shortDays = (l: Locale): string[] => (l === 'ar' ? ['أحد', 'اتنين', 'تلات', 'أربع', 'خميس', 'جمعة', 'سبت'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']);
 /** "08:05" as people say it: ٨:٠٥ ص. */
 export const spoken = (hhmm: string, l: 'ar' | 'en'): string => time(new Date(`2026-01-05T${hhmm}:00+02:00`), l);
 /** A time, chosen in three taps: the half of the day, the hour, the minutes. */

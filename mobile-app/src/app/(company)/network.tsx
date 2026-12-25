@@ -19,7 +19,7 @@ import { useTheme } from '@/ui/theme';
 
 export default function MyNetwork() {
   const { l, t } = useT(), { c: k } = useTheme(), router = useRouter(), c = useCompany(), q = useApi<Network>(c ? `/companies/${c.id}/network` : null), [invite, setInvite] = useState(false), [one, setOne] = useState<Member | null>(null);
-  const change = useAction((r: { id: string; v: object }) => api('PATCH', `/companies/${c!.id}/network/${r.id}`, r.v), t('اتحفظ', 'Saved'), () => setOne(null)), n = q.data?.networks[0], waiting = q.data?.members.filter((m) => m.status === 'requested') ?? [], mine = (q.data?.members.filter((m) => m.status !== 'requested') ?? []).sort((a, b) => Number(a.status === 'removed') - Number(b.status === 'removed') || a.priority - b.priority), can = c?.role !== 'staff';
+  const change = useAction((r: { id: string; v: object }) => api('PATCH', `/companies/${c?.id}/network/${r.id}`, r.v), t('اتحفظ', 'Saved'), () => setOne(null)), n = q.data?.networks[0], waiting = q.data?.members.filter((m) => m.status === 'requested') ?? [], mine = (q.data?.members.filter((m) => m.status !== 'requested') ?? []).sort((a, b) => Number(a.status === 'removed') - Number(b.status === 'removed') || a.priority - b.priority), can = c?.role !== 'staff';
   return (
     <Screen root who="walkG" line={c?.line ?? 'sky'} title={t('شبكتي', 'My network')} lead={t('ناس بتثق فيهم، وبنسألهم الأول.', 'People you trust, asked first.')} action={can ? <Button icon="add" onPress={() => setInvite(true)}>{t('ادعي ناس', 'Invite people')}</Button> : undefined}>
       {!q.data || !c ? (q.error ? <Failed error={q.error} retry={() => void q.refetch()} /> : <Loading />) : <>
