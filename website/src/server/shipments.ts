@@ -148,7 +148,7 @@ export async function cancelShipment(db: Database, actor: Actor, id: string): Pr
 
 // ---------- matching ----------
 
-async function trustPolicy(db: Db): Promise<readonly TrustLevel[]> {
+export async function trustPolicy(db: Db): Promise<readonly TrustLevel[]> {
   const rows = await db.select().from(trustLevels).orderBy(asc(trustLevels.level));
   return rows.length > 0 ? rows : defaultTrustPolicy;
 }
@@ -682,4 +682,11 @@ export async function myOffers(db: Database, actor: Actor, now = Date.now()) {
     cod: shipments.cod, currency: shipments.currency, payout: matchOffers.payout, addedMinutes: matchOffers.addedMinutes, reasons: matchOffers.reasons, pickupAt: matchOffers.pickupAt, dropoffAt: matchOffers.dropoffAt, expiresAt: matchOffers.expiresAt })
     .from(matchOffers).innerJoin(shipments, eq(shipments.id, matchOffers.shipmentId))
     .where(and(eq(matchOffers.commuterId, commuterId), eq(matchOffers.status, 'open'), gt(matchOffers.expiresAt, new Date(now)))).orderBy(desc(matchOffers.scoreBp));
+}
+
+/** For the admin inspector: exactly what the matcher would see for this parcel now. */
+export async function matcherInputs(db: Database, id: string, now = Date.now()): Promise<{ target: MatchShipment; candidates: MatchTrip[] }> {
+  const [s] = await db.select().from(shipments).where(eq(shipments.id, id));
+  if (!s) throw new AppError('not_found');
+  return { target: await toMatch(db, s, now), candidates: await matcherTrips(db, now, s.deadline.getTime(), s, now) };
 }

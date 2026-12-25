@@ -58,12 +58,12 @@
 - [x] API: private network
 - [x] API: branding
 - [ ] API: carrier capacity requests and overflow
-- [ ] API: partner point
-- [ ] API: verification and identity documents, encrypted with view log and retention
+- [x] API: partner point
+- [x] API: verification and identity documents, encrypted with view log and retention
 - [ ] API: incidents, claims, disputes, ratings
-- [ ] API: conversations, notifications, push tokens
-- [ ] API: safety (pause trip, block, share handover, safety report)
-- [ ] API: account deletion
+- [x] API: conversations, notifications, push tokens
+- [x] API: safety (pause trip, block, share handover, safety report)
+- [x] API: account deletion
 - [x] API: company keys, test mode, team
 - [x] API: signed webhooks with retries
 - [x] API: CSV import with row errors

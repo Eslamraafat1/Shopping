@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process';
 const bin = (p) => [`node_modules/${p}`];
 const jobs = {
   tsc: [...bin('typescript/bin/tsc'), '--noEmit', '--incremental', '--tsBuildInfoFile', 'node_modules/.cache/tsc.tsbuildinfo'],
-  integration: [...bin('vitest/vitest.mjs'), 'run', 'tests/integration', '--reporter=dot'],
+  integration: [...bin('vitest/vitest.mjs'), 'run', 'tests/integration', '--reporter=dot', '--no-isolate'],
   unit: [...bin('vitest/vitest.mjs'), 'run', 'tests/unit', '--reporter=dot', '--no-isolate'],
   lint: [...bin('eslint/bin/eslint.js'), '.', '--cache', '--cache-strategy', 'content', '--cache-location', 'node_modules/.cache/eslint/', '--max-warnings=0'],
 };

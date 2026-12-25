@@ -2,6 +2,7 @@ import { and, asc, eq, inArray, lt, lte, sql } from 'drizzle-orm';
 import type { Database } from '@/db/client';
 import { drafts, idempotencyKeys, jobRuns, matchOffers, otpCodes, rateLimits, shipmentLegs, shipments } from '@/db/schema';
 import { MINUTE } from '@/engines/time';
+import { deleteExpiredIdentity } from './people';
 import { dispatch } from './shipments';
 import { planTripInstances } from './trips';
 import { deliverWebhooks } from './webhooks';
@@ -33,8 +34,9 @@ export const jobs = {
     await db.delete(rateLimits).where(lt(rateLimits.resetsAt, old));
     await db.delete(drafts).where(lt(drafts.expiresAt, old));
     await db.delete(idempotencyKeys).where(lt(idempotencyKeys.createdAt, new Date(now - 7 * 24 * 60 * MINUTE)));
+    const identity = await deleteExpiredIdentity(db, now);
     await db.delete(jobRuns).where(lt(jobRuns.createdAt, new Date(now - 7 * 24 * 60 * MINUTE)));
-    return { ok: true };
+    return { identityDocumentsDeleted: identity };
   } },
 } as const;
 export type JobName = keyof typeof jobs;

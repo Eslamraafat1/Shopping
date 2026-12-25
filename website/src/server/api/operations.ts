@@ -1,0 +1,28 @@
+import { z } from 'zod';
+import * as O from '../operations';
+import * as P from '../people';
+import { endpoint, idParams } from './kit';
+
+const amount = z.int().min(0).max(100_000_000);
+const bps = z.int().min(0).max(10_000);
+const pricing = z.object({ id: z.string().max(60), base: z.object({ S: amount, M: amount, L: amount }), perKm: amount, freeKm: z.number().min(0).max(100), platformFee: amount, pointFee: amount, minPayout: amount, minMargin: amount, modeSurchargeBp: z.object({ route: bps, on_demand: bps, full_time: bps }), codFeeBp: bps });
+const ok = { ok: true };
+export const operationsApi = [
+  endpoint({ method: 'GET', path: '/points/{id}/home', tag: 'Partner points', summary: 'Shelf, arrivals, cash and earnings', access: 'user', params: idParams, handler: (c, i) => O.pointHome(c.db, c.actor, i.params.id) }),
+  endpoint({ method: 'GET', path: '/carriers/{id}', tag: 'Shipping companies', summary: 'Areas, capacity requests, people and forecast', access: 'user_or_key', params: idParams, handler: (c, i) => O.carrierHome(c.db, c.actor, i.params.id) }),
+  endpoint({ method: 'POST', path: '/carriers/{id}/capacity', tag: 'Shipping companies', summary: 'Request extra capacity in an area', access: 'user_or_key', idempotent: true, params: idParams, body: z.object({ areaId: z.string().max(100), startsOn: z.iso.date(), endsOn: z.iso.date(), dailyVolume: z.int().min(1).max(100_000) }), handler: (c, i) => O.requestCapacity(c.db, c.actor, i.params.id, i.body) }),
+  endpoint({ method: 'POST', path: '/shipments/{id}/claims', tag: 'Money', summary: 'Claim for a lost or damaged parcel', access: 'user', params: idParams, body: z.object({ amount: z.int().min(1), reason: z.string().trim().min(5).max(1000) }), handler: (c, i) => O.openClaim(c.db, c.actor, i.params.id, i.body.amount, i.body.reason) }),
+  endpoint({ method: 'GET', path: '/admin/health', tag: 'Admin', summary: 'Is the business healthy today?', access: 'user', handler: (c) => O.health(c.db, c.actor, c.now) }),
+  endpoint({ method: 'GET', path: '/admin/lists/{table}', tag: 'Admin', summary: 'Operational tables', access: 'user', params: z.object({ table: z.enum(O.adminTables) }), query: z.object({ q: z.string().trim().max(80).default('') }), handler: async (c, i) => ({ items: await O.adminList(c.db, c.actor, i.params.table, i.query.q) }) }),
+  endpoint({ method: 'GET', path: '/admin/matching/{id}', tag: 'Admin', summary: 'Why each trip fits or does not', access: 'user', params: idParams, handler: (c, i) => O.inspectMatch(c.db, c.actor, i.params.id, c.now) }),
+  endpoint({ method: 'GET', path: '/admin/demand', tag: 'Admin', summary: 'Demand against supply by pair of areas', access: 'user', handler: async (c) => ({ items: await O.demandSupply(c.db, c.actor, c.now) }) }),
+  endpoint({ method: 'POST', path: '/admin/commuters/{id}/review', tag: 'Admin', summary: 'Verify or reject a commuter', access: 'user', params: idParams, body: z.object({ decision: z.enum(['verified', 'rejected']), note: z.string().trim().max(500).optional() }), handler: (c, i) => P.reviewCommuter(c.db, c.actor, i.params.id, i.body.decision, i.body.note, c.now) }),
+  endpoint({ method: 'POST', path: '/admin/appeals/{id}', tag: 'Admin', summary: 'Decide a trust appeal', access: 'user', params: idParams, body: z.object({ accept: z.boolean() }), handler: async (c, i) => { await P.decideAppeal(c.db, c.actor, i.params.id, i.body.accept); return ok; } }),
+  endpoint({ method: 'POST', path: '/admin/companies/{id}/status', tag: 'Admin', summary: 'Verify or suspend a company', access: 'user', params: idParams, body: z.object({ status: z.enum(['pending', 'verified', 'suspended']) }), handler: (c, i) => O.setCompanyStatus(c.db, c.actor, i.params.id, i.body.status) }),
+  endpoint({ method: 'POST', path: '/admin/users/{id}/role', tag: 'Admin', summary: 'Change a staff role', access: 'user', params: idParams, body: z.object({ staffRole: z.enum(['support', 'finance', 'admin']).nullable() }), handler: (c, i) => O.setStaffRole(c.db, c.actor, i.params.id, i.body.staffRole) }),
+  endpoint({ method: 'POST', path: '/admin/pricing/preview', tag: 'Admin', summary: 'Compare new prices with recent parcels', access: 'user', body: pricing, handler: (c, i) => O.previewPricing(c.db, c.actor, i.body) }),
+  endpoint({ method: 'POST', path: '/admin/pricing', tag: 'Admin', summary: 'Activate new prices for new parcels', access: 'user', body: z.object({ name: z.string().trim().min(1).max(60), config: pricing }), handler: (c, i) => O.activatePricing(c.db, c.actor, i.body.name, i.body.config) }),
+  endpoint({ method: 'PUT', path: '/admin/trust-levels', tag: 'Admin', summary: 'Change what each trust level allows', access: 'user', body: z.object({ levels: z.array(z.object({ level: z.int().min(1).max(10), minScore: z.int().min(0), maxParcelValue: amount, maxParcels: z.int().min(1).max(100), maxCashHeld: amount })).min(1).max(10) }), handler: async (c, i) => ({ items: await O.saveTrustPolicy(c.db, c.actor, i.body.levels) }) }),
+  endpoint({ method: 'POST', path: '/admin/payouts/{id}', tag: 'Admin', summary: 'Mark a payout paid, or failed and refunded to the balance', access: 'user', params: idParams, body: z.object({ result: z.enum(['paid', 'failed']), providerRef: z.string().trim().max(100).optional() }), handler: (c, i) => O.finishPayout(c.db, c.actor, i.params.id, i.body.result, i.body.providerRef, c.now) }),
+  endpoint({ method: 'POST', path: '/admin/claims/{id}', tag: 'Admin', summary: 'Decide a claim', access: 'user', params: idParams, body: z.object({ approvedAmount: amount }), handler: (c, i) => O.decideClaim(c.db, c.actor, i.params.id, i.body.approvedAmount, c.now) }),
+];
