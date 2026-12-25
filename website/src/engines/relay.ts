@@ -1,5 +1,5 @@
 import { matchOne, type Match, type MatchShipment, type MatchTrip } from './matching';
-import type { LatLng } from './geo';
+import { walkMinutes, type LatLng } from './geo';
 import { MINUTE } from './time';
 
 export type RelayPoint = LatLng & { pointId: string; opensAt: number; closesAt: number; freeShelf: number };
@@ -13,13 +13,25 @@ const MAX_LEGS = 3;
 /** Combines up to three legs through staffed points, with a buffer at each one. */
 export function planRelay(trips: readonly MatchTrip[], s: MatchShipment, points: readonly RelayPoint[]): RelayResult {
   let best: RelayPlan | null = null;
+  // Most trips never come near most points. Working that out once per point keeps the search small.
+  const near = new Map<string, Set<string>>();
+  const passes = (p: LatLng & { pointId: string }): Set<string> => {
+    let set = near.get(p.pointId);
+    if (!set) near.set(p.pointId, set = new Set(trips.filter((t) => t.stops.some((x) => walkMinutes(x, p) * 2 <= t.detourLimitMin)).map((t) => t.id)));
+    return set;
+  };
   const search = (origin: MatchShipment['origin'], readyAt: number, legs: RelayPlan['legs'], confidence: number, visited: string[]): void => {
-    const free = trips.filter((t) => !legs.some((l) => l.match.commuterId === t.commuterId));
-    const leg = (destination: MatchShipment['destination'], deadline: number) =>
-      free.flatMap((t) => {
+    // Another leg can only lower the confidence.
+    if (best && confidence < best.confidence) return;
+    const here = passes(origin), free = trips.filter((t) => here.has(t.id) && !legs.some((l) => l.match.commuterId === t.commuterId));
+    const leg = (destination: MatchShipment['destination'], deadline: number) => {
+      const there = passes(destination);
+      return free.flatMap((t) => {
+        if (!there.has(t.id)) return [];
         const r = matchOne(t, { ...s, origin, destination, readyAt, deadline, cod: destination.pointId === s.destination.pointId ? s.cod : 0 });
         return 'match' in r ? [{ match: r.match, reliability: t.reliability }] : [];
       });
+    };
     for (const f of leg(s.destination, s.deadline)) {
       const slack = Math.min(1, (s.deadline - f.match.dropoffAt) / (30 * MINUTE));
       const c = confidence * f.reliability * (0.8 + 0.2 * slack);

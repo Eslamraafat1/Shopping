@@ -239,7 +239,7 @@
 - [x] Admin: users and roles
 - [x] Admin: audit log
 - [x] Admin: settings
-- [ ] `npm run simulate` plays a full commuting day through the API
+- [x] `npm run simulate` plays a full commuting day through the API
 
 ## 12. Mobile app
 - [ ] App: tokens, fonts, RTL restart, icons, splash

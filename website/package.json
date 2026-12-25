@@ -15,6 +15,7 @@
     "check": "node scripts/check.mjs",
     "db:generate": "drizzle-kit generate",
     "setup": "tsx scripts/setup.mts",
+    "simulate": "tsx scripts/simulate.ts",
     "jobs": "node scripts/jobs.mjs",
     "e2e": "playwright test"
   },

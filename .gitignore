@@ -18,3 +18,4 @@ playwright-report/
 .claude/settings.local.json
 qa/
 website/.data-e2e/
+website/.data-sim/

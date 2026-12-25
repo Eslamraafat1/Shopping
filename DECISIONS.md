@@ -37,3 +37,7 @@
 
 ## Text in the interface
 - Marketing shell strings live in next-intl JSON. Portals and long page copy are written as Arabic/English pairs side by side in the component (`t('عربي','English')`), with shared words in `src/lib/labels.ts`. Reason: both versions are written together, a missing one is a type error, and portal bundles do not carry a message file.
+
+## Simulation and imagery
+- `npm run simulate` plays the day through the API pipeline in one process with a simulated clock, on its own database (memory, or `.data-sim` with `--save`). It never touches the owner's data.
+- Images are clay miniatures: figures are sculpted as distance fields and meshed, sets are built from tiles, enamel and card, and light is accumulated over many passes (soft sun, sky and lens blur). Everything is in `website/scripts/studio`.
