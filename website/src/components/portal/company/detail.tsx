@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { Icon } from '@/components/ui/icon';
-import { Button, Code, CopyButton, Dialog, Failed, Field, Loading, Panel, Tag } from '@/components/ui/kit';
+import { Button, Code, CopyButton, Dialog, Failed, Field, FilePick, Loading, Panel, Tag } from '@/components/ui/kit';
 import { StateLine } from '@/components/ui/state-line';
 import { Link } from '@/i18n/navigation';
 import { api, fileToBase64 } from '@/lib/api';
@@ -83,7 +83,7 @@ function SealDialog({ id, open, close }: { id: string; open: boolean; close: () 
   return (
     <Dialog open={open} onClose={close} title={t('صوّر، واقفل، واختم', 'Photograph, close, seal')}>
       <form onSubmit={(e) => { e.preventDefault(); run.mutate(); }} className="grid gap-5">
-        <Field label={t('صورة للمحتوى قبل ما تقفل', 'A photo of the contents before closing')} hint={t('بتحميك وبتحمي اللي هيشيلها.', 'It protects you and the carrier.')}>{(p) => <input {...p} type="file" accept="image/*" capture="environment" required onChange={(e) => setFile(e.target.files?.[0] ?? null)} />}</Field>
+        <Field label={t('صورة للمحتوى قبل ما تقفل', 'A photo of the contents before closing')} hint={t('بتحميك وبتحمي اللي هيشيلها.', 'It protects you and the carrier.')}>{(p) => <FilePick {...p} accept="image/*" capture="environment" required onFile={setFile} />}</Field>
         <Field label={t('رقم الختم', 'Seal number')} hint={stock.data ? t(`فاضلك ${stock.data.remaining} ختم. ده الرقم الجاي.`, `${stock.data.remaining} seals left. This is the next one.`) : undefined}>{(p) => <input {...p} dir="ltr" value={seal} onChange={(e) => setNumber(e.target.value)} required minLength={4} maxLength={24} />}</Field>
         <label className="flex items-start gap-3"><input type="checkbox" checked={match} onChange={(e) => setMatch(e.target.checked)} required className="mt-1.5 size-5 accent-(--aubergine)" /><span>{t('اللي جوه هو اللي كتبته في الوصف، ومفيهوش حاجة ممنوعة.', 'The contents are what I described, and nothing is on the prohibited list.')}</span></label>
         <Button type="submit" icon="seal" busy={run.isPending} disabled={!file || !match || !seal}>{t('ختمتها', 'It is sealed')}</Button>

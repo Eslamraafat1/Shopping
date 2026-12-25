@@ -5,7 +5,7 @@ import { need } from './http';
 
 export type FileStore = { put: (key: string, data: Uint8Array) => Promise<void>; get: (key: string) => Promise<Buffer | null>; remove: (key: string) => Promise<void> };
 
-const root = (): string => resolve(process.env.UPLOAD_DIR ?? '.uploads');
+const root = (): string => resolve(/*turbopackIgnore: true*/ process.env.UPLOAD_DIR ?? '.uploads');
 const checkKey = (key: string): string => { if (!/^[\w/.-]+$/.test(key) || key.includes('..')) throw new Error('Invalid storage key'); return key; };
 function pathOf(key: string): string {
   const path = resolve(root(), checkKey(key));

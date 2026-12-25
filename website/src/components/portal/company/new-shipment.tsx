@@ -9,7 +9,7 @@ import { api, ApiError } from '@/lib/api';
 import { money, when } from '@/lib/format';
 import { categoryLabel, modeLabel, sizeLabel, sizeShort } from '@/lib/labels';
 import { useT } from '@/lib/t';
-import { useAction, usePoints } from '@/lib/use-api';
+import { useAction, useApi, usePoints } from '@/lib/use-api';
 import { useCompany } from '../context';
 import { PageHead } from '../shell';
 import type { QuoteData, ShipmentRow } from './types';
@@ -34,15 +34,15 @@ export function NewShipment() {
   }, undefined, (s) => router.push(`/${l}/${c.base}/shipments/${s.id}`));
   const submit = (confirm: boolean): void => save.mutate(confirm, { onError: (e) => { if (e instanceof ApiError && e.code === 'invalid') { const d = e.details as { path?: string }[] | { field?: string } | undefined; const fields = Array.isArray(d) ? d.map((x) => x.path ?? '') : d?.field ? [d.field] : []; setBad(fields); toast(errorText(e, l), true); } } });
   const wrong = (k: string): string | undefined => (bad.includes(k) ? t('راجع ده.', 'Check this.') : undefined);
-  const areas = [...new Set(points.map((p) => p.areaId))];
-  const select = (value: string, on: (v: string) => void, p: object) => <select {...p} value={value} onChange={(e) => on(e.target.value)} required><option value="" disabled>{t('اختار نقطة', 'Choose a point')}</option>{areas.map((a) => <optgroup key={a} label={a}>{points.filter((x) => x.areaId === a).map((x) => <option key={x.id} value={x.id}>{name(x.id)}</option>)}</optgroup>)}</select>;
+  const areas = [...new Set(points.map((p) => p.areaId))], places = useApi<{ items: { id: string; nameAr: string; nameEn: string }[] }>('/areas'), area = (id: string): string => { const a = places.data?.items.find((x) => x.id === id); return (l === 'ar' ? a?.nameAr : a?.nameEn) ?? ''; };
+  const select = (value: string, on: (v: string) => void, p: object) => <select {...p} value={value} onChange={(e) => on(e.target.value)} required><option value="" disabled>{t('اختار نقطة', 'Choose a point')}</option>{areas.map((a) => <optgroup key={a} label={area(a)}>{points.filter((x) => x.areaId === a).map((x) => <option key={x.id} value={x.id}>{name(x.id)}</option>)}</optgroup>)}</select>;
   const late = Date.parse(deadline) <= Date.now();
   return (
     <>
       <PageHead title={t('شحنة جديدة', 'New shipment')} lead={t('السعر والوعد بيتحسبوا قدامك من المشاوير اللي على الشبكة فعلًا.', 'The price and the promise are worked out live from trips that really are on the network.')} />
       <form onSubmit={(e) => { e.preventDefault(); submit(true); }} className="grid items-start gap-6 xl:grid-cols-[1.5fr_1fr]">
         <div className="grid gap-6">
-          <Panel title={t('منين لفين', 'From and to')} line="sky">
+          <Panel title={t('منين لفين', 'From and to')} line={c.base === 'carrier' ? 'pistachio' : 'sky'}>
             <div className="grid gap-4 sm:grid-cols-2"><Field label={t('هتسلّمها فين', 'You hand it over at')} error={wrong('originPointId')}>{(p) => select(from, (v) => put({ from: v }), p)}</Field><Field label={t('المستلم ياخدها منين', 'The buyer collects it at')} error={wrong('destinationPointId') ?? (f.to && f.to === from ? t('اختار نقطة تانية.', 'Choose a different point.') : undefined)}>{(p) => select(f.to, (v) => put({ to: v }), p)}</Field></div>
             <div className="mt-4 flex flex-wrap gap-6"><Choice label={t('توصل لحد إمتى؟', 'By when?')} value={f.days} onChange={(days) => put({ days })} options={[[0, t('النهارده', 'Today')], [1, t('بكرة', 'Tomorrow')], [3, t('خلال ٣ أيام', 'Within 3 days')]]} /><Choice label={t('بأي طريقة؟', 'How?')} value={f.mode} onChange={(mode) => put({ mode })} options={[['route', modeLabel('route', l)], ['on_demand', modeLabel('on_demand', l)]]} /></div>
           </Panel>

@@ -15,7 +15,8 @@
     "check": "node scripts/check.mjs",
     "db:generate": "drizzle-kit generate",
     "setup": "tsx scripts/setup.mts",
-    "jobs": "node scripts/jobs.mjs"
+    "jobs": "node scripts/jobs.mjs",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@better-auth/expo": "1.7.32",

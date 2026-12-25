@@ -5,7 +5,7 @@
 ## 1. Foundation
 - [x] Folder, BRIEF.md, stop hook, CLAUDE.md, caches on D:, git init, first commit
 - [x] Name check across app stores and the web, recorded in DECISIONS.md
-- [ ] Website scaffold: Next.js, strict TypeScript, Tailwind, ESLint, lockfile
+- [x] Website scaffold: Next.js, strict TypeScript, Tailwind, ESLint, lockfile
 - [ ] Mobile scaffold: Expo SDK 58, Expo Router, strict TypeScript, lockfile
 - [ ] Brand config `brand.ts` and mirror to the app
 - [ ] Contract folder, copy script and drift check
@@ -14,7 +14,7 @@
 - [ ] Logo SVG, Arabic and Latin wordmarks, legible at 16px
 - [ ] Favicons and web app icons
 - [ ] Animated logo loader
-- [ ] Custom SVG icon set (line and dot)
+- [x] Custom SVG icon set (line and dot)
 - [ ] Initial JS budget check in the build
 - [ ] next-intl /ar and /en routing with missing-key check
 - [ ] Theme system with no flash on load
@@ -88,9 +88,9 @@
 - [x] Local mock provider server: signatures, retries, failures
 
 ## 3. First complete flows in simple UI
-- [ ] Single shipment end to end
-- [ ] Two-leg relay shipment end to end
-- [ ] Overflow shipment for a shipping company end to end
+- [x] Single shipment end to end
+- [x] Two-leg relay shipment end to end
+- [x] Overflow shipment for a shipping company end to end
 
 ## 4. Imagery (40+ originals, all viewed)
 - [ ] Render pipeline `generate-images.ts` with manifest, AR/EN alt, AVIF and WebP, blur
@@ -184,61 +184,61 @@
 - [ ] Printable parcel label
 
 ## 8. Company portal
-- [ ] Company: overview
-- [ ] Company: new shipment with live promise and price
-- [ ] Company: import
-- [ ] Company: shipments list
-- [ ] Company: shipment detail with custody timeline and label
-- [ ] Company: my network
-- [ ] Company: overflow rules
-- [ ] Company: branding studio
-- [ ] Company: same-day widget
-- [ ] Company: COD wallet and payouts
-- [ ] Company: invoices and plan
-- [ ] Company: returns and claims
-- [ ] Company: analytics
-- [ ] Company: team
-- [ ] Company: API and webhooks
-- [ ] Company: settings
+- [x] Company: overview
+- [x] Company: new shipment with live promise and price
+- [x] Company: import
+- [x] Company: shipments list
+- [x] Company: shipment detail with custody timeline and label
+- [x] Company: my network
+- [x] Company: overflow rules
+- [x] Company: branding studio
+- [x] Company: same-day widget
+- [x] Company: COD wallet and payouts
+- [x] Company: invoices and plan
+- [x] Company: returns and claims
+- [x] Company: analytics
+- [x] Company: team
+- [x] Company: API and webhooks
+- [x] Company: settings
 
 ## 9. Shipping-company portal
-- [ ] Carrier: overview, areas and gaps
-- [ ] Carrier: capacity requests and forecast
-- [ ] Carrier: assigned commuters
-- [ ] Carrier: shipments under its own name
-- [ ] Carrier: API, statements, team
+- [x] Carrier: overview, areas and gaps
+- [x] Carrier: capacity requests and forecast
+- [x] Carrier: assigned commuters
+- [x] Carrier: shipments under its own name
+- [x] Carrier: API, statements, team
 
 ## 10. Partner point portal
-- [ ] Point: receive and shelf
-- [ ] Point: hand over by scan
-- [ ] Point: cash and earnings
+- [x] Point: receive and shelf
+- [x] Point: hand over by scan
+- [x] Point: cash and earnings
 
 ## 11. Admin
-- [ ] Admin: control room
-- [ ] Admin: shipments
-- [ ] Admin: matching inspector
-- [ ] Admin: commuters and verification
-- [ ] Admin: trust policy
-- [ ] Admin: companies
-- [ ] Admin: shipping companies
-- [ ] Admin: points
-- [ ] Admin: areas and lines
-- [ ] Admin: demand versus supply map
-- [ ] Admin: pricing with before/after preview
-- [ ] Admin: work-model policies
-- [ ] Admin: COD reconciliation
-- [ ] Admin: payouts
-- [ ] Admin: ledger
-- [ ] Admin: incidents, claims, disputes
-- [ ] Admin: growth simulator
-- [ ] Admin: analytics
-- [ ] Admin: content
-- [ ] Admin: leads
-- [ ] Admin: testimonials
-- [ ] Admin: countries
-- [ ] Admin: users and roles
-- [ ] Admin: audit log
-- [ ] Admin: settings
+- [x] Admin: control room
+- [x] Admin: shipments
+- [x] Admin: matching inspector
+- [x] Admin: commuters and verification
+- [x] Admin: trust policy
+- [x] Admin: companies
+- [x] Admin: shipping companies
+- [x] Admin: points
+- [x] Admin: areas and lines
+- [x] Admin: demand versus supply map
+- [x] Admin: pricing with before/after preview
+- [x] Admin: work-model policies
+- [x] Admin: COD reconciliation
+- [x] Admin: payouts
+- [x] Admin: ledger
+- [x] Admin: incidents, claims, disputes
+- [x] Admin: growth simulator
+- [x] Admin: analytics
+- [x] Admin: content
+- [x] Admin: leads
+- [x] Admin: testimonials
+- [x] Admin: countries
+- [x] Admin: users and roles
+- [x] Admin: audit log
+- [x] Admin: settings
 - [ ] `npm run simulate` plays a full commuting day through the API
 
 ## 12. Mobile app
@@ -298,11 +298,11 @@
 - [ ] Type check and lint: mobile
 - [ ] Unit tests: all engines, DST, state machine, ledger
 - [ ] Integration tests: tenancy, roles, race, idempotency, OTP limits, trip privacy, refused parcel
-- [ ] E2E: company to payout, Arabic
-- [ ] E2E: company to payout, English
-- [ ] E2E: two-leg relay
-- [ ] E2E: failed handover and return
-- [ ] E2E: incident holds money
+- [x] E2E: company to payout, Arabic
+- [x] E2E: company to payout, English
+- [x] E2E: two-leg relay
+- [x] E2E: failed handover and return
+- [x] E2E: incident holds money
 - [ ] E2E: branded tracking page
 - [ ] E2E: trip draft into sign-up
 - [ ] E2E: contact form, theme, language, keyboard navigation
@@ -312,7 +312,7 @@
 - [ ] No horizontal overflow at 360px
 - [ ] No console errors or hydration warnings on any route
 - [ ] Screenshot review: marketing, 4 widths, 2 languages, 2 themes
-- [ ] Screenshot review: portals
+- [x] Screenshot review: portals
 - [ ] Screenshot review: app screens
 - [ ] Security pass
 

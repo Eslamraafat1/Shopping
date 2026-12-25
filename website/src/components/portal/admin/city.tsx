@@ -14,7 +14,8 @@ export function City({ areas, flows, label, onPick }: { areas: CityArea[]; flows
   const at = (a: CityArea) => ({ x: pad + spread(xs, a.lng) * (W - pad * 2), y: pad / 1.5 + (1 - spread(ys, a.lat)) * (H - pad * 1.4) });
   const max = Math.max(1, ...flows.map((f) => f.n));
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="h-auto w-full" style={{ direction: 'ltr' }}>
+    <div className="overflow-x-auto" tabIndex={0} role="group" aria-label={label}>
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="h-auto w-full min-w-[38rem]" style={{ direction: 'ltr' }}>
       {flows.map((f) => {
         const a = areas.find((x) => x.id === f.from), b = areas.find((x) => x.id === f.to);
         if (!a || !b || a === b) return null;
@@ -34,5 +35,6 @@ export function City({ areas, flows, label, onPick }: { areas: CityArea[]; flows
         );
       })}
     </svg>
+    </div>
   );
 }

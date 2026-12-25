@@ -17,7 +17,7 @@ export function Table<R>({ rows, columns, id, search, onRow, empty, label, tools
   if (by) shown = [...shown].sort((a, b) => { const [x, y] = [by(a), by(b)]; return (x < y ? -1 : x > y ? 1 : 0) * (sort!.up ? 1 : -1); });
   return (
     <div className="grid gap-3">
-      {search || tools ? <div className="flex flex-wrap items-end gap-3">{search ? <label className="min-w-0 flex-1 sm:max-w-xs"><span className="sr-only">{t('دوّر في الجدول', 'Filter the table')}</span><input ref={box} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('دوّر… (دوس /)', 'Filter… (press /)')} className={inputClass} /></label> : null}{tools}<p className="ms-auto text-sm text-ink-muted" aria-live="polite">{t(`${num(shown.length, l)} صف`, `${num(shown.length, l)} rows`)}</p></div> : null}
+      {search || tools ? <div className="flex flex-wrap items-end gap-3">{search ? <label className="min-w-40 flex-1 sm:max-w-xs"><span className="sr-only">{t('دوّر في الجدول', 'Filter the table')}</span><input ref={box} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('دوّر… (دوس /)', 'Filter… (press /)')} className={inputClass} /></label> : null}{tools}<p className="ms-auto text-sm text-ink-muted" aria-live="polite">{t(`${num(shown.length, l)} صف`, shown.length === 1 ? '1 row' : `${num(shown.length, l)} rows`)}</p></div> : null}
       {shown.length === 0 ? <div className="rounded-md border-2 border-grout bg-surface">{q ? <Empty title={t('مفيش حاجة بالكلام ده', 'Nothing matches')} /> : empty}</div> : (
         <div className="rounded-md border-2 border-grout bg-surface md:overflow-x-auto">
           <table className="w-full border-collapse text-start max-md:block" aria-label={label}>

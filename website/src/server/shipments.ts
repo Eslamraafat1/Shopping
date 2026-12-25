@@ -559,7 +559,7 @@ export async function recordHandover(db: Database, actor: Actor, id: string, raw
       codeMatches: safeEqual(input.code, expectedCode(s, input.to, position)), at, pointId: step.pointId, clientKey: input.clientKey });
     if (!checked.ok) {
       if (checked.error === 'seal_mismatch' || checked.error === 'seal_broken') {
-        await openIncident(tx, s, actor, checked.error === 'seal_broken' ? 'seal_broken' : 'risk_flag', `Handover to ${input.to}: ${checked.error}`, [{ code: checked.error, expected: applied.number, seen: input.sealNumber }]);
+        await openIncident(tx, s, actor, checked.error === 'seal_broken' ? 'seal_broken' : 'risk_flag', checked.error === 'seal_broken' ? 'الختم مكسور عند التسليم / Seal broken at the handover' : 'رقم الختم مختلف عند التسليم / A different seal number at the handover', [{ code: checked.error, expected: applied.number, seen: input.sealNumber }]);
         return { alarm: checked.error, s };
       }
       throw new AppError(checked.error);

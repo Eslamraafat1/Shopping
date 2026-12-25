@@ -1,0 +1,132 @@
+import { expect, test } from '@playwright/test';
+import { bankCash, buyerCode, job, person, say, seal, ship, state, step, take, type L } from './people';
+
+const GOT_IT: [string, string] = ['الختم سليم، استلمت', 'Seal intact, I have it'], DELIVERED: [string, string] = ['سلّمته', 'Delivered'];
+for (const l of ['ar', 'en'] as L[]) {
+  test(`company to payout, ${l}`, async ({ browser }) => {
+    const t = say(l), phone = '01012345678', description = t('بلوزة قطن', 'Cotton blouse');
+    const company = await person(browser, l, `${l}-sender`), rider = await person(browser, l, `${l}-nour`, true);
+    const s = await ship(company, l, 'company', l, { description, value: '450', cod: '500', phone });
+    await take(rider, l, description);
+    const sealed = await seal(company, l, 'company', s.id);
+    await rider.goto(`/${l}/me`);
+    await step(rider, l, { seal: sealed.number, code: sealed.code }, GOT_IT);
+    await step(rider, l, { seal: sealed.number, code: await buyerCode(rider, s.code, phone) }, DELIVERED, true);
+    expect(await state(company, s.id)).toBe('delivered');
+    // The money: the commuter holds cash, finance confirms it, both sides are credited, the company asks for its payout.
+    await rider.goto(`/${l}/me/money`);
+    await expect(rider.getByText(t('٥٠٠ جنيه', 'EGP 500'), { exact: true })).toBeVisible();
+    const finance = await bankCash(browser, l, s.code);
+    expect(await state(company, s.id)).toBe('settled');
+    await company.goto(`/${l}/company/wallet`);
+    await company.getByRole('button', { name: t('حوّلوهالي', 'Pay it out') }).click();
+    await expect(company.getByText(t('طلب التحويل وصل الحسابات', 'Payout requested'))).toBeVisible();
+    await finance.goto(`/${l}/admin/payouts`);
+    await finance.getByRole('row').filter({ hasText: `Shop ${l}` }).getByRole('button', { name: t('سجّل النتيجة', 'Record result') }).click();
+    await finance.getByLabel(t('رقم العملية', 'Transfer reference')).fill(`E2E-${l}`);
+    await finance.getByRole('dialog').getByRole('button', { name: t('سجّل', 'Record'), exact: true }).click();
+    await expect(finance.getByRole('row').filter({ hasText: `E2E-${l}` })).toBeVisible();
+    await rider.reload();
+    await expect(rider.getByText(t('٠ جنيه', 'EGP 0'), { exact: true })).toBeVisible();
+  });
+}
+test('a two-leg relay through a partner shop', async ({ browser }) => {
+  const l = 'ar', phone = '01012345679', description = 'كتاب وهدية';
+  const company = await person(browser, l, 'relay-sender'), first = await person(browser, l, 'relay-first', true), second = await person(browser, l, 'relay-second', true), shop = await person(browser, l, 'relay-shop', true);
+  const s = await ship(company, l, 'company', 'relay', { description, value: '300', phone });
+  await take(first, l, description);
+  await take(second, l, description);
+  await expect(second.getByText('لسه في الطريق للمحل')).toBeVisible();
+  const sealed = await seal(company, l, 'company', s.id);
+  await first.goto(`/${l}/me`);
+  await step(first, l, { seal: sealed.number, code: sealed.code }, GOT_IT);
+  const toShop = first.locator('output').filter({ hasText: /^\d{6}$/ });
+  await expect(toShop).toBeVisible();
+  await shop.goto(`/${l}/point`);
+  await shop.getByLabel('كود البوليصة أو رقم الختم').fill(s.code);
+  await shop.getByRole('button', { name: 'هات الطرد' }).click();
+  await step(shop, l, { seal: sealed.number, code: (await toShop.textContent())! }, ['الختم سليم، على الرف', 'Seal intact, on the shelf']);
+  const toNext = shop.locator('output').filter({ hasText: /^\d{6}$/ });
+  await expect(toNext).toBeVisible();
+  await shop.screenshot({ path: '../qa/e2e-relay-shop.png' });
+  await second.goto(`/${l}/me`);
+  await step(second, l, { seal: sealed.number, code: (await toNext.textContent())! }, GOT_IT);
+  await step(second, l, { seal: sealed.number, code: await buyerCode(second, s.code, phone) }, DELIVERED);
+  // Already paid by the buyer, so nothing waits for cash.
+  expect(['delivered', 'settled']).toContain(await state(company, s.id));
+});
+test('a shipping company overflows to the open network under its own name', async ({ browser }) => {
+  const l = 'en', phone = '01012345670', description = 'Spare part';
+  const carrier = await person(browser, l, 'over-sender'), open = await person(browser, l, 'over-open', true);
+  await carrier.goto(`/${l}/carrier/overflow`);
+  await carrier.getByText('My network first').click();
+  await carrier.getByRole('slider').fill('0');
+  await carrier.getByRole('button', { name: 'Save the rules' }).click();
+  await expect(carrier.getByText('The rules apply to your next parcels')).toBeVisible();
+  const s = await ship(carrier, l, 'carrier', 'over', { description, value: '700', cod: '700', phone });
+  await expect(async () => {
+    await job(carrier, 'match');
+    await open.goto(`/${l}/me`);
+    await expect(open.getByRole('listitem').filter({ hasText: description }).first()).toBeVisible({ timeout: 5000 });
+  }).toPass({ timeout: 120_000 });
+  await take(open, l, description);
+  const sealed = await seal(carrier, l, 'carrier', s.id);
+  await open.goto(`/${l}/me`);
+  await step(open, l, { seal: sealed.number, code: sealed.code }, GOT_IT);
+  const tracking = (await (await open.request.get(`/api/v1/track/${s.code}`)).json()) as { brand: { name: string } };
+  expect(JSON.stringify(tracking)).toContain('Shop over');
+  await step(open, l, { seal: sealed.number, code: await buyerCode(open, s.code, phone) }, DELIVERED, true);
+  await bankCash(browser, l, s.code);
+  expect(await state(carrier, s.id)).toBe('settled');
+});
+test('nobody received it, so it goes back', async ({ browser }) => {
+  const l = 'ar', phone = '01012345671', description = 'شنطة يد';
+  const company = await person(browser, l, 'fail-sender'), rider = await person(browser, l, 'fail-nour', true);
+  const s = await ship(company, l, 'company', 'fail', { description, value: '400', cod: '400', phone });
+  await take(rider, l, description);
+  const sealed = await seal(company, l, 'company', s.id);
+  await rider.goto(`/${l}/me`);
+  await step(rider, l, { seal: sealed.number, code: sealed.code }, GOT_IT);
+  await rider.getByRole('button', { name: 'ماحدش استلم' }).click();
+  await rider.getByRole('dialog').getByRole('button', { name: 'سجّل' }).click();
+  await expect(rider.getByText('الشركة بتقرر')).toBeVisible();
+  await company.reload();
+  await company.getByRole('button', { name: 'رجّعوها' }).click();
+  await expect(company.getByRole('heading', { name: 'راجعالك' })).toBeVisible();
+  await rider.reload();
+  const code = rider.locator('output').filter({ hasText: /^\d{6}$/ });
+  await expect(code).toBeVisible();
+  await company.getByLabel('الكود', { exact: true }).fill((await code.textContent())!);
+  await company.getByRole('button', { name: 'الختم سليم، استلمت' }).click();
+  await expect(company.getByText('استلمتها')).toBeVisible();
+  expect(await state(company, s.id)).toBe('returned');
+});
+test('a broken seal stops the parcel and holds the money until support decides', async ({ browser }) => {
+  const l = 'en', phone = '01012345672', description = 'Perfume box';
+  const company = await person(browser, l, 'incident-sender'), rider = await person(browser, l, 'incident-nour', true);
+  const s = await ship(company, l, 'company', 'incident', { description, value: '600', cod: '600', phone });
+  await take(rider, l, description);
+  const sealed = await seal(company, l, 'company', s.id);
+  await rider.goto(`/${l}/me`);
+  await step(rider, l, { seal: sealed.number, code: sealed.code }, GOT_IT);
+  await expect(rider.getByRole('button', { name: 'Delivered', exact: true })).toBeVisible();
+  await rider.getByLabel('Seal number', { exact: true }).fill(sealed.number);
+  await rider.getByLabel('Code (6 digits)').fill(await buyerCode(rider, s.code, phone));
+  await rider.getByRole('button', { name: 'The seal is broken' }).click();
+  await expect(rider.getByText('There is a report on this parcel')).toBeVisible();
+  expect(await state(company, s.id)).toBe('incident');
+  await company.goto(`/${l}/company/shipments/${s.id}`);
+  await expect(company.getByRole('heading', { name: 'Reports' })).toBeVisible();
+  await rider.goto(`/${l}/me/money`);
+  await expect(rider.getByText('EGP 0', { exact: true }).first()).toBeVisible();
+  // Support decides what happens next; only then does the parcel move again.
+  const support = await person(browser, l, 'support@demo.belmarra.test');
+  await support.goto(`/${l}/admin/trouble`);
+  await support.getByRole('row').filter({ hasText: s.code }).getByRole('button').click();
+  const box = support.getByRole('dialog');
+  await box.getByLabel('What happens to the parcel?').selectOption('return');
+  await box.locator('textarea, input[type=text]').last().fill('Checked with both sides: send it back.');
+  await box.getByRole('button', { name: 'Close the report' }).click();
+  await expect(box).toBeHidden();
+  expect(await state(company, s.id)).toBe('returning');
+});

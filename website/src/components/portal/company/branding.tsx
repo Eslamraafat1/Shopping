@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { Button, CopyButton, Failed, Field, Loading, Panel } from '@/components/ui/kit';
+import { Button, CopyButton, Failed, Field, FilePick, Loading, Panel } from '@/components/ui/kit';
 import { useMounted } from '@/components/ui/switches';
 import { StateLine } from '@/components/ui/state-line';
 import { api, fileToBase64 } from '@/lib/api';
@@ -25,7 +25,7 @@ function Studio({ p }: { p: Profile }) {
         <form onSubmit={(e) => { e.preventDefault(); save.mutate(); }} className="grid gap-5 rounded-md border-2 border-grout bg-surface p-5">
           <Field label={t('الاسم اللي العميل يشوفه', 'The name buyers see')}>{(x) => <input {...x} required maxLength={60} value={v.displayName} onChange={(e) => set({ ...v, displayName: e.target.value })} />}</Field>
           <Field label={t('لونك', 'Your colour')}>{(x) => <span className="flex gap-2"><input type="color" aria-label={t('اختار اللون', 'Pick a colour')} value={v.color} onChange={(e) => set({ ...v, color: e.target.value })} className="h-11 w-16 cursor-pointer rounded-md border-2 border-grout bg-surface p-1" /><input {...x} dir="ltr" pattern="#[0-9a-fA-F]{6}" value={v.color} onChange={(e) => set({ ...v, color: e.target.value })} /></span>}</Field>
-          <Field label={t('اللوجو', 'Logo')} hint={t('PNG أو JPG، والخلفية الشفافة أحلى.', 'PNG or JPG; a transparent background looks best.')}>{(x) => <input {...x} type="file" accept="image/png,image/jpeg,image/webp" disabled={logo.isPending} onChange={(e) => { const f = e.target.files?.[0]; if (f) logo.mutate(f); }} />}</Field>
+          <Field label={t('اللوجو', 'Logo')} hint={t('PNG أو JPG، والخلفية الشفافة أحلى.', 'PNG or JPG; a transparent background looks best.')}>{(x) => <FilePick {...x} accept="image/png,image/jpeg,image/webp" disabled={logo.isPending} onFile={(f) => { if (f) logo.mutate(f); }} />}</Field>
           <Field label={t('رسالة منك (عربي)', 'Your message, in Arabic')} hint={t('بتظهر في صفحة التتبع.', 'Shown on the tracking page.')}>{(x) => <textarea {...x} rows={2} maxLength={200} dir="rtl" value={v.messageAr} onChange={(e) => set({ ...v, messageAr: e.target.value })} />}</Field>
           <Field label={t('رسالة منك (إنجليزي)', 'Your message, in English')}>{(x) => <textarea {...x} rows={2} maxLength={200} dir="ltr" value={v.messageEn} onChange={(e) => set({ ...v, messageEn: e.target.value })} />}</Field>
           <Button type="submit" busy={save.isPending}>{t('احفظ الشكل', 'Save the look')}</Button>
@@ -42,9 +42,10 @@ function Studio({ p }: { p: Profile }) {
   );
 }
 export function Widget() {
-  const { l, t } = useT(), c = useCompany(), { items, name } = usePoints(), p = useApi<Profile>(`/companies/${c.id}`), [from, setFrom] = useState(''), [lang, setLang] = useState<'ar' | 'en'>(l);
+  const { l, t } = useT(), c = useCompany(), { items, name, loading } = usePoints(), p = useApi<Profile>(`/companies/${c.id}`), [from, setFrom] = useState(''), [lang, setLang] = useState<'ar' | 'en'>(l);
   const mounted = useMounted(), origin = from || items[0]?.id || '', color = p.data?.branding?.color ?? '#6A1B52';
   const code = `<div data-belmarra-from="${origin}" data-lang="${lang}" data-color="${color}"></div>\n<script async src="${mounted ? location.origin : ''}/widget.js"></script>`;
+  if (loading || p.isPending) return <Loading />;
   return (
     <>
       <PageHead title={t('«يوصل النهارده» في متجرك', '“Arrives today” in your shop')} lead={t('العميل بيختار أقرب نقطة ليه، والرد بييجي من المشاوير اللي على الشبكة فعلًا. لو مش هينفع النهارده، بيقوله كده بصراحة.', 'The buyer picks their nearest point and the answer comes from trips really on the network. If today will not work, it says so.')} />

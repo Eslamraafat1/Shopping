@@ -86,3 +86,14 @@ export function Choice<V extends string | number>({ value, onChange, options, la
   const name = useId();
   return <fieldset className="flex flex-wrap gap-2"><legend className="mb-1.5 font-semibold">{label}</legend>{options.map(([v, text]) => <label key={v} className="cursor-pointer"><input type="radio" name={name} checked={v === value} onChange={() => onChange(v)} className="peer sr-only" /><span className="inline-flex min-h-11 items-center rounded-md border-2 border-grout px-4 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-bg peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-aubergine">{text}</span></label>)}</fieldset>;
 }
+/** The browser's own file button cannot be translated, so this one is ours; the real input stays in place for keyboards and screen readers. */
+export function FilePick({ id, onFile, photo = true, ...rest }: Omit<ComponentProps<"input">, "type" | "onChange" | "className"> & { onFile: (f: File | null) => void; photo?: boolean }) {
+  const { t } = useT(), [name, setName] = useState('');
+  return (
+    <span className="relative flex items-center gap-3 rounded-md border-2 border-grout bg-surface p-1.5 focus-within:border-aubergine">
+      <input {...rest} id={id} type="file" onChange={(e) => { const f = e.target.files?.[0] ?? null; setName(f?.name ?? ''); onFile(f); }} className="absolute inset-0 cursor-pointer opacity-0 disabled:cursor-not-allowed" />
+      <span aria-hidden className="inline-flex min-h-9 shrink-0 items-center gap-2 rounded-sm bg-ink px-3 font-semibold text-bg"><Icon name={photo ? 'camera' : 'upload'} dot="var(--mango)" />{photo ? t('اختار صورة', 'Choose a photo') : t('اختار ملف', 'Choose a file')}</span>
+      <span aria-hidden className="min-w-0 truncate text-ink-muted">{name ? <bdi>{name}</bdi> : t('لسه مفيش', 'None yet')}</span>
+    </span>
+  );
+}
