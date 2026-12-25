@@ -1,5 +1,5 @@
 import { setRequestLocale } from 'next-intl/server';
-import { Go, Plain } from '@/components/site/go';
+import { Plain } from '@/components/site/go';
 import { Crumbs, H2, NextStop, pad, Questions, Sec } from '@/components/pages/base';
 import { Board } from '@/components/pages/board';
 import { Pic } from '@/components/ui/pic';

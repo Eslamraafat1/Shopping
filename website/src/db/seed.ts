@@ -8,6 +8,7 @@ import { createAuth } from '@/server/auth';
 import { unseal } from '@/server/crypto';
 import * as S from '@/server/shipments';
 import { planTripInstances } from '@/server/trips';
+import { lineTexts } from '@/content/line-texts';
 import type { Database } from './client';
 import { demoAccounts, demoAreas, demoBrands, demoItems, demoLines, demoNames, demoPassword, type AreaSlug } from './demo-data';
 import * as t from './schema';
@@ -44,7 +45,7 @@ export async function seedDemo(db: Database, now = Date.now(), log: (m: string) 
     { id: pointOf(slug), areaId: slug, kind: 'meeting' as const, nameAr: `نقطة لقاء ${ar}`, nameEn: `${en} meeting point`, lat, lng, isDemo: true },
     ...(SHOPS.includes(slug) ? [{ id: pointOf(slug, 'shop'), areaId: slug, kind: 'partner_shop' as const, nameAr: `محل شريك ${ar} (تجريبي)`, nameEn: `${en} partner shop (demo)`, lat: lat + 0.0008, lng: lng + 0.0006, isDemo: true }] : []),
   ]));
-  await db.insert(t.lines).values(demoLines.map((l) => ({ id: l.slug, slug: l.slug, nameAr: l.ar, nameEn: l.en, mode: l.mode, color: l.color })));
+  await db.insert(t.lines).values(demoLines.map((l) => ({ id: l.slug, slug: l.slug, nameAr: l.ar, nameEn: l.en, mode: l.mode, color: l.color, published: true, content: lineTexts[l.slug] ?? null })));
   await db.insert(t.lineStops).values(demoLines.flatMap((l) => l.stops.map(([a, m], position) => ({ lineId: l.slug, pointId: pointOf(a), position, minutesFromStart: m }))));
 
   // Accounts go through the real sign-up, so their passwords are hashed the real way.

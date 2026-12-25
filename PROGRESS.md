@@ -156,11 +156,11 @@
 - [ ] Page: for/electronics-and-spare-parts
 - [x] Page: for/print-and-documents
 - [x] Page: same-day
-- [ ] Page: lines index
-- [ ] Page: lines/[slug]
-- [ ] Page: points
-- [ ] Page: pricing
-- [ ] Page: platform
+- [x] Page: lines index
+- [x] Page: lines/[slug]
+- [x] Page: points
+- [x] Page: pricing
+- [x] Page: platform
 - [ ] Page: trust
 - [ ] Page: track lookup
 - [ ] Page: track/[code]
