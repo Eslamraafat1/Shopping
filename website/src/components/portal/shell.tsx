@@ -33,7 +33,7 @@ export function PortalShell({ items, line, who, extra, children }: { items: NavI
           return (
             <li key={i.href}>
               {i.group ? <p className="ms-11 mt-4 mb-1 text-sm text-ink-muted">{i.group[l]}</p> : null}
-              <Link href={i.href} onClick={() => setOpen(false)} aria-current={on ? 'page' : undefined} className={`relative flex min-h-11 items-center gap-3 rounded-md pe-3 hover:bg-grout/40 ${on ? 'font-bold' : ''}`}>
+              <Link ref={on ? (e) => { if (e && e.offsetTop > innerHeight - 160) e.scrollIntoView({ block: 'center' }); } : undefined} href={i.href} onClick={() => setOpen(false)} aria-current={on ? 'page' : undefined} className={`relative flex min-h-11 items-center gap-3 rounded-md pe-3 hover:bg-grout/40 ${on ? 'font-bold' : ''}`}>
                 <span className="relative z-10 ms-2.5 grid size-5 shrink-0 place-items-center rounded-full border-[3px] border-ink bg-surface">{on ? <motion.span layoutId={`dot-${id}`} className="size-2.5 rounded-full bg-mango ring-2 ring-ink" transition={{ type: 'spring', stiffness: 420, damping: 34 }} /> : null}</span>
                 <Icon name={i.icon} className="size-5 text-ink-muted" dot={`var(--${line})`} /><span>{i[l]}</span>
               </Link>

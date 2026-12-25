@@ -1,6 +1,7 @@
 'use client';
 import { StateLine } from '@/components/ui/state-line';
 import { Empty, Failed, Loading, Panel } from '@/components/ui/kit';
+import { Days } from '@/components/ui/chart';
 import { Icon } from '@/components/ui/icon';
 import { Link } from '@/i18n/navigation';
 import { money, num } from '@/lib/format';
@@ -21,7 +22,6 @@ export function Overview() {
   const count = (states: readonly string[]): number => states.reduce((n, x) => n + ((o.data.states as Record<string, number>)[x] ?? 0), 0);
   const todo = s.data.items.filter((x) => needs.includes(x.state));
   const names = [t('مسودات', 'Drafts'), t('بندوّر أو لقينا', 'Finding a trip'), t('متختمة', 'Sealed'), t('في السكة', 'On the way'), t('مستنية المستلم', 'Waiting for the buyer'), t('وصلت', 'Delivered')];
-  const max = Math.max(1, ...o.data.days.map((d) => d.n));
   return (
     <>
       <PageHead title={t('شبكتك دلوقتي', 'Your network now')}><Link href={`/${c.base}/new`} className="inline-flex min-h-11 items-center gap-2 rounded-md bg-aubergine px-5 font-display font-semibold text-on-aubergine"><Icon name="add" />{t('شحنة جديدة', 'New shipment')}</Link></PageHead>
@@ -43,7 +43,7 @@ export function Overview() {
           </Panel>
           <Panel title={t('آخر ٣٠ يوم', 'Last 30 days')}>
             <dl className="mb-4 grid grid-cols-3 gap-2 text-center">{[[o.data.last30Days.created, t('شحنة', 'parcels')], [o.data.last30Days.delivered, t('وصلت', 'arrived')], [o.data.last30Days.onTime, t('في الميعاد', 'on time')]].map(([n, x]) => <div key={x} className="grid"><dt className="order-2 text-sm text-ink-muted">{x}</dt><dd className="font-display text-3xl font-bold tabular-nums">{num(n as number, l)}</dd></div>)}</dl>
-            {o.data.days.length > 0 ? <div className="flex h-24 items-end gap-1 border-b-4 border-grout" role="img" aria-label={t(`عدد الشحنات كل يوم. أعلى يوم ${num(max, l)}.`, `Parcels each day. The busiest had ${num(max, l)}.`)}>{o.data.days.map((d) => <span key={d.day} className="min-w-1.5 flex-1 rounded-t-sm bg-sky" style={{ height: `${(d.n / max) * 100}%` }} title={`${d.day}: ${d.n}`} />)}</div> : null}
+            {o.data.days.length > 0 ? <Days items={o.data.days} label={t('كل يوم', 'Each day')} /> : null}
           </Panel>
         </div>
       </div>

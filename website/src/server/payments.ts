@@ -22,7 +22,7 @@ export async function startPayment(db: Database, actor: Actor, companyId: string
   const provider = paymentProvider(), id = i.purpose === 'subscription' ? `${crypto.randomUUID()}.${i.planId}` : crypto.randomUUID();
   const [p] = await db.insert(payments).values({ id, companyId, purpose: i.purpose, amount, currency, provider: provider.name, idempotencyKey: `${companyId}:${key}` }).onConflictDoNothing().returning();
   if (!p) throw new AppError('conflict');
-  const c = await provider.start({ id, amount, currency, email: user!.email, name: user!.name, phone: user!.phoneNumber, returnUrl: `${origin}/${user!.locale}/company/wallet`, callbackUrl: `${origin}/api/hooks/payments/${provider.name}` });
+  const c = await provider.start({ id, amount, currency, email: user!.email, name: user!.name, phone: user!.phoneNumber, returnUrl: `${origin}/${user!.locale}/${company!.kind === 'carrier' ? 'carrier' : 'company'}/wallet`, callbackUrl: `${origin}/api/hooks/payments/${provider.name}` });
   if (c.providerRef) await db.update(payments).set({ providerRef: c.providerRef }).where(eq(payments.id, id));
   return { id, url: c.url };
 }

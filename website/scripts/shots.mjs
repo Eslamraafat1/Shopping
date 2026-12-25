@@ -11,7 +11,7 @@ const routes = args.filter((a) => !a.startsWith('--')).map((r) => (r === 'home' 
 const base = process.env.BASE_URL ?? 'http://localhost:4310';
 const [out] = opt('out', 'shot');
 const jobs = [];
-for (const route of routes.length ? routes : ['/']) for (const l of opt('l', 'ar,en')) for (const t of opt('t', 'light,dark')) for (const w of opt('w', '390,1440')) jobs.push({ route, l, t, w: Number(w) });
+for (const route of routes.length ? routes : ['/']) for (const l of opt('l', 'ar,en')) for (const p of opt('p', '').filter(Boolean).length ? opt('p', '') : opt('t', 'light,dark').flatMap((t) => opt('w', '390,1440').map((w) => `${w}:${t}`))) jobs.push({ route, l, t: p.split(':')[1], w: Number(p.split(':')[0]) });
 mkdirSync('../qa', { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome' });
 const shots = [];
@@ -36,6 +36,7 @@ async function shoot(job) {
   const res = await page.goto(`${base}/${job.l}${job.route === '/' ? '' : job.route}`, { waitUntil: 'load', timeout: 90_000 });
   if (!res.ok()) notes.push(`HTTP ${res.status()}`);
   await page.evaluate(() => document.fonts.ready);
+  await page.waitForFunction(() => !document.querySelector('[aria-busy="true"]'), undefined, { timeout: 20_000 }).catch(() => notes.push('still loading'));
   const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (over > 0) notes.push(`overflows sideways by ${over}px`);
   for (const at of opt('at', '0')) {

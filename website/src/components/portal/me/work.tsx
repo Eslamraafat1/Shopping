@@ -1,6 +1,5 @@
 'use client';
 import { useState } from 'react';
-import { Icon } from '@/components/ui/icon';
 import { Button, Choice, Failed, Field, inputClass, Loading, Panel } from '@/components/ui/kit';
 import { api } from '@/lib/api';
 import { time, weekdays } from '@/lib/format';
@@ -52,5 +51,5 @@ function Editor({ h }: { h: Home }) {
 }
 function Week({ rules }: { rules: Rule[] }) {
   const { l, t } = useT();
-  return <div className="grid gap-1" role="img" aria-label={t('رسم لأسبوعك حسب القواعد', 'Your week according to these rules')}>{weekdays(l).map((d, i) => <div key={d} className="grid grid-cols-[4.5rem_1fr] items-center gap-2 text-sm"><span className="text-ink-muted">{d}</span><span className="relative h-6 rounded-sm bg-bg">{rules.filter((r) => r.days.includes(i) && r.endMin > r.startMin).map((r, k) => <span key={k} className={`absolute inset-y-0 rounded-sm ${colour[r.mode]}`} style={{ insetInlineStart: `${(r.startMin / 1440) * 100}%`, width: `${((r.endMin - r.startMin) / 1440) * 100}%` }} />)}</span></div>)}<p className="mt-2 flex flex-wrap gap-4 text-sm">{(['route', 'on_demand', 'full_time'] as const).map((m) => <span key={m} className="inline-flex items-center gap-2"><span className={`h-2.5 w-6 rounded-full ${colour[m]}`} />{modeLabel(m, l)}</span>)}<Icon name="clock" className="ms-auto text-ink-muted" /></p></div>;
+  return <div className="grid gap-1" role="img" aria-label={t('رسم لأسبوعك حسب القواعد', 'Your week according to these rules')}>{weekdays(l).map((d, i) => <div key={d} className="grid grid-cols-[4.5rem_1fr] items-center gap-2 text-sm"><span className="text-ink-muted">{d}</span><span className="relative h-6 rounded-sm bg-bg">{rules.filter((r) => r.days.includes(i) && r.endMin > r.startMin).map((r, k) => <span key={k} className={`absolute inset-y-0 rounded-sm ${colour[r.mode]}`} style={{ insetInlineStart: `${(r.startMin / 1440) * 100}%`, width: `${((r.endMin - r.startMin) / 1440) * 100}%` }} />)}</span></div>)}<p className="mt-2 flex flex-wrap gap-4 text-sm">{(['route', 'on_demand', 'full_time'] as const).map((m) => <span key={m} className="inline-flex items-center gap-2"><span className={`h-2.5 w-6 rounded-full ${colour[m]}`} />{modeLabel(m, l)}</span>)}</p></div>;
 }

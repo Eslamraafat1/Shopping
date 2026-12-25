@@ -1,6 +1,6 @@
 import { and, count, desc, eq, gte, inArray, isNull, sql } from 'drizzle-orm';
 import type { Database } from '@/db/client';
-import { apiKeys, auditLogs, codCollections, commuters, companies, companyBranding, companyMembers, ledgerEntries, networkMembers, payouts, privateNetworks, shipmentLegs, shipments, users, webhookDeliveries, webhooks } from '@/db/schema';
+import { apiKeys, areas, auditLogs, claims, codCollections, commuters, companies, companyBranding, companyMembers, ledgerEntries, networkMembers, payouts, points, privateNetworks, shipmentEvents, shipmentLegs, shipments, users, webhookDeliveries, webhooks } from '@/db/schema';
 import { createShipmentSchema } from '@/contract/shipments';
 import { accounts } from '@/engines/ledger';
 import { payOut } from '@/engines/settlement';
@@ -191,6 +191,24 @@ export async function overview(db: Database, actor: Actor, companyId: string, no
     db.select({ day: sql<string>`to_char(${shipments.createdAt} at time zone 'Africa/Cairo', 'YYYY-MM-DD')`.as('day'), n: count() }).from(shipments).where(and(mine, gte(shipments.createdAt, since))).groupBy(sql`day`).orderBy(sql`day`),
   ]);
   return { states: Object.fromEntries(states.map((s) => [s.state, s.n])), last30Days: { created: month!.created, delivered: Number(month!.delivered), onTime: Number(month!.onTime), sameDay: Number(month!.sameDay) }, days };
+}
+export async function listClaims(db: Database, actor: Actor, companyId: string) {
+  requireCompany(actor, companyId);
+  return db.select({ id: claims.id, shipmentId: claims.shipmentId, code: shipments.code, description: shipments.description, amount: claims.amount, approvedAmount: claims.approvedAmount, reason: claims.reason, status: claims.status, createdAt: claims.createdAt }).from(claims).innerJoin(shipments, eq(shipments.id, claims.shipmentId)).where(eq(claims.companyId, companyId)).orderBy(desc(claims.createdAt)).limit(200);
+}
+export async function companyAnalytics(db: Database, actor: Actor, companyId: string, now = Date.now()) {
+  requireCompany(actor, companyId);
+  const recent = and(eq(shipments.companyId, companyId), gte(shipments.createdAt, new Date(now - 30 * 86_400_000)));
+  const day = (c: unknown) => sql<string>`to_char(${c} at time zone 'Africa/Cairo', 'YYYY-MM-DD')`;
+  const [created, delivered, categories, places, [sum], failed] = await Promise.all([
+    db.select({ day: day(shipments.createdAt).as('day'), n: count() }).from(shipments).where(recent).groupBy(sql`day`),
+    db.select({ day: day(shipments.deliveredAt).as('day'), n: count() }).from(shipments).where(and(recent, sql`${shipments.deliveredAt} is not null`)).groupBy(sql`day`),
+    db.select({ category: shipments.category, n: count() }).from(shipments).where(recent).groupBy(shipments.category).orderBy(desc(count())),
+    db.select({ ar: areas.nameAr, en: areas.nameEn, n: count() }).from(shipments).innerJoin(points, eq(points.id, shipments.destinationPointId)).innerJoin(areas, eq(areas.id, points.areaId)).where(recent).groupBy(areas.id, areas.nameAr, areas.nameEn).orderBy(desc(count())).limit(8),
+    db.select({ total: count(), delivered: sql<number>`count(${shipments.deliveredAt})::int`, onTime: sql<number>`count(*) filter (where ${shipments.deliveredAt} <= ${shipments.deadline})::int`, returned: sql<number>`count(*) filter (where ${shipments.state} in ('returning', 'returned'))::int`, cod: sql<number>`coalesce(sum(${shipments.cod}) filter (where ${shipments.deliveredAt} is not null), 0)::bigint::int`, hours: sql<number>`coalesce(avg(extract(epoch from ${shipments.deliveredAt} - ${shipments.confirmedAt})) / 3600, 0)::float` }).from(shipments).where(recent),
+    db.select({ reason: sql<string>`coalesce(${shipmentEvents.data} ->> 'reason', 'other')`.as('reason'), n: count() }).from(shipmentEvents).innerJoin(shipments, eq(shipments.id, shipmentEvents.shipmentId)).where(and(recent, eq(shipmentEvents.toState, 'handover_failed'))).groupBy(sql`reason`),
+  ]);
+  return { created, deliveredDays: delivered, categories, places, failed, totals: sum! };
 }
 export async function team(db: Database, actor: Actor, companyId: string) {
   requireCompany(actor, companyId);

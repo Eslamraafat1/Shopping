@@ -28,7 +28,7 @@ export const statusLabel = pick({
   accepted: ['مقبول', 'Accepted'], refused: ['اعتذر', 'Refused'], offered: ['معروض', 'Offered'], carrying: ['شايله', 'Carrying'], done: ['خلص', 'Done'], drafted: ['بقى مسودة', 'Drafted'], needs_attention: ['محتاج تبص عليه', 'Needs attention'], delivered: ['وصل', 'Delivered'], void: ['ملغي', 'Void'],
 });
 export const ledgerLabel = pick({
-  shipment_settled: ['حساب شحنة', 'Shipment settled'], cash_collected: ['كاش اتحصّل', 'Cash collected'], cash_deposited: ['كاش اتورّد', 'Cash deposited'], payout: ['تحويل ليك', 'Payout'], claim_approved: ['تعويض', 'Claim'], payment_top_up: ['شحن رصيد', 'Top-up'], payment_subscription: ['اشتراك', 'Subscription'], reversal: ['تصحيح', 'Correction'],
+  shipment_settled: ['حساب شحنة', 'Shipment settled'], cod_collected: ['كاش اتحصّل', 'Cash collected'], cod_deposited: ['كاش اتورّد', 'Cash deposited'], cash_collected: ['كاش اتحصّل', 'Cash collected'], cash_deposited: ['كاش اتورّد', 'Cash deposited'], payout: ['تحويل ليك', 'Payout'], claim_approved: ['تعويض', 'Claim'], payment_top_up: ['شحن رصيد', 'Top-up'], payment_subscription: ['اشتراك', 'Subscription'], reversal: ['تصحيح', 'Correction'],
 });
 export const trustReason = pick({ delivered_on_time: ['وصّلت في الميعاد', 'Delivered on time'], delivered_late: ['وصّلت متأخر', 'Delivered late'], reported_unsafe_parcel: ['بلّغت عن طرد مش آمن', 'Reported an unsafe parcel'], no_show: ['ماحضرتش', 'Did not show up'], seal_broken: ['ختم مكسور معاك', 'Seal broken in your care'], parcel_lost: ['طرد ضاع', 'Parcel lost'], cash_late: ['توريد كاش متأخر', 'Cash deposited late'] });
 export const errorLabel = pick({

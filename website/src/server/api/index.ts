@@ -58,7 +58,10 @@ export async function handle(request: Request, deps: { db: Database; auth: Auth;
     const ctx = { db: deps.db, actor: actor ?? { kind: 'system' as const }, now: deps.now ?? Date.now(), ip: request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local' };
     const run = () => e.handler(ctx as never, { ...input, ...(key ? { idempotencyKey: key } : {}) } as never);
     const who = actor?.kind === 'user' ? actor.userId : actor?.kind === 'api_key' ? actor.companyId : 'public';
-    return json((e.idempotent ? await once(deps.db, `${who}:${e.method} ${path}`, key!, text, run) : await run()) ?? null);
+    const answer = json((e.idempotent ? await once(deps.db, `${who}:${e.method} ${path}`, key!, text, run) : await run()) ?? null);
+    // Open facts such as points and promises may be read by a shop's own page; no cookie is ever sent with them.
+    if (e.access === 'public' && e.method === 'GET') answer.headers.set('access-control-allow-origin', '*');
+    return answer;
   } catch (error) {
     return failure(error);
   }

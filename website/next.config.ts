@@ -13,6 +13,8 @@ const config: NextConfig = {
     { source: '/:path*', headers: securityHeaders },
     // Portals set their own policy, with a nonce, in proxy.ts.
     { source: '/:path((?!(?:ar|en)/(?:company|carrier|point|admin|me|sign-in)(?:/|$)).*)', headers: [{ key: 'Content-Security-Policy', value: contentSecurityPolicy() }] },
+    // The one page our own portal shows inside a frame: a preview of the shop widget.
+    { source: '/widget-preview.html', headers: [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }, { key: 'Content-Security-Policy', value: contentSecurityPolicy().replace("frame-ancestors 'none'", "frame-ancestors 'self'") }] },
   ],
 };
 export default createNextIntlPlugin('./src/i18n/request.ts')(config);

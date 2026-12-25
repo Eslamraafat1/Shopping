@@ -41,7 +41,7 @@ export function Tag({ children, tone = 'plain' }: { children: ReactNode; tone?: 
 }
 export const Code = ({ children }: { children: ReactNode }) => <bdi dir="ltr" className="font-mono text-[0.95em]">{children}</bdi>;
 export const Skeleton = ({ className = 'h-24' }: { className?: string }) => <div className={`tiles animate-pulse rounded-md bg-surface motion-reduce:animate-none ${className}`} aria-hidden />;
-export function Loading({ rows = 3 }: { rows?: number }) { const { t } = useT(); return <div role="status" className="grid gap-3"><span className="sr-only">{t('بنحمّل', 'Loading')}</span>{Array.from({ length: rows }, (_, i) => <Skeleton key={i} />)}</div>; }
+export function Loading({ rows = 3 }: { rows?: number }) { const { t } = useT(); return <div role="status" aria-busy="true" className="grid gap-3"><span className="sr-only">{t('بنحمّل', 'Loading')}</span>{Array.from({ length: rows }, (_, i) => <Skeleton key={i} />)}</div>; }
 /** An empty station: the line is there, the dot has not come yet. */
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
