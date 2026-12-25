@@ -1,11 +1,12 @@
 import type { Reason } from '@/api/types';
 import type { Locale } from '@/config/brand';
 
-/** Why a parcel fits, in the words the website uses (engines/matching.ts); a test compares the two. */
+const arabic = (n: number, [one, two, few]: [string, string, string]): string => (n === 2 ? two : `${new Intl.NumberFormat('ar-EG').format(n)} ${n <= 10 ? few : one}`);
+/** Why a parcel fits, in the words the website uses (engines/matching.ts); a test compares the two. Long times are said in hours or days. */
 export function describeReason(r: Reason, l: Locale): string {
-  const n = 'minutes' in r ? r.minutes : 0;
-  const ar = n === 1 ? 'دقيقة' : n === 2 ? 'دقيقتين' : `${new Intl.NumberFormat('ar-EG').format(n)} ${n <= 10 ? 'دقايق' : 'دقيقة'}`;
-  const en = `${n} minute${n === 1 ? '' : 's'}`;
+  const all = 'minutes' in r ? r.minutes : 0, unit = all >= 2880 ? 2 : all >= 120 ? 1 : 0, n = Math.floor(all / [1, 60, 1440][unit]!);
+  const ar = unit ? arabic(n, unit === 1 ? ['ساعة', 'ساعتين', 'ساعات'] : ['يوم', 'يومين', 'أيام']) : n === 1 ? 'دقيقة' : n === 2 ? 'دقيقتين' : `${new Intl.NumberFormat('ar-EG').format(n)} ${n <= 10 ? 'دقايق' : 'دقيقة'}`;
+  const en = `${n} ${['minute', 'hour', 'day'][unit]}${n === 1 ? '' : 's'}`;
   const pick = (a: string, e: string): string => (l === 'ar' ? a : e);
   switch (r.code) {
     case 'pickup_on_route': return pick('الاستلام من محطة على سكتك', 'Pickup is at a stop on your route');

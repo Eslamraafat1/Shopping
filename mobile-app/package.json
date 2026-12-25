@@ -15,7 +15,7 @@
     "lint": "eslint . --max-warnings=0",
     "test": "vitest run",
     "contract:check": "node ../website/scripts/sync-contract.mjs --check",
-    "doctor": "expo-doctor",
+    "doctor": "npx expo-doctor",
     "assets": "node scripts/assets.mjs",
     "export:native": "expo export --platform android --platform ios --output-dir dist",
     "export:web": "node scripts/skia-web.mjs && expo export --platform web --output-dir dist-web",

@@ -71,7 +71,7 @@ export function Screen({ title, lead, line = 'mango', root = false, who, childre
   ) : (
     <View style={{ zIndex: 3 }}><View style={{ backgroundColor: color, paddingTop: top + 6, paddingStart: 6, paddingEnd: safe ? 84 : 20, flexDirection: 'row', alignItems: 'center', minHeight: top + 62 }}><IconButton name="back" label={t('ارجع', 'Back')} onPress={back} color={ink} /><Hx w="bold" size={23} color={ink} style={{ flex: 1 }} numberOfLines={2}>{title}</Hx></View><Edge color={color} dotAt={0.78} /></View>
   );
-  const body = <View style={{ paddingHorizontal: 20, paddingTop: root ? 26 : 22, paddingBottom: action ? 24 : bottom + 32, gap: 28, width: '100%', maxWidth: 680, alignSelf: 'center' }}><SyncStrip />{!root && lead ? <Tx size={17}>{lead}</Tx> : null}{children}</View>;
+  const body = <View style={{ paddingHorizontal: 20, paddingTop: root ? 26 : 22, paddingBottom: action ? 24 : bottom + 32, gap: 28, flexGrow: 1, width: '100%', maxWidth: 680, alignSelf: 'center' }}><SyncStrip />{!root && lead ? <Tx size={17}>{lead}</Tx> : null}{children}</View>;
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <StatusBar style={light ? 'light' : 'dark'} />

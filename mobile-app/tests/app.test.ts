@@ -111,5 +111,6 @@ describe.skipIf(!existsSync(website))('the copy shared with the website', () => 
     const all: Reason[] = [{ code: 'pickup_on_route' }, { code: 'dropoff_on_route' }, ...[1, 2, 7, 25].flatMap((minutes): Reason[] => [{ code: 'pickup_walk', minutes }, { code: 'dropoff_walk', minutes }, { code: 'arrives_early', minutes }])];
     for (const r of all) for (const l of ['ar', 'en'] as const) expect(describeReason(r, l)).toBe(site.describeReason(r, l));
   });
+  it('says long times in hours and days', () => { expect(describeReason({ code: 'arrives_early', minutes: 2001 }, 'ar')).toBe('هتوصل قبل الميعاد بـ ٣٣ ساعة'); expect(describeReason({ code: 'arrives_early', minutes: 130 }, 'en')).toBe('Arrives 2 hours before the deadline'); expect(describeReason({ code: 'arrives_early', minutes: 4400 }, 'ar')).toBe('هتوصل قبل الميعاد بـ ٣ أيام'); });
   it('uses the app identifiers from the brand', () => { expect(brand.bundleId).toMatch(/^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*)+$/); expect(brand.appScheme).toMatch(/^[a-z]+$/); });
 });

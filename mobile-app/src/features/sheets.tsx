@@ -12,12 +12,14 @@ import { toast } from '@/ui/toast';
 
 /** Written on the phone first, so a report made underground is not lost. */
 export function useStep(): (s: { shipmentId: string; kind: 'handover' | 'fail' | 'report' | 'seal'; title: string; body: Record<string, unknown>; photo?: string }, sent: string) => Promise<'sent' | 'saved' | string> {
-  const me = useMe(), { l, t } = useT();
+  const who = useMe().data?.userId, { l, t } = useT();
   return async (s, sent) => {
-    const id = newId(), body = s.kind === 'handover' ? { ...s.body, clientKey: id, occurredAt: new Date().toISOString() } : s.body, r = await steps.add({ ...s, id, userId: me.data!.userId, body });
+    if (!who) { toast(t('لسه بنفتح حسابك. جرّب تاني.', 'Still opening your account. Try again.'), true); return 'busy'; }
+    const id = newId(), body = s.kind === 'handover' ? { ...s.body, clientKey: id, occurredAt: new Date().toISOString() } : s.body, r = await steps.add({ ...s, id, userId: who, body });
     // Refused while the person is still here: say why and let them try again, rather than leave it in the list.
     if (r.kind === 'refused') { await steps.drop(id); toast(errorLabel(r.error, l), true); return r.error; }
-    toast(r.kind === 'sent' ? sent : t('اتحفظت على موبايلك، وهتتبعت أول ما النت يرجع.', 'Kept on your phone. It goes out when the network is back.'));
+    // A step kept on the phone is said by the strip on top of every page.
+    if (r.kind === 'sent') toast(sent);
     return r.kind;
   };
 }

@@ -10,7 +10,7 @@ export default function DataPage() {
   const { l, t } = useT();
   const items: [string, string][] = [
     [t('اسمك وإيميلك أو موبايلك', 'Your name, email or phone'), t('عشان الحساب. الناس بتشوف اسمك الأول بس.', 'For your account. Other people see your first name only.')],
-    [t('صور البطاقة وصورتك', 'ID photos and a photo of you'), t('لو هتشيل طرود بس. متشفّرة، والمراجع بس بيفتحها، وبتتمسح بعد المراجعة.', 'Only if you carry parcels. Encrypted, opened by a reviewer only, and deleted after review.')],
+    [t('صور البطاقة وصورتك', 'ID photos and a photo of you'), t('لو هتشيل طرود بس. متشفّرة، والمراجع بس بيفتحها، وبتتمسح لوحدها بعد مدة.', 'Only if you carry parcels. Encrypted, opened by a reviewer only, and deleted after a set time.')],
     [t('مشاويرك ومواعيدك', 'Your trips and times'), t('عشان نلاقي طرد على سكتك. محدش بيشوفها: لا الشركات ولا المستلمين.', 'To find parcels on your way. Nobody sees them: not companies, not buyers.')],
     [t('التسليمات والفلوس', 'Handovers and money'), t('مين سلّم مين وإمتى، والأرباح والكاش. دي سجلات حسابات.', 'Who handed what to whom and when, earnings and cash. These are accounting records.')],
     [t('صورة الطرد قبل ما يتختم', 'The photo before sealing'), t('الراسل بيصوّرها عشان تحمي الطرفين.', 'The sender takes it to protect both sides.')],
