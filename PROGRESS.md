@@ -9,7 +9,7 @@
 - [ ] Mobile scaffold: Expo SDK 58, Expo Router, strict TypeScript, lockfile
 - [ ] Brand config `brand.ts` and mirror to the app
 - [ ] Contract folder, copy script and drift check
-- [ ] Design tokens, day and night, with automated AA contrast check
+- [x] Design tokens, day and night, with automated AA contrast check
 - [ ] Fonts: Changa, Vazirmatn, Rakkas self-hosted, Arabic coverage and licence checked
 - [ ] Logo SVG, Arabic and Latin wordmarks, legible at 16px
 - [ ] Favicons and web app icons

@@ -1,0 +1,71 @@
+@import 'tailwindcss';
+
+/* Line colours are fields and thick strokes that carry ink text. They are never text on a light field. */
+:root {
+  --bg: #eff3f1;
+  --surface: #ffffff;
+  --ink: #2b0f25;
+  --ink-muted: #6b5165;
+  --aubergine: #6a1b52;
+  --on-aubergine: #ffffff;
+  --mango: #ffa91f;
+  --sky: #1fa9d6;
+  --pistachio: #a3cb4b;
+  --on-line: #2b0f25;
+  --grout: #cfdad5;
+  --ok: #17683c;
+  --warn: #7f4a00;
+  --bad: #ad1f2d;
+  color-scheme: light;
+}
+[data-theme='dark'] {
+  --bg: #1a0b17;
+  --surface: #2a1526;
+  --ink: #fbf1f7;
+  --ink-muted: #c3a9bc;
+  --aubergine: #efa3d2;
+  --on-aubergine: #2b0f25;
+  --mango: #ffb945;
+  --sky: #5cc8ec;
+  --pistachio: #b9dd6a;
+  --on-line: #2b0f25;
+  --grout: #47293f;
+  --ok: #7fdba4;
+  --warn: #ffc56b;
+  --bad: #ff9aa2;
+  color-scheme: dark;
+}
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-aubergine: var(--aubergine);
+  --color-on-aubergine: var(--on-aubergine);
+  --color-mango: var(--mango);
+  --color-sky: var(--sky);
+  --color-pistachio: var(--pistachio);
+  --color-on-line: var(--on-line);
+  --color-grout: var(--grout);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --font-sans: var(--font-vazirmatn), system-ui, sans-serif;
+  --font-display: var(--font-changa), var(--font-vazirmatn), sans-serif;
+  --font-paint: var(--font-rakkas), var(--font-changa), serif;
+}
+@layer base {
+  html { background: var(--bg); color: var(--ink); -webkit-text-size-adjust: 100%; }
+  body { min-height: 100dvh; font-family: var(--font-sans); line-height: 1.7; }
+  h1, h2, h3 { font-family: var(--font-display); line-height: 1.25; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  /* Arabic letters join; spacing them breaks the word. */
+  :lang(ar) { letter-spacing: 0 !important; }
+  :focus-visible { outline: 3px solid var(--aubergine); outline-offset: 3px; }
+  ::selection { background: var(--mango); color: var(--on-line); }
+}
+@utility tiles {
+  background-image: linear-gradient(var(--grout) 2px, transparent 2px), linear-gradient(90deg, var(--grout) 2px, transparent 2px);
+  background-size: 64px 64px;
+}
