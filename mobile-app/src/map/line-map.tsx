@@ -38,6 +38,7 @@ export function LineMap({ points, lines, name, width, height, route = [], onRout
   const radius = useDerivedValue(() => 11 + size.value * 9), end = useDerivedValue(() => 6 + size.value * 6);
   const tail = useDerivedValue(() => `M${from?.x ?? x.value} ${from?.y ?? y.value}L${x.value} ${y.value}`, [from]);
   const color = (id: string): string => c[lines.find((l) => l.id === id)?.color ?? 'mango'], stations = [...net.stations.values()], on = new Set([...route, ...(drawn ?? []).flatMap((d) => d.ids)]), soft = faint || route.length > 0 || Boolean(drawn?.length);
+  const ends = new Set([route, ...(drawn ?? []).map((d) => d.ids)].flatMap((ids) => [ids[0], ids.at(-1)]));
   const labels = placeLabels(net, { width, height }, (id) => name(id).length * (rtl ? 7 : 7.6) * Math.min(1.25, Math.max(1, fontScale)) + 8, on);
   const map = (
     <Dir to="ltr" style={{ width, height }} accessible accessibilityLabel={label}>
@@ -47,7 +48,7 @@ export function LineMap({ points, lines, name, width, height, route = [], onRout
         {(drawn ?? []).map((d, i) => <Group key={i}><Path path={routePath(net, d.ids)} style="stroke" strokeWidth={17} strokeCap="round" strokeJoin="round" color={c.ink} /><Path path={routePath(net, d.ids)} style="stroke" strokeWidth={9} strokeCap="round" strokeJoin="round" color={c[d.color]} /></Group>)}
         {touching && from ? <Path path={tail} style="stroke" strokeWidth={12} strokeCap="round" color={c.mango} opacity={0.75} /> : null}
         {route.length > 1 ? <Group><Path path={routePath(net, route)} style="stroke" strokeWidth={21} strokeCap="round" strokeJoin="round" color={c.ink} /><Path path={routePath(net, route)} style="stroke" strokeWidth={12} strokeCap="round" strokeJoin="round" color={c.mango} /></Group> : null}
-        {[...route, ...(drawn ?? []).flatMap((d) => [d.ids[0]!, d.ids.at(-1)!])].map((id, i) => { const s = net.stations.get(id); if (!s) return null; const stop = i === 0 || i === route.length - 1 || i >= route.length; return <Group key={`${id}${i}`}><Circle cx={s.x} cy={s.y} r={stop ? 14 : 8} color={INK} /><Circle cx={s.x} cy={s.y} r={stop ? 8.5 : 4} color="#ffffff" /></Group>; })}
+        {[...on].map((id) => { const s = net.stations.get(id); if (!s) return null; const stop = ends.has(id); return <Group key={id}><Circle cx={s.x} cy={s.y} r={stop ? 14 : 8} color={INK} /><Circle cx={s.x} cy={s.y} r={stop ? 8.5 : 4} color="#ffffff" /></Group>; })}
         {onRoute && touching ? <Group><Circle cx={x} cy={y} r={radius} color={INK} /><Circle cx={x} cy={y} r={end} color="#ffa91f" /></Group> : null}
       </Canvas>
       {stations.map((s) => { const strong = on.has(s.id), p = labels.get(s.id); return p ? (

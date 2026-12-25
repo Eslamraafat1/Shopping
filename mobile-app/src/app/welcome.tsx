@@ -16,7 +16,7 @@ export default function Welcome() {
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <StatusBar style={dark ? 'light' : 'dark'} />
-      <Image source={dark ? require('@assets/art/station-night.webp') as number : require('@assets/art/station.webp') as number} contentFit="cover" contentPosition="top" style={{ position: 'absolute', top: 0, start: 0, end: 0, bottom: 200 }} accessible={false} />
+      <Image source={dark ? require('@assets/art/station-night.webp') as number : require('@assets/art/station.webp') as number} contentFit="cover" contentPosition="top" style={{ position: 'absolute', top: 0, start: 0, end: 0, bottom: 176 }} accessible={false} />
       <View style={{ paddingTop: top + 14, paddingHorizontal: 18 }}>
         <Plate><View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><Logo size={34} /><IconButton name="settings" label={t('اللغة والشكل', 'Language and theme')} onPress={() => router.push('/settings')} style={{ margin: -8 }} /></View><Hx size={33} style={{ marginTop: 6 }}>{brand.tagline[l]}</Hx></Plate>
       </View>

@@ -16,7 +16,7 @@ const plum = '#6a1b52', white = '#ffffff', mango = '#ffa91f';
 await save('icon.png', mark(1024, 0.62, { line: white, dot: mango, field: plum }), true);
 await save('icon-dark.png', mark(1024, 0.62, { line: '#efa3d2', dot: '#ffb945' }));
 await save('icon-tinted.png', mark(1024, 0.62, { line: white, dot: '#b8b8b8', field: '#000000' }), true);
-await save('play-icon.png', mark(512, 0.62, { line: white, dot: mango, field: plum }), true);
+await save('../store/graphics/play-icon.png', mark(512, 0.62, { line: white, dot: mango, field: plum }), true);
 // Android cuts the outer third away and may cut a circle of 66 out of 108.
 await save('adaptive-front.png', mark(1024, 0.42, { line: white, dot: mango }));
 await save('adaptive-mono.png', mark(1024, 0.42, { line: white, dot: white }));

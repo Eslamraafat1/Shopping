@@ -16,6 +16,7 @@ export const brand = {
     whatsapp: null as string | null,
     address: null as { ar: string; en: string } | null,
   },
+  stores: { ios: null as string | null, android: null as string | null },
   socials: {
     facebook: null as string | null,
     instagram: null as string | null,

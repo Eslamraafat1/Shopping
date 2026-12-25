@@ -1,4 +1,5 @@
 import type { ExpoConfig } from 'expo/config';
+import { withInfoPlist } from 'expo/config-plugins';
 import { brand } from './src/config/brand.ts';
 
 /** `development` can sit beside the store app on one phone. `preview` and `production` are the same app. */
@@ -14,6 +15,9 @@ const why = {
   photos: 'Belmarra opens the photo you choose, of a seal, a problem or a document. It sees no other photo.',
   location: 'Belmarra uses your place once, when you ask, to find the station nearest to you. It is not saved or sent.',
 };
+
+/** The development launcher asks for the local network. The store app never uses it, so it must not ask. */
+const withoutDevelopmentAsks = (c: ExpoConfig): ExpoConfig => withInfoPlist(c, (x) => { if (!dev) for (const k of ['NSLocalNetworkUsageDescription', 'NSBonjourServices']) delete x.modResults[k]; return x; });
 
 const config: ExpoConfig = {
   name: dev ? 'Belmarra dev' : brand.name.en,
@@ -33,7 +37,7 @@ const config: ExpoConfig = {
     icon: { light: './assets/icon.png', dark: './assets/icon-dark.png', tinted: './assets/icon-tinted.png' },
     associatedDomains: [`applinks:${brand.domain}`],
     config: { usesNonExemptEncryption: false },
-    infoPlist: { CFBundleDevelopmentRegion: 'ar', CFBundleAllowMixedLocalizations: true },
+    infoPlist: { CFBundleDevelopmentRegion: 'ar', CFBundleAllowMixedLocalizations: true, NSAppTransportSecurity: { NSAllowsArbitraryLoads: false, NSAllowsLocalNetworking: dev } },
     privacyManifests: {
       NSPrivacyTracking: false,
       NSPrivacyTrackingDomains: [],
@@ -61,14 +65,14 @@ const config: ExpoConfig = {
     blockedPermissions: [
       'ACCESS_BACKGROUND_LOCATION', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_LOCATION', 'ACTIVITY_RECOGNITION', 'RECORD_AUDIO',
       'READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE', 'READ_MEDIA_IMAGES', 'READ_MEDIA_VIDEO', 'READ_MEDIA_AUDIO', 'READ_MEDIA_VISUAL_USER_SELECTED',
-      'USE_BIOMETRIC', 'USE_FINGERPRINT',
+      'USE_BIOMETRIC', 'USE_FINGERPRINT', ...(dev ? [] : ['SYSTEM_ALERT_WINDOW']),
     ].map((p) => `android.permission.${p}`),
     intentFilters: [{ action: 'VIEW', autoVerify: true, category: ['BROWSABLE', 'DEFAULT'], data: pages.map((pathPrefix) => ({ scheme: 'https', host: brand.domain, pathPrefix })) }],
     ...(process.env.GOOGLE_SERVICES_JSON ? { googleServicesFile: process.env.GOOGLE_SERVICES_JSON } : {}),
   },
   web: { bundler: 'metro', output: 'single', favicon: './assets/favicon.png', name: brand.name.ar, lang: 'ar', themeColor: '#6a1b52' },
   plugins: [
-    'expo-router', 'expo-font', 'expo-asset', 'expo-image', 'expo-sharing', 'expo-web-browser', 'expo-dev-client', 'expo-system-ui',
+    'expo-router', 'expo-font', 'expo-asset', 'expo-image', 'expo-sharing', 'expo-web-browser', 'expo-system-ui', ['expo-dev-client', { addGeneratedScheme: dev }],
     // The letter without its dot. The dot lands in src/ui/splash.tsx, on the same field, at the same size.
     ['expo-splash-screen', { backgroundColor: '#6a1b52', image: './assets/splash.png', imageWidth: 168, resizeMode: 'contain' }],
     ['expo-status-bar', { style: 'auto' }],
@@ -76,12 +80,12 @@ const config: ExpoConfig = {
     ['expo-secure-store', { configureAndroidBackup: true, faceIDPermission: false }],
     ['expo-camera', { cameraPermission: why.camera, microphonePermission: false, recordAudioAndroid: false, barcodeScannerEnabled: true }],
     ['expo-image-picker', { photosPermission: why.photos, cameraPermission: why.camera, microphonePermission: false }],
-    ['expo-location', { locationWhenInUsePermission: why.location, locationAlwaysPermission: false, locationAlwaysAndWhenInUsePermission: false, motionUsagePermission: false, isIosBackgroundLocationEnabled: false, isAndroidBackgroundLocationEnabled: false, isAndroidForegroundServiceEnabled: false }],
+    ['expo-location', { locationWhenInUsePermission: why.location, locationAlwaysPermission: false, locationAlwaysAndWhenInUsePermission: false, motionUsagePermission: false, locationFullAccuracyPermission: false, isIosBackgroundLocationEnabled: false, isAndroidBackgroundLocationEnabled: false, isAndroidForegroundServiceEnabled: false }],
     ['expo-notifications', { icon: './assets/notification.png', color: '#6a1b52', defaultChannel: 'default', mode: dev ? 'development' : 'production', enableBackgroundRemoteNotifications: false }],
-    ['expo-build-properties', { android: { targetSdkVersion: 36, minSdkVersion: 24, enableMinifyInReleaseBuilds: true, enableShrinkResourcesInReleaseBuilds: true, usesCleartextTraffic: dev } }],
+    ['expo-build-properties', { android: { targetSdkVersion: 36, enableMinifyInReleaseBuilds: true, enableShrinkResourcesInReleaseBuilds: true, usesCleartextTraffic: dev } }],
   ],
   experiments: { typedRoutes: false, reactCompiler: true },
   extra: { ...(projectId ? { eas: { projectId } } : {}) },
   ...(process.env.EXPO_OWNER ? { owner: process.env.EXPO_OWNER } : {}),
 };
-export default config;
+export default withoutDevelopmentAsks(config);
