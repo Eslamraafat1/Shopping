@@ -12,7 +12,7 @@ const config: NextConfig = {
   headers: async () => [
     { source: '/:path*', headers: securityHeaders },
     // Portals set their own policy, with a nonce, in proxy.ts.
-    { source: '/:path((?!(?:ar|en)/(?:company|carrier|point|admin|me)(?:/|$)).*)', headers: [{ key: 'Content-Security-Policy', value: contentSecurityPolicy() }] },
+    { source: '/:path((?!(?:ar|en)/(?:company|carrier|point|admin|me|sign-in)(?:/|$)).*)', headers: [{ key: 'Content-Security-Policy', value: contentSecurityPolicy() }] },
   ],
 };
 export default createNextIntlPlugin('./src/i18n/request.ts')(config);

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { and, asc, eq, inArray } from 'drizzle-orm';
-import { points, shipmentLegs, tripInstances, tripSchedules, trips } from '@/db/schema';
+import { lineStops, matchOffers, points, shipmentLegs, tripInstances, tripSchedules, trips } from '@/db/schema';
 import { tripSchema } from '@/contract/trips';
 import { requireCommuter } from '../actor';
 import { AppError } from '../errors';
@@ -21,9 +21,12 @@ export const commuterApi = [
     if (!from || !to) throw new AppError('invalid', { field: from ? 'toPointId' : 'fromPointId' });
     const ids = await c.db.transaction(async (tx) => {
       const made: string[] = [];
+      // Following a known line gives real stop times, so more parcels fit.
+      const stops = await tx.select().from(lineStops).where(inArray(lineStops.pointId, [from.id, to.id]));
+      const lineId = i.body.lineId ?? stops.find((a) => a.pointId === from.id && stops.some((b) => b.pointId === to.id && b.lineId === a.lineId))?.lineId ?? null;
       for (const [a, b, time] of [[from, to, i.body.departsAt], [to, from, i.body.returnsAt]] as const) {
         if (!time) continue;
-        const [t] = await tx.insert(trips).values({ commuterId, label: i.body.label ?? null, lineId: i.body.lineId ?? null, fromAreaId: a.areaId, toAreaId: b.areaId, fromPointId: a.id, toPointId: b.id,
+        const [t] = await tx.insert(trips).values({ commuterId, label: i.body.label ?? null, lineId, fromAreaId: a.areaId, toAreaId: b.areaId, fromPointId: a.id, toPointId: b.id,
           transportMode: i.body.transportMode, detourLimitMin: i.body.detourLimitMin, freeUnits: i.body.freeUnits, maxWeightG: i.body.maxWeightG }).returning({ id: trips.id });
         await tx.insert(tripSchedules).values([...new Set(i.body.days)].map((weekday) => ({ tripId: t!.id, weekday, departsAt: time })));
         await planTripInstances(tx, c.now, { tripId: t!.id });
@@ -50,7 +53,6 @@ export const commuterApi = [
       if (busy) throw new AppError('conflict', { reason: 'parcel_on_trip' });
       // The trail of where someone travelled goes with the trip.
       await tx.update(shipmentLegs).set({ tripInstanceId: null }).where(inArray(shipmentLegs.tripInstanceId, mine));
-      const { matchOffers } = await import('@/db/schema');
       await tx.delete(matchOffers).where(and(inArray(matchOffers.tripInstanceId, mine), eq(matchOffers.status, 'open')));
       await tx.update(matchOffers).set({ tripInstanceId: null }).where(inArray(matchOffers.tripInstanceId, mine));
       await tx.delete(trips).where(eq(trips.id, t.id));

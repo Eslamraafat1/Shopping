@@ -13,7 +13,7 @@ import { matchTrips, type Match, type MatchShipment, type MatchTrip } from '@/en
 import { allocate, money } from '@/engines/money';
 import { sizeUnits, type WorkMode } from '@/engines/parcel';
 import { toE164 } from '@/engines/phone';
-import { defaultPricing, priceShipment } from '@/engines/pricing';
+import { defaultPricing, priceShipment, type Price } from '@/engines/pricing';
 import { servicePromise, type ServicePromise } from '@/engines/promise';
 import { planRelay, type RelayPoint } from '@/engines/relay';
 import { cashCollected, cashDeposited, settleShipment } from '@/engines/settlement';
@@ -73,6 +73,32 @@ async function chainOf(db: Db, id: string): Promise<CustodyRecord[]> {
 
 // ---------- creation ----------
 
+type Point = typeof points.$inferSelect;
+async function priceFor(db: Database, company: typeof companies.$inferSelect, input: { size: 'S' | 'M' | 'L'; mode: WorkMode; cod: number }, origin: Point, destination: Point): Promise<Price> {
+  const [rule] = await db.select().from(pricingRules).where(and(eq(pricingRules.countryCode, company.country), eq(pricingRules.active, true))).orderBy(desc(pricingRules.createdAt)).limit(1);
+  const [plan] = await db.select({ bp: plans.discountBp }).from(subscriptions).innerJoin(plans, eq(plans.id, subscriptions.planId))
+    .where(and(eq(subscriptions.companyId, company.id), inArray(subscriptions.status, ['active', 'trial']))).limit(1);
+  const [network] = company.settings.networkMode === 'private'
+    ? await db.select().from(privateNetworks).where(eq(privateNetworks.companyId, company.id)).limit(1) : [];
+  return priceShipment(rule ? { ...rule.config, id: rule.id } : defaultPricing, {
+    size: input.size, mode: input.mode, cod: input.cod, km: (distanceMeters(origin, destination) * 1.3) / 1000,
+    pointCount: [origin, destination].filter((p) => p.kind === 'partner_shop').length, planDiscountBp: plan?.bp ?? 0,
+    ...(network?.payoutOverride != null ? { privatePayout: network.payoutOverride } : {}),
+  });
+}
+/** The exact price and an honest promise, before anything is created. */
+export async function quote(db: Database, actor: Actor, companyId: string, i: { originPointId: string; destinationPointId: string; size: 'S' | 'M' | 'L'; mode: WorkMode; cod: number; declaredValue: number; weightG: number; deadline: string }, now = Date.now()) {
+  requireCompany(actor, companyId);
+  const [company] = await db.select().from(companies).where(eq(companies.id, companyId));
+  const ends = await db.select().from(points).where(and(inArray(points.id, [i.originPointId, i.destinationPointId]), eq(points.active, true)));
+  const origin = ends.find((p) => p.id === i.originPointId), destination = ends.find((p) => p.id === i.destinationPointId);
+  if (!company || !origin || !destination || origin.id === destination.id) throw new AppError('invalid');
+  const deadline = new Date(i.deadline);
+  if (deadline.getTime() <= now) throw new AppError('invalid', { field: 'deadline' });
+  const [price, promise] = await Promise.all([priceFor(db, company, i, origin, destination), quotePromise(db, { companyId, originPointId: origin.id, destinationPointId: destination.id, readyAt: new Date(now), deadline, size: i.size, mode: i.mode, weightG: i.weightG, declaredValue: i.declaredValue, cod: i.cod }, now)]);
+  return { price, promise: promise.kind === 'none' ? { kind: promise.kind } : { kind: promise.kind, arrivesBy: new Date(promise.arrivesBy) } };
+}
+
 export async function createShipment(db: Database, actor: Actor, companyId: string, raw: CreateShipment, idempotencyKey?: string, now = Date.now()): Promise<Shipment> {
   requireCompany(actor, companyId);
   const input = createShipmentSchema.parse(raw);
@@ -91,16 +117,7 @@ export async function createShipment(db: Database, actor: Actor, companyId: stri
   const origin = ends.find((p) => p.id === input.originPointId), destination = ends.find((p) => p.id === input.destinationPointId);
   if (!origin || !destination) throw new AppError('invalid', { field: origin ? 'destinationPointId' : 'originPointId' });
 
-  const [rule] = await db.select().from(pricingRules).where(and(eq(pricingRules.countryCode, company.country), eq(pricingRules.active, true))).orderBy(desc(pricingRules.createdAt)).limit(1);
-  const [plan] = await db.select({ bp: plans.discountBp }).from(subscriptions).innerJoin(plans, eq(plans.id, subscriptions.planId))
-    .where(and(eq(subscriptions.companyId, companyId), inArray(subscriptions.status, ['active', 'trial']))).limit(1);
-  const [network] = company.settings.networkMode === 'private'
-    ? await db.select().from(privateNetworks).where(eq(privateNetworks.companyId, companyId)).limit(1) : [];
-  const price = priceShipment(rule ? { ...rule.config, id: rule.id } : defaultPricing, {
-    size: input.size, mode: input.mode, cod: input.cod, km: (distanceMeters(origin, destination) * 1.3) / 1000,
-    pointCount: ends.filter((p) => p.kind === 'partner_shop').length, planDiscountBp: plan?.bp ?? 0,
-    ...(network?.payoutOverride != null ? { privatePayout: network.payoutOverride } : {}),
-  });
+  const price = await priceFor(db, company, input, origin, destination);
   const id = crypto.randomUUID();
   return db.transaction(async (tx) => {
     const [s] = await tx.insert(shipments).values({

@@ -15,10 +15,20 @@ for (const route of routes.length ? routes : ['/']) for (const l of opt('l', 'ar
 mkdirSync('../qa', { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome' });
 const shots = [];
+// --as=company signs in with a demo account first.
+let storageState;
+const [as] = opt('as', '');
+if (as) {
+  const c = await browser.newContext({ baseURL: base });
+  const r = await c.request.post('/api/auth/sign-in/email', { data: { email: `${as}@demo.belmarra.test`, password: 'belmarra-demo-2026' }, headers: { origin: base }, timeout: 120_000 });
+  if (!r.ok()) throw new Error(`Sign-in failed: ${r.status()} ${await r.text()}`);
+  storageState = await c.storageState();
+  await c.close();
+}
 let problems = 0;
 async function shoot(job) {
   const phone = job.w < 768;
-  const context = await browser.newContext({ viewport: { width: job.w, height: phone ? 844 : Math.round(job.w * 0.5625) }, colorScheme: job.t, isMobile: phone, hasTouch: phone, reducedMotion: args.includes('--reduced') ? 'reduce' : 'no-preference' });
+  const context = await browser.newContext({ storageState, viewport: { width: job.w, height: phone ? 844 : Math.round(job.w * 0.5625) }, colorScheme: job.t, isMobile: phone, hasTouch: phone, reducedMotion: args.includes('--reduced') ? 'reduce' : 'no-preference' });
   const page = await context.newPage();
   const notes = [];
   page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) notes.push(m.text().slice(0, 300)); });

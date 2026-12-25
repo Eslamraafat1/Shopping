@@ -34,3 +34,6 @@
 - "Mine first" companies: only approved people are asked until the company's own waiting time ends, then the open network is asked as well.
 - Someone on call is matched from the nearest public point, never from an exact position, and sees their whole journey as added time.
 - The recipient sees their handover code only after giving the last four digits of the phone the parcel was sent to (five tries an hour).
+
+## Text in the interface
+- Marketing shell strings live in next-intl JSON. Portals and long page copy are written as Arabic/English pairs side by side in the component (`t('عربي','English')`), with shared words in `src/lib/labels.ts`. Reason: both versions are written together, a missing one is a type error, and portal bundles do not carry a message file.

@@ -3,7 +3,7 @@
  * rendered per request and get a strict policy. The two have separate root layouts, so moving
  * between them is always a full page load and the stricter policy really applies.
  */
-export const portalPaths = /^\/(?:ar|en)\/(?:company|carrier|point|admin|me)(?:\/|$)/;
+export const portalPaths = /^\/(?:ar|en)\/(?:company|carrier|point|admin|me|sign-in)(?:\/|$)/;
 const dev = process.env.NODE_ENV !== 'production';
 const TILES = 'https://tiles.openfreemap.org';
 
