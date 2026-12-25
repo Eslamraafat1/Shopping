@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#888}</style>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<canvas id="c"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { develop, C } from './look.js';
+import { scenes } from './scenes.js';
+window.ready = true;
+window.shoot = async (name, width, height, passes, variant) => {
+  const canvas = document.getElementById('c'), t0 = performance.now();
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+  const s = scenes[name](variant), built = performance.now() - t0;
+  const camera = new THREE.PerspectiveCamera(s.fov ?? 30, width / height, 0.05, 80); camera.position.set(...s.camera); camera.lookAt(...s.look);
+  if (s.shift) { camera.setViewOffset(width, height, s.shift[0] * width, s.shift[1] * height, width, height); }
+  camera.updateProjectionMatrix();
+  s.scene.userData.back ??= s.back ?? '#dfe8e5';
+  await develop({ renderer, scene: s.scene, camera, focus: s.focus ?? s.look, time: s.time ?? 'morning', lens: s.lens ?? 0.03, passes, width, height, radius: s.radius ?? 5, center: s.center ?? s.look, softness: s.softness });
+  return { built: Math.round(built), total: Math.round(performance.now() - t0) };
+};
+</script>
