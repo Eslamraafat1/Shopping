@@ -35,19 +35,19 @@
 - [ ] Better Auth: phone OTP, hashed, expiring, rate limited, dev driver refuses production
 - [ ] Better Auth: Expo integration
 - [ ] Roles and ownership authorisation layer
-- [ ] Engine: money and rounding
-- [ ] Engine: trip matching with reasons
-- [ ] Engine: relay planning
-- [ ] Engine: service promise
-- [ ] Engine: work modes and mix
-- [ ] Engine: pricing and split
-- [ ] Engine: trust
-- [ ] Engine: custody
-- [ ] Engine: settlement
-- [ ] Engine: risk signals
+- [x] Engine: money and rounding
+- [x] Engine: trip matching with reasons
+- [x] Engine: relay planning
+- [x] Engine: service promise
+- [x] Engine: work modes and mix
+- [x] Engine: pricing and split
+- [x] Engine: trust
+- [x] Engine: custody
+- [x] Engine: settlement
+- [x] Engine: risk signals
 - [ ] Shipment state machine with logged transitions
 - [ ] Double-entry append-only ledger
-- [ ] Phone normalisation and Cairo daylight saving helpers
+- [x] Phone normalisation and Cairo daylight saving helpers
 - [ ] API: conventions (errors, validation, cursor pagination, idempotency)
 - [ ] API: public (areas, lines, points, promise, estimate, track, leads)
 - [ ] API: commuter trips and schedules
