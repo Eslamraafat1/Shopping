@@ -16,3 +16,11 @@
 - Two web searches for a delivery or shipping service with this name: nothing found.
 - Domain records: `belmarra.com` is registered; `belmarra.app` and `belmarra.net` returned 404 (no record).
 - Decision: keep the name. This is not a legal trademark clearance; the owner needs one before launch.
+
+## Engineering
+- `npm run check` runs types, lint and tests two at a time with caches. Integration tests run on real embedded Postgres, started from a snapshot of the real migrations.
+- The ledger, custody chain, shipment events and audit log are append-only by database trigger; a deferred trigger refuses an unbalanced ledger transaction at commit.
+- A service promise needs two independent direct carriers, or a relay above 70% confidence. One direct carrier alone is never enough.
+- The price is fixed at creation. If a relay is needed later, extra point fees come out of the carrying pool, which is then split between legs by distance. The company price never changes.
+- Each handover has its own six-digit code, shown only to the party who is not submitting the step. A wrong or broken seal opens an incident and holds the money.
+- A returned parcel still pays the commuters who carried it.

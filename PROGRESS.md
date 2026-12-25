@@ -20,14 +20,14 @@
 - [ ] Theme system with no flash on load
 
 ## 2. Backend
-- [ ] Drizzle schema: people, identity, trust
-- [ ] Drizzle schema: trips, availability, work preferences
-- [ ] Drizzle schema: companies, networks, carriers
-- [ ] Drizzle schema: geography, points, pricing, plans
-- [ ] Drizzle schema: shipments, legs, custody, seals, offers
-- [ ] Drizzle schema: ledger, COD, payouts, payments, invoices
-- [ ] Drizzle schema: incidents, claims, disputes, ratings, messages, notifications
-- [ ] Drizzle schema: API keys, webhooks, leads, testimonials, audit
+- [x] Drizzle schema: people, identity, trust
+- [x] Drizzle schema: trips, availability, work preferences
+- [x] Drizzle schema: companies, networks, carriers
+- [x] Drizzle schema: geography, points, pricing, plans
+- [x] Drizzle schema: shipments, legs, custody, seals, offers
+- [x] Drizzle schema: ledger, COD, payouts, payments, invoices
+- [x] Drizzle schema: incidents, claims, disputes, ratings, messages, notifications
+- [x] Drizzle schema: API keys, webhooks, leads, testimonials, audit
 - [ ] PGlite fallback and Postgres driver, single instance per process
 - [ ] Migrations
 - [ ] Seed: deterministic demo data, refuses production
@@ -46,7 +46,7 @@
 - [x] Engine: settlement
 - [x] Engine: risk signals
 - [ ] Shipment state machine with logged transitions
-- [ ] Double-entry append-only ledger
+- [x] Double-entry append-only ledger
 - [x] Phone normalisation and Cairo daylight saving helpers
 - [ ] API: conventions (errors, validation, cursor pagination, idempotency)
 - [ ] API: public (areas, lines, points, promise, estimate, track, leads)
