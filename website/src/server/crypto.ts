@@ -47,3 +47,5 @@ export function stepCode(shipmentId: string, position: number): string {
   const n = createHmac('sha256', key('step-code')).update(`${shipmentId}:${position}`).digest().readUInt32BE(0);
   return String(n % 1_000_000).padStart(6, '0');
 }
+/** Sessions are signed with a key of their own, derived from the one secret the owner sets. */
+export const authSecret = (): string => key('auth').toString('base64url');

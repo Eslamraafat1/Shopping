@@ -24,3 +24,5 @@
 - The price is fixed at creation. If a relay is needed later, extra point fees come out of the carrying pool, which is then split between legs by distance. The company price never changes.
 - Each handover has its own six-digit code, shown only to the party who is not submitting the step. A wrong or broken seal opens an incident and holds the money.
 - A returned parcel still pays the commuters who carried it.
+- Better Auth's phone plugin stores its codes in plain text. Codes are issued and checked in `src/server/otp.ts` instead (keyed hash, five guesses, one message a minute, five an hour); the plugin's own row opens nothing, and a test proves it.
+- The API is one registry of typed endpoints. Routing, validation and `/api/docs` all come from it.

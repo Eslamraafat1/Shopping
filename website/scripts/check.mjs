@@ -22,7 +22,6 @@ async function run(name) {
     child.stderr.on('data', (d) => { out += d; });
     child.on('close', done);
   });
-  // eslint-disable-next-line no-control-regex
   out = out.replace(/\u001b\[[0-9;]*m/g, '');
   const summary = out.split('\n').filter((l) => /^\s*(Test Files|Tests)\s/.test(l)).map((l) => l.trim()).join(' | ');
   // A test run that reports no tests is a failure, not a pass.

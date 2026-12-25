@@ -59,6 +59,14 @@ export const verifications = pgTable('verifications', {
   updatedAt: updatedAt(),
 }, (t) => [index('verifications_identifier_idx').on(t.identifier)]);
 
+/** One live code per phone and purpose. Only a keyed hash is stored. */
+export const otpCodes = pgTable('otp_codes', {
+  key: text('key').primaryKey(),
+  codeHash: text('code_hash').notNull(),
+  attempts: integer('attempts').notNull().default(0),
+  expiresAt: instant('expires_at').notNull(),
+});
+
 export const commuters = pgTable('commuters', {
   id: id(),
   userId: text('user_id').notNull().unique().references(() => users.id, { onDelete: 'cascade' }),

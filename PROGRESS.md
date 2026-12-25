@@ -31,8 +31,8 @@
 - [ ] PGlite fallback and Postgres driver, single instance per process
 - [x] Migrations
 - [ ] Seed: deterministic demo data, refuses production
-- [ ] Better Auth: email and password
-- [ ] Better Auth: phone OTP, hashed, expiring, rate limited, dev driver refuses production
+- [x] Better Auth: email and password
+- [x] Better Auth: phone OTP, hashed, expiring, rate limited, dev driver refuses production
 - [ ] Better Auth: Expo integration
 - [ ] Roles and ownership authorisation layer
 - [x] Engine: money and rounding
@@ -48,12 +48,12 @@
 - [x] Shipment state machine with logged transitions
 - [x] Double-entry append-only ledger
 - [x] Phone normalisation and Cairo daylight saving helpers
-- [ ] API: conventions (errors, validation, cursor pagination, idempotency)
+- [x] API: conventions (errors, validation, cursor pagination, idempotency)
 - [ ] API: public (areas, lines, points, promise, estimate, track, leads)
-- [ ] API: commuter trips and schedules
-- [ ] API: offers and transactional accept
+- [x] API: commuter trips and schedules
+- [x] API: offers and transactional accept
 - [ ] API: shipments
-- [ ] API: custody (seal, pickup, relay, handover, failed handover, return)
+- [x] API: custody (seal, pickup, relay, handover, failed handover, return)
 - [ ] API: COD, wallets, payouts, invoices
 - [ ] API: private network
 - [ ] API: branding
@@ -68,7 +68,7 @@
 - [ ] API: signed webhooks with retries
 - [ ] API: CSV import with row errors
 - [ ] API: admin
-- [ ] OpenAPI document at /api/docs
+- [x] OpenAPI document at /api/docs
 - [ ] Live updates: SSE with polling fallback, LISTEN/NOTIFY on Postgres
 - [ ] Job endpoints with secret and local runner
 - [ ] Security headers, CSP, rate limits, private uploads, audit log
