@@ -1,0 +1,36 @@
+// Copied from website/src/app/globals.css by website/scripts/sync-contract.mjs. Edit it there.
+export const tokens = {
+  light: {
+    bg: '#eff3f1',
+    surface: '#ffffff',
+    ink: '#2b0f25',
+    inkMuted: '#6b5165',
+    aubergine: '#6a1b52',
+    onAubergine: '#ffffff',
+    mango: '#ffa91f',
+    sky: '#1fa9d6',
+    pistachio: '#a3cb4b',
+    onLine: '#2b0f25',
+    grout: '#cfdad5',
+    ok: '#17683c',
+    warn: '#7f4a00',
+    bad: '#ad1f2d',
+  },
+  dark: {
+    bg: '#1a0b17',
+    surface: '#2a1526',
+    ink: '#fbf1f7',
+    inkMuted: '#c3a9bc',
+    aubergine: '#efa3d2',
+    onAubergine: '#2b0f25',
+    mango: '#ffb945',
+    sky: '#5cc8ec',
+    pistachio: '#b9dd6a',
+    onLine: '#2b0f25',
+    grout: '#47293f',
+    ok: '#7fdba4',
+    warn: '#ffc56b',
+    bad: '#ff9aa2',
+  },
+} as const;
+export type Tokens = { readonly [K in keyof typeof tokens.light]: string };

@@ -1,0 +1,6 @@
+import { ViewTransition, type ReactNode } from 'react';
+
+/** Between pages the carriage doors close on the old page and open on the new one. */
+export default function Template({ children }: { children: ReactNode }) {
+  return <ViewTransition enter="doors" exit="doors" default="none"><div id="main" tabIndex={-1} className="outline-none">{children}</div></ViewTransition>;
+}

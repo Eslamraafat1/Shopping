@@ -1,0 +1,41 @@
+import type { Locale } from '@/config/brand';
+import { tFor } from '@/lib/pair';
+import { Live } from '../live';
+import { Seat, Station } from '../station';
+import { folds, outline, signs } from './hand';
+
+export const Hand = ({ i, className }: { i: number; className?: string }) => (
+  <svg viewBox="-24 -12 248 300" className={className} fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path data-hand d={outline(signs[i]!)} fill="var(--bg)" stroke="var(--on-line)" strokeWidth="9" />
+    {folds(signs[i]!).map((f, k) => <path key={k} data-fold d={f.d} stroke="var(--on-line)" strokeWidth="7" opacity={f.o} />)}
+  </svg>
+);
+/** 2. The signs people use to stop a microbus, each one bringing in someone who could carry. */
+export function SignalStation({ l }: { l: Locale }) {
+  const t = tFor(l);
+  const who = [
+    [t('طالب', 'A student'), t('محاضرة ٩ في الجيزة، كل يوم، من نفس الخط. الشنطة نصها فاضي.', 'A nine o’clock lecture in Giza, every day, on the same line. Half the bag is empty.')],
+    [t('موظف', 'A clerk'), t('رايح الشغل وراجع منه. مشوارين في اليوم بيتعملوا كده كده.', 'To work and back. Two trips a day that happen no matter what.')],
+    [t('بنت رايحة شغلها', 'On her way to work'), t('بتختار نقط مقابلة عامة بس، وفي مواعيدها هي، وتقدر ترفض أي طرد.', 'She picks public meeting points only, at her own hours, and can refuse any parcel.')],
+    [t('ساعتين فاضيين', 'Two free hours'), t('مش طالع مشوار النهارده؟ افتح «عند الطلب» ساعتين، واقفلها وقت ما تحب.', 'No trip today? Switch on “on demand” for two hours, and off whenever you like.')],
+  ] as const;
+  return (
+    <Station id="signal" pin={4.6} className="bg-mango text-on-line" live={<Live scene="signal" />}>
+      <div className="stage px-4 py-16 md:px-10 live:py-0">
+        <h2 id="signal-title" className="max-w-3xl font-display text-2xl font-bold md:text-4xl live:absolute live:top-6 live:z-10 md:live:top-10">{t('إيد بتتمد، والميكروباص يقف. الإيد دي ممكن تكون إيد مين؟', 'A hand goes out and the microbus stops. Whose hand could it be?')}</h2>
+        <ol className="mt-12 grid gap-12 md:grid-cols-2 live:mt-0 live:contents">
+          {who.map(([word, line], i) => (
+            <li key={word} data-who className="grid grid-cols-[8rem_1fr] items-center gap-x-5 border-t-4 border-on-line pt-6 live:invisible live:static live:block live:border-0 live:p-0">
+              <div className="live:hidden"><Hand i={i} className="w-full" /></div>
+              <div className="live:contents">
+                <p className="overflow-hidden live:absolute live:inset-x-0 live:top-[13%] live:px-4 md:live:top-[17%] md:live:px-8"><span data-word className={`block font-display font-extrabold leading-[1.35] text-4xl live:whitespace-nowrap max-md:live:whitespace-normal ${i < 2 ? 'live:text-[clamp(5rem,26vw,27rem)]' : 'live:text-[clamp(4rem,14vw,15rem)]'} live:leading-[1.25]`}>{word}</span></p>
+                <p data-line className="mt-2 max-w-md text-lg live:absolute live:bottom-8 live:start-4 live:mt-0 live:max-w-[min(26rem,55%)] live:text-xl live:font-semibold md:live:bottom-14 md:live:start-10 md:live:max-w-md md:live:text-2xl">{line}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <div data-one className="absolute hidden live:block bottom-[-3%] end-[-6%] w-[min(62vw,58svh)] md:end-[6%] md:w-[min(40vw,72svh)]"><Hand i={0} className="w-full" /><Seat className="absolute start-[48%] top-[58%] w-9 md:w-14" /></div>
+      </div>
+    </Station>
+  );
+}

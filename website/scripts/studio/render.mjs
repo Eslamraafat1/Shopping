@@ -26,14 +26,16 @@ export async function openStudio() {
         return { buffer: Buffer.from(data.split(',')[1], 'base64'), time, errors };
       } finally { await page.close(); }
     },
+    /** Runs a function inside the studio page. */
+    async page(run) { const page = await browser.newPage(); page.on('pageerror', (e) => console.error(e.message)); await page.goto(url); await page.waitForFunction(() => window.ready); try { return await page.evaluate(run); } finally { await page.close(); } },
     async close() { await browser.close(); server.close(); },
   };
 }
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) void (async () => {
   const opt = (n, d) => process.argv.find((a) => a.startsWith(`--${n}=`))?.split('=')[1] ?? d, studio = await openStudio();
   mkdirSync(join(here, '../../../qa/studio'), { recursive: true });
   for (const name of process.argv.slice(2).filter((a) => !a.startsWith('--'))) {
     try { const r = await studio.shoot(name, { width: Number(opt('w', 1600)), height: Number(opt('h', 900)), passes: Number(opt('passes', 40)), variant: opt('v', undefined) }); writeFileSync(join(here, `../../../qa/studio/${name}${opt('v', '') ? `-${opt('v', '')}` : ''}.png`), r.buffer); console.log(name, r.time, r.errors.slice(0, 3).join(' | ').slice(0, 1500)); } catch (e) { console.log(name, 'FAILED', e.message.slice(0, 1500)); }
   }
   await studio.close();
-}
+})();

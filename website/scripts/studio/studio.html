@@ -4,17 +4,19 @@
 <script type="module">
 import * as THREE from 'three';
 import { develop, C } from './look.js';
-import { scenes } from './scenes.js';
+import { scenes as sets } from './scenes.js';
+import { cutouts } from './cutouts.js';
+const scenes = { ...sets, ...cutouts };
 window.ready = true;
 window.shoot = async (name, width, height, passes, variant) => {
   const canvas = document.getElementById('c'), t0 = performance.now();
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: !!name.startsWith('cut-') || name.startsWith('zoe-'), preserveDrawingBuffer: true, powerPreference: 'high-performance' });
   const s = scenes[name](variant), built = performance.now() - t0;
   const camera = new THREE.PerspectiveCamera(s.fov ?? 30, width / height, 0.05, 80); camera.position.set(...s.camera); camera.lookAt(...s.look);
   if (s.shift) { camera.setViewOffset(width, height, s.shift[0] * width, s.shift[1] * height, width, height); }
   camera.updateProjectionMatrix();
   s.scene.userData.back ??= s.back ?? '#dfe8e5';
-  await develop({ renderer, scene: s.scene, camera, focus: s.focus ?? s.look, time: s.time ?? 'morning', lens: s.lens ?? 0.03, passes, width, height, radius: s.radius ?? 5, center: s.center ?? s.look, softness: s.softness });
+  await develop({ renderer, scene: s.scene, camera, focus: s.focus ?? s.look, time: s.time ?? 'morning', lens: s.lens ?? 0.03, passes, width, height, radius: s.radius ?? 5, center: s.center ?? s.look, softness: s.softness, cutout: !!s.cutout, flat: !!s.flat });
   return { built: Math.round(built), total: Math.round(performance.now() - t0) };
 };
 </script>

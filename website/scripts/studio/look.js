@@ -35,12 +35,12 @@ export const times = {
   night: { sun: '#ffcf8a', power: 2.0, dir: [0.45, 0.75, 0.3], sky: '#4d3a7a', low: '#5b2a55', skyPower: 0.2, env: 0.2, exposure: 1.15 },
 };
 /** Averages many simple pictures: each one moves the sun, the sky and the lens a little. The result is soft shadow, sky light and real blur. */
-export async function develop({ renderer, scene, camera, focus, time = 'morning', lens = 0.02, passes = 120, width, height, radius = 6, center = [0, 1, 0], softness = 0.045 }) {
+export async function develop({ renderer, scene, camera, focus, time = 'morning', lens = 0.02, passes = 120, width, height, radius = 6, center = [0, 1, 0], softness = 0.045, cutout = false, flat: plain = false }) {
   const T = typeof time === 'string' ? times[time] : time, gl = renderer;
   gl.setPixelRatio(1); gl.setSize(width, height, false); gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; gl.toneMapping = THREE.NoToneMapping;
   const half = new THREE.WebGLRenderTarget(width, height, { type: THREE.HalfFloatType, samples: 0 }), sum = new THREE.WebGLRenderTarget(width, height, { type: THREE.FloatType, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), flat = new THREE.Scene().add(quad), eye = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); quad.frustumCulled = false;
-  const add = new THREE.ShaderMaterial({ uniforms: { t: { value: half.texture } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'varying vec2 u;uniform sampler2D t;void main(){gl_FragColor=vec4(min(texture2D(t,u).rgb,vec3(24.)),1.);}', blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, depthTest: false, depthWrite: false });
+  const add = new THREE.ShaderMaterial({ uniforms: { t: { value: half.texture } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'varying vec2 u;uniform sampler2D t;void main(){vec4 c=texture2D(t,u);gl_FragColor=vec4(min(c.rgb,vec3(24.)),c.a);}', blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, depthTest: false, depthWrite: false });
   const lamp = (size) => { const l = new THREE.DirectionalLight('#fff', 1); l.castShadow = true; l.shadow.mapSize.set(size, size); Object.assign(l.shadow.camera, { left: -radius, right: radius, top: radius, bottom: -radius, near: 0.1, far: radius * 6 }); l.shadow.bias = -0.0004; l.shadow.normalBias = 0.012; scene.add(l, l.target); l.target.position.set(...center); return l; };
   const sun = lamp(2048), dome = lamp(1024), fill = new THREE.HemisphereLight(T.sky, T.low, 0.22); scene.add(fill);
   // Reflections: a bright window, a warm floor, a cool ceiling.
@@ -63,21 +63,22 @@ export async function develop({ renderer, scene, camera, focus, time = 'morning'
     const la = halton(i, 11) * Math.PI * 2, lr = Math.sqrt(halton(i, 13)) * lens, lx = Math.cos(la) * lr, ly = Math.sin(la) * lr, jx = halton(i, 17) - 0.5, jy = halton(i, 19) - 0.5;
     camera.position.copy(from).addScaledVector(right, lx).addScaledVector(up, ly); camera.updateMatrixWorld();
     const m = camera.projectionMatrix.copy(base).elements; m[8] -= (lx / dist) * base.elements[0] - (jx * 2) / width; m[9] -= (ly / dist) * base.elements[5] - (jy * 2) / height; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
-    gl.setRenderTarget(half); gl.setClearColor(scene.userData.back ?? '#d9e4e2', 1); gl.clear(); gl.render(scene, camera);
+    gl.setRenderTarget(half); gl.setClearColor(cutout ? '#000' : scene.userData.back ?? '#d9e4e2', cutout ? 0 : 1); gl.clear(); gl.render(scene, camera);
     quad.material = add; gl.autoClear = false; gl.setRenderTarget(sum); gl.render(flat, eye); gl.autoClear = true;
     if (i % 8 === 0) { gl.getContext().finish(); await new Promise((f) => setTimeout(f, 0)); }
   }
   void aim;
-  quad.material = new THREE.ShaderMaterial({ depthTest: false, uniforms: { t: { value: sum.texture }, k: { value: T.exposure / passes }, s: { value: new THREE.Vector2(width, height) } }, vertexShader: add.vertexShader, fragmentShader: `varying vec2 u;uniform sampler2D t;uniform float k;uniform vec2 s;
+  quad.material = new THREE.ShaderMaterial({ depthTest: false, uniforms: { t: { value: sum.texture }, k: { value: T.exposure / passes }, n: { value: passes }, raw: { value: plain ? 1 : 0 }, s: { value: new THREE.Vector2(width, height) } }, vertexShader: add.vertexShader, fragmentShader: `varying vec2 u;uniform sampler2D t;uniform float k,n,raw;uniform vec2 s;
     float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-    void main(){vec3 c=texture2D(t,u).rgb*k;vec2 q=u-.5;c*=1.-dot(q,q)*.38;
+    void main(){vec4 m=texture2D(t,u);float al=clamp(m.a/n,0.,1.);if(al<.004){gl_FragColor=vec4(0.);return;}vec3 c=m.rgb*k/al;vec2 q=u-.5;c*=1.-dot(q,q)*${cutout ? '0.' : '.38'};
+      if(raw>.5){c=mix(c*12.92,1.055*pow(max(c,1e-5),vec3(1./2.4))-.055,step(.0031308,c));gl_FragColor=vec4(c,1.);return;}
       // Shadows lean aubergine, highlights stay warm; a gentle shoulder keeps the glaze from burning out.
       float l=dot(c,vec3(.2126,.7152,.0722));c=mix(c,c*vec3(1.16,.86,1.16)+vec3(.012,.0,.013),1.-smoothstep(0.02,.42,l));
       c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,1.12);
       c=max(c,0.);vec3 w=c*(1.+c/16.)/(1.+c*.62);c=w*1.12;
       c=mix(c*12.92,1.055*pow(max(c,1e-5),vec3(1./2.4))-.055,step(.0031308,c));
       c=mix(c,c*c*(3.-2.*c),.32);
-      c+=(h(gl_FragCoord.xy)+h(gl_FragCoord.xy+7.)-1.)*.014;gl_FragColor=vec4(c,1.);}` });
+      c+=(h(gl_FragCoord.xy)+h(gl_FragCoord.xy+7.)-1.)*.014;gl_FragColor=vec4(clamp(c,0.,1.)*al,al);}` });
   gl.setRenderTarget(null); gl.render(flat, eye);
   camera.position.copy(from); half.dispose(); sum.dispose(); pm.dispose();
 }
