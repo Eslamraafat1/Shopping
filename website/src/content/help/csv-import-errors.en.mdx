@@ -1,0 +1,34 @@
+If the whole file was rejected, the problem is in the columns. If only some rows were, the problem is in those rows, and the rest are already saved as drafts.
+
+## Start from the template
+
+Under "Import", press "Download a template" and fill it in. Keep the column names exactly as they are. A file can have up to 500 rows, separated by ordinary commas.
+
+## What each problem means
+
+Row 1 is the header, so your first parcel is row 2.
+
+| Column | Common mistake | What it needs |
+|---|---|---|
+| `category` | A word of your own | One of: fashion, shoes_bags, beauty, accessories, books_gifts, handmade, electronics, documents |
+| `description` | Empty, or two letters | 3 to 200 characters |
+| `size` | medium | S, M or L |
+| `weightG` | Weight in kilos | Grams, up to 8000 |
+| `declaredValue`, `cod` | 1,250 | 1250 or 1250.50, with no thousands separator |
+| `originPointId`, `destinationPointId` | The point's name | The code from "Point codes" on the same page, and two different points |
+| `recipientPhone` | A landline | An Egyptian mobile number |
+| `deadline` | 10/1/2027 | 2027-01-10T21:00:00+02:00, and in the future |
+
+Excel likes to remove the zero at the start of a mobile number. That is fine, because we put it back.
+
+## A column is missing
+
+When the message says a column is missing, none of the file was read. Compare your first line with the template letter by letter. Only `reference` is optional.
+
+If every column appears to be missing, the file was probably saved with semicolons. Save it again as a comma-separated CSV.
+
+## Upload only the rows you fixed
+
+This is the part people miss. Do not upload the whole file again after correcting it. The good rows went in the first time, and a second upload creates them twice. Copy the corrected rows into a new file with the same header line.
+
+After the import, your drafts are waiting under "Shipments" for you to confirm.

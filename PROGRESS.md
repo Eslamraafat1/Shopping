@@ -141,21 +141,21 @@
 - [ ] Home critique pass two
 
 ## 7. Other pages
-- [ ] Page: how-it-works
-- [ ] Page: commuters
-- [ ] Page: earnings
-- [ ] Page: brands
-- [ ] Page: enterprise
-- [ ] Page: shipping-companies
-- [ ] Page: for/fashion
-- [ ] Page: for/shoes-and-bags
+- [x] Page: how-it-works
+- [x] Page: commuters
+- [x] Page: earnings
+- [x] Page: brands
+- [x] Page: enterprise
+- [x] Page: shipping-companies
+- [x] Page: for/fashion
+- [x] Page: for/shoes-and-bags
 - [ ] Page: for/beauty-and-perfume
-- [ ] Page: for/accessories
+- [x] Page: for/accessories
 - [ ] Page: for/books-and-gifts
 - [ ] Page: for/handmade
 - [ ] Page: for/electronics-and-spare-parts
-- [ ] Page: for/print-and-documents
-- [ ] Page: same-day
+- [x] Page: for/print-and-documents
+- [x] Page: same-day
 - [ ] Page: lines index
 - [ ] Page: lines/[slug]
 - [ ] Page: points
@@ -323,3 +323,19 @@
 - [ ] Fresh clone works from HANDOVER.md alone
 - [ ] Final audit of the brief, repeated until nothing is added
 - [ ] Temporary files removed and no secrets committed
+
+## Gaps found while writing the help pages
+- [ ] A commuter can back out of an accepted parcel from the web and the app
+- [ ] The web trip form sets room and weight
+- [ ] Negative trust events are written and every trust reason has a label
+- [ ] Reporting an unsafe parcel earns trust only after review
+- [ ] The recipient gets the link when the order is confirmed, in the right language
+- [ ] A wallet that cannot cover a shipment stops the confirmation
+- [ ] New companies can request seals without writing to support
+- [ ] Capacity answers use the asked day, whatever its distance
+- [ ] Private network priority, groups and fixed pay do what the screen says
+- [ ] A shop order that needs attention says why
+- [ ] A mistyped seal digit can be corrected before a report opens
+- [ ] Account deletion: small balances, company-only users on the web, records and recipient data kept only for a set time
+- [ ] FAQ and app copy match the code (pay timing, photos, ID retention)
+- [ ] Plan features and expiry are enforced

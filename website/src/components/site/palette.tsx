@@ -8,6 +8,8 @@ import { calm, setMotion } from '@/lib/motion';
 import { useT } from '@/lib/t';
 
 const plain = (s: string) => s.toLowerCase().replace(/[\u064B-\u0652]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+/** What people type when they do not know our name for a page. */
+const more: Record<string, string> = { '/pricing': 'سعر اسعار تكلفة بكام كام price cost fee', '/earnings': 'فلوس مرتب دخل كسب money pay income', '/commuters': 'شغل وظيفة مندوب job work courier', '/track': 'فين الطرد اوردر رقم where parcel order', '/contact': 'رقم تليفون واتساب شكوى phone complaint', '/help': 'سؤال مشكلة question problem', '/brands': 'شركة براند متجر store shop business', '/shipping-companies': 'شحن مناديب couriers carriers', '/points': 'محل استلام pickup shop', '/prohibited': 'ممنوع ينفع ابعت allowed send', '/claims': 'تعويض ضاع اتكسر lost broken refund', '/trust': 'امان نصب سرقة safe safety scam', '/developers': 'ربط برمجة webhook integration', '/delete-account': 'امسح حذف remove', '/app': 'تحميل اندرويد ايفون download android iphone', '/same-day': 'النهارده سريع مستعجل today fast express' };
 /** Ctrl or Cmd + K: go to any page, follow a parcel code, or change how the site looks. */
 export default function Palette({ onClose }: { onClose: () => void }) {
   const { l, t } = useT(), router = useRouter(), path = usePathname(), { resolvedTheme, setTheme } = useTheme(), ref = useRef<HTMLDialogElement>(null), id = useId(), [q, setQ] = useState(''), [at, setAt] = useState(0);
@@ -22,7 +24,7 @@ export default function Palette({ onClose }: { onClose: () => void }) {
       { icon: calm() ? 'play' : 'pause', text: calm() ? t('شغّل الحركة', 'Turn motion on') : t('وقّف الحركة', 'Turn motion off'), words: 'motion animation', run: () => setMotion(calm()) },
       { icon: 'globe', text: l === 'ar' ? 'English' : 'العربية', words: 'language لغة', run: leave(`/${l === 'ar' ? 'en' : 'ar'}${path === '/' ? '' : path}`) },
     ];
-    return [...acts, ...allStops.map((s) => ({ icon: 'network' as IconName, text: s[l], words: `${s.ar} ${s.en}`, run: () => router.push(s.path) }))];
+    return [...acts, ...allStops.map((s) => ({ icon: 'network' as IconName, text: s[l], words: `${s.ar} ${s.en} ${more[s.path] ?? ''}`, run: () => router.push(s.path) }))];
   }, [l, t, router, path, resolvedTheme, setTheme]);
   const code = q.trim().replace(/\s/g, ''), isCode = /^[2-9A-Za-z]{12}$/.test(code), n = plain(q.trim());
   const found = [...(isCode ? [{ icon: 'pin' as IconName, text: t(`تتبّع ${code}`, `Track ${code}`), words: '', run: () => router.push(`/track/${code}`) }] : []), ...all.filter((x) => !n || plain(`${x.text} ${x.words}`).includes(n))].slice(0, 9), pick = Math.min(at, found.length - 1);

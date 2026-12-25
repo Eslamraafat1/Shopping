@@ -1,0 +1,39 @@
+Once your shop is connected, each new order arrives here as a draft. You check it and confirm it, with no copying and pasting. It works with Shopify and WooCommerce, and only the company owner can set it up.
+
+## On our side
+
+1. Open "API and webhooks" and find "Shop".
+2. Choose your platform and enter the shop's domain.
+3. Enter your shop's webhook secret.
+4. Choose where you hand parcels over and what you sell.
+5. Press "Connect".
+6. Copy the webhook address straight away. **It is shown only once.**
+
+## In your shop
+
+- **Shopify:** add a webhook for the "Order creation" event in JSON format, and paste the address.
+- **WooCommerce:** in the Webhooks settings add a new one, set the topic to "Order created", paste the address and use the same secret.
+
+Then place a small test order and see that it arrives.
+
+## What we estimate
+
+Shops do not send everything we need, so we fill some gaps.
+
+- One item is Small, two or three are Medium, and more are Large.
+- If there is no weight, we use 400 g per item.
+- The deadline is two days.
+- If the order is already paid, there is no cash on delivery.
+
+Check the size and weight before you confirm, especially if you sell heavy things. Three books are not three pairs of earrings.
+
+## "Needs attention"
+
+This means we could not turn an order into a draft. It is nearly always one of two things:
+
+- the area in the address was not clear;
+- the phone number is not a valid Egyptian mobile.
+
+Create that parcel yourself with a [new shipment](/help/first-shipment). If it keeps happening, make the area in your checkout a list to choose from instead of free text. "Behind the mosque next to the bakery" is a lovely address that a computer cannot use.
+
+Is your shop on another platform? You can use the [API](/developers) or [import a file](/help/csv-import-errors).

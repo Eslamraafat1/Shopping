@@ -24,7 +24,7 @@ const settingSchemas = {
   growth: z.object({ parcelsPerDay: z.int().min(0), averageFee: z.int().min(0), operatingDays: z.int().min(1).max(31) }),
 } as const;
 type Board = Awaited<ReturnType<typeof S.sameDayBoard>>;
-let board: { at: number; rows: Board } | null = null;
+let board: { at: number; rows: Board; next: Awaited<ReturnType<typeof S.nextSameDayBoard>> } | null = null;
 
 export const networkApi = [
   // ---------- public ----------
@@ -36,8 +36,8 @@ export const networkApi = [
   endpoint({ method: 'GET', path: '/testimonials', tag: 'Network', summary: 'Published testimonials, each with recorded consent', access: 'public', handler: async (c) => ({ items: await c.db.select({ id: testimonials.id, name: testimonials.name, role: testimonials.role, quoteAr: testimonials.quoteAr, quoteEn: testimonials.quoteEn }).from(testimonials).where(eq(testimonials.published, true)) }) }),
   endpoint({ method: 'GET', path: '/notice', tag: 'Network', summary: 'The site notice, when there is one', access: 'public', handler: async (c) => { const [n] = await c.db.select().from(settings).where(eq(settings.key, 'notice')); const v = n?.value as { active: boolean; ar: string; en: string } | undefined; return v?.active ? { ar: v.ar, en: v.en } : null; } }),
   endpoint({ method: 'GET', path: '/same-day', tag: 'Network', summary: 'Pairs of areas that can be served today, with cut-off times', access: 'public', handler: async (c) => {
-    if (!board || Math.abs(c.now - board.at) > 60_000) board = { at: c.now, rows: await S.sameDayBoard(c.db, c.now) };
-    return { asOf: new Date(board.at), items: board.rows };
+    if (!board || Math.abs(c.now - board.at) > 60_000) { const rows = await S.sameDayBoard(c.db, c.now); board = { at: c.now, rows, next: rows.length ? null : await S.nextSameDayBoard(c.db, c.now) }; }
+    return { asOf: new Date(board.at), items: board.rows, next: board.next };
   } }),
   // ---------- recipient ----------
   endpoint({ method: 'POST', path: '/track/{code}/code', tag: 'Tracking', summary: 'Show the handover code to whoever knows the last four digits of the phone', access: 'public', params: code, body: z.object({ last4: z.string().regex(/^\d{4}$/) }), handler: (c, i) => S.recipientCode(c.db, i.params.code, i.body.last4, c.now) }),

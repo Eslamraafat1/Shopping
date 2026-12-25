@@ -22,7 +22,7 @@ export function Footer({ l }: { l: Locale }) {
         <div className="rounded-t-[2.5rem] bg-[#f6f3ec] px-4 pt-4 md:rounded-t-[5rem] md:px-12 md:pt-10">
           <div className="relative grid min-h-52 place-items-center overflow-hidden rounded-[1.5rem] border-[10px] border-[#3a3440] bg-[#23303a] px-4 py-10 text-center md:min-h-80 md:rounded-[3rem]"><Phrase /></div>
           <div className="mt-6 h-4 bg-[#ffa91f] md:mt-10 md:h-6" aria-hidden />
-          <div className="grid gap-x-8 gap-y-9 py-9 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-x-8 gap-y-9 grid-cols-2 py-9 lg:grid-cols-4">
             {navLines.map((x) => <List key={x.colour} title={x[l]} stops={x.stops} l={l} colour={x.colour === 'aubergine' ? 'paint-aubergine' : x.colour} />)}
           </div>
           <div className="grid gap-x-8 gap-y-9 border-t-4 border-dotted border-[#cfc6cd] py-9 lg:grid-cols-[1.1fr_1fr_1.2fr]">

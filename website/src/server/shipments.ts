@@ -303,11 +303,15 @@ export async function sameDayBoard(db: Database, now = Date.now()) {
     const target: MatchShipment = { id: 'board', companyId: 'public', origin: { pointId: a.p.id, lat: a.p.lat, lng: a.p.lng }, destination: { pointId: b.p.id, lat: b.p.lat, lng: b.p.lng }, readyAt: now, deadline: endOfDay, size: 'M', weightG: 1000, declaredValue: 50_000, cod: 0 };
     const promise = servicePromise(now, TZ, candidates, hubs, target);
     if (promise.kind !== 'same_day') continue;
-    // The promise needs two carriers, so it ends when the second-last one leaves.
-    const leaving = [...new Map(matchTrips(candidates, [target]).map((m) => [m.commuterId, m.pickupAt])).values()].sort((x, y) => y - x);
-    rows.push({ fromPointId: a.p.id, toPointId: b.p.id, from: { ar: a.areaAr, en: a.areaEn }, to: { ar: b.areaAr, en: b.areaEn }, cutOff: leaving[1] ? new Date(leaving[1]) : null, arrivesBy: new Date(promise.arrivesBy) });
+    rows.push({ fromPointId: a.p.id, toPointId: b.p.id, from: { ar: a.areaAr, en: a.areaEn }, to: { ar: b.areaAr, en: b.areaEn }, cutOff: new Date(promise.leavesBy), arrivesBy: new Date(promise.arrivesBy) });
   }
-  return rows.sort((x, y) => (x.cutOff?.getTime() ?? 0) - (y.cutOff?.getTime() ?? 0));
+  return rows.sort((x, y) => x.cutOff.getTime() - y.cutOff.getTime());
+}
+
+/** When nothing is open today: the first of the coming days with enough planned trips, seen from its morning. */
+export async function nextSameDayBoard(db: Database, now = Date.now()) {
+  for (let i = 1; i <= 4; i++) { const at = fromWall(addDays(toWall(now, TZ).date, i), '07:00', TZ), items = await sameDayBoard(db, at); if (items.length) return { day: new Date(at), items }; }
+  return null;
 }
 
 /** Finds carriers for a parcel in `matching` and sends offers. Returns the number of offers. */

@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import createMDX from '@next/mdx';
 import createNextIntlPlugin from 'next-intl/plugin';
 import { contentSecurityPolicy, securityHeaders } from './src/config/security';
 
@@ -17,4 +18,4 @@ const config: NextConfig = {
     { source: '/widget-preview.html', headers: [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }, { key: 'Content-Security-Policy', value: contentSecurityPolicy().replace("frame-ancestors 'none'", "frame-ancestors 'self'") }] },
   ],
 };
-export default createNextIntlPlugin('./src/i18n/request.ts')(config);
+export default createNextIntlPlugin('./src/i18n/request.ts')(createMDX({ options: { remarkPlugins: ['remark-gfm'] } })(config));
