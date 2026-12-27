@@ -8,6 +8,7 @@
  *
  * A paid provider is never called unless IMAGE_SPEND=yes, and never for more than IMAGE_LIMIT pictures (10).
  */
+import './env.mjs';
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';

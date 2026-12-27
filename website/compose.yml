@@ -1,0 +1,39 @@
+# 1. Copy .env.example to .env and fill the "Required in production" part. Leave DATABASE_URL out: it is set below.
+#    Add DB_PASSWORD=<a long random password, letters and digits>.
+# 2. docker compose up -d --build
+# Put a reverse proxy with HTTPS in front of port 4310. Back up the "db" and "files" volumes, and APP_SECRET.
+x-app: &app
+  env_file: .env
+  environment: &env
+    DATABASE_URL: postgres://belmarra:${DB_PASSWORD:?set DB_PASSWORD in .env}@db:5432/belmarra
+  restart: unless-stopped
+services:
+  db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: belmarra, POSTGRES_DB: belmarra, POSTGRES_PASSWORD: "${DB_PASSWORD}" }
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U belmarra"], interval: 5s, retries: 20 }
+    restart: unless-stopped
+  # Creates or updates the tables and adds cities, areas, prices and plans. Never demo data. Ends by itself.
+  setup:
+    <<: *app
+    build: { context: ., target: build, args: { APP_URL: "${APP_URL}" } }
+    environment: { <<: *env, NODE_ENV: production }
+    command: npm run setup -- --no-demo
+    depends_on: { db: { condition: service_healthy } }
+    restart: "no"
+  web:
+    <<: *app
+    build: { context: ., args: { APP_URL: "${APP_URL}" } }
+    ports: ["4310:4310"]
+    volumes: [files:/data]
+    depends_on: { setup: { condition: service_completed_successfully } }
+  # Asks the website to run its timed work every minute.
+  jobs:
+    <<: *app
+    build: { context: ., args: { APP_URL: "${APP_URL}" } }
+    environment: { <<: *env, APP_URL: http://web:4310 }
+    command: node scripts/jobs.mjs
+    healthcheck: { disable: true }
+    depends_on: { web: { condition: service_healthy } }
+volumes: { db: {}, files: {} }

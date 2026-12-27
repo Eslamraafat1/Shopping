@@ -1,4 +1,5 @@
 // npm run jobs: calls the job endpoints of the running server every minute. Production uses a scheduler instead.
+import './env.mjs';
 const base = process.env.APP_URL ?? 'http://localhost:4310';
 const secret = process.env.CRON_SECRET;
 if (!secret) { console.error('Set CRON_SECRET to the same value the server uses.'); process.exit(1); }

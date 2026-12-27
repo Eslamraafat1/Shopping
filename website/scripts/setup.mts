@@ -1,8 +1,16 @@
 /** npm run setup: migrates, adds configuration, then demo data unless --no-demo is given or this is production. */
+import './env.mjs';
+import { randomBytes } from 'node:crypto';
+import { existsSync, writeFileSync } from 'node:fs';
 import { openDatabase } from '../src/db/client';
 import { seedConfiguration, seedDemo } from '../src/db/seed';
 import { demoAccounts, demoPassword } from '../src/db/demo-data';
 
+// A first run on a developer's machine: the timed jobs need a secret shared by the server and `npm run jobs`.
+if (process.env.NODE_ENV !== 'production' && !process.env.CRON_SECRET && !existsSync('.env.local')) {
+  writeFileSync('.env.local', `# Written by npm run setup. Every setting is explained in .env.example.\nCRON_SECRET=${randomBytes(24).toString('hex')}\n`);
+  console.log('Wrote .env.local with a job secret.');
+}
 const start = Date.now();
 let last = start;
 const lap = (name: string): void => { if (process.env.TIMING) console.log(`  ${name}: ${Date.now() - last}ms`); last = Date.now(); };

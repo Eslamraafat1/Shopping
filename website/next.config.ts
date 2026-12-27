@@ -6,6 +6,8 @@ import { contentSecurityPolicy, securityHeaders } from './src/config/security';
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // The Dockerfile asks for a folder that runs without node_modules.
+  ...(process.env.STANDALONE === '1' ? { output: 'standalone' as const } : {}),
   serverExternalPackages: ['@electric-sql/pglite', 'pg', 'sharp'],
   images: { formats: ['image/avif', 'image/webp'] },
   // The build machine has 8 GB of RAM.
