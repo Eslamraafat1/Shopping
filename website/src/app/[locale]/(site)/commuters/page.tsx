@@ -1,6 +1,6 @@
 import { setRequestLocale } from 'next-intl/server';
 import { Go, Plain } from '@/components/site/go';
-import { Crumbs, H2, NextStop, pad, Questions, Sec } from '@/components/pages/base';
+import { Crumbs, Direct, H2, NextStop, pad, Questions, Sec } from '@/components/pages/base';
 import { Drive } from '@/components/pages/drive';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { Pic } from '@/components/ui/pic';
@@ -30,6 +30,7 @@ export default async function Page({ params }: PageProps) {
             <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3"><Go href="/sign-in?join=commuter" l={l} big tone="ink" className="bg-[#2b0f25]! text-white!">{t('ضيف مشوارك', 'Add your trip')}</Go><Plain href="/earnings" l={l} className="decoration-white">{t('احسبها الأول', 'Do the sums first')}</Plain></div></div></div>
         <Pic img={ride} l={l} priority sizes="(min-width: 1024px) 48vw, 100vw" className="size-full min-h-[20rem] object-cover" />
       </Sec>
+      <Direct l={l} path="/commuters" />
       <Sec pin={2.6} className="bg-surface" label={t('أسبوع على الخط', 'A week on the line')}>
         <Drive pin steps={8} />
         <div className={`stage ${pad} flex flex-col justify-center gap-6 py-14 live:py-3`}>

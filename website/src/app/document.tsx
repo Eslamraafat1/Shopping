@@ -21,6 +21,7 @@ export async function localeOf(params: Promise<{ locale: string }>): Promise<Loc
 export const siteUrl = (): string => process.env.APP_URL ?? `https://${brand.domain}`;
 export const baseMetadata = (l: Locale): Metadata => ({
   metadataBase: new URL(siteUrl()), applicationName: brand.name[l],
+  manifest: `/${l}/manifest.webmanifest`, icons: { icon: [{ url: '/favicon.ico', sizes: '48x48' }, { url: '/icons/icon.svg', type: 'image/svg+xml' }], apple: '/icons/apple-touch-icon.png' }, appleWebApp: { capable: true, title: brand.name[l] }, formatDetection: { telephone: false },
   title: { default: `${brand.name[l]} | ${brand.tagline[l]}`, template: `%s | ${brand.name[l]}` },
 });
 export const viewport: Viewport = { themeColor: [{ media: '(prefers-color-scheme: light)', color: '#eff3f1' }, { media: '(prefers-color-scheme: dark)', color: '#1a0b17' }] };

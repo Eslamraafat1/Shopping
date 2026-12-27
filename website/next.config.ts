@@ -10,6 +10,8 @@ const config: NextConfig = {
   images: { formats: ['image/avif', 'image/webp'] },
   // The build machine has 8 GB of RAM.
   experimental: { cpus: 2 },
+  // The Markdown copy of a page: its address plus .md
+  rewrites: async () => [{ source: '/:l(ar|en)/:path*.md', destination: '/md/:l/:path*' }],
   headers: async () => [
     { source: '/:path*', headers: securityHeaders },
     // Portals set their own policy, with a nonce, in proxy.ts.

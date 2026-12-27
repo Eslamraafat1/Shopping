@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import type { Locale } from '@/config/brand';
 import { stopName } from '@/config/nav';
 import { Go, Plain, To } from '@/components/site/go';
+import { answers } from '@/content/answers';
 import { crumbs } from '@/lib/seo';
 import { tFor } from '@/lib/pair';
 
@@ -42,4 +43,9 @@ export function NextStop({ l, title, href, action, next, tone = 'mango', childre
       <svg viewBox="0 0 1200 60" className="-mb-px block w-full rtl:-scale-x-100" fill="none" aria-hidden><path d="M-10 18H760l28 24H1210" stroke="currentColor" strokeWidth="9" /><circle cx="774" cy="30" r="13" fill={dark ? '#6a1b52' : '#fff'} stroke="currentColor" strokeWidth="7" /></svg>
     </section>
   );
+}
+/** The page's main question, answered at once in 40 to 60 words. */
+export function Direct({ l, path }: { l: Locale; path: string }) {
+  const x = answers.find((a) => a.path === path)!, i = l === 'ar' ? 0 : 1;
+  return <section className="border-y-[8px] border-ink bg-surface"><div className={`${pad} grid gap-x-14 gap-y-4 py-10 md:py-14 lg:grid-cols-[1fr_1.9fr]`}><h2 className="font-display text-3xl font-extrabold leading-snug md:text-4xl md:leading-snug">{x.q[i]}</h2><p className="text-xl leading-loose md:text-2xl md:leading-[1.8]">{x.a[i]}</p></div></section>;
 }

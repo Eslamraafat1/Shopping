@@ -1,6 +1,6 @@
 import { setRequestLocale } from 'next-intl/server';
 import { Go, Plain } from '@/components/site/go';
-import { Crumbs, H2, NextStop, pad, Questions, Sec } from '@/components/pages/base';
+import { Crumbs, Direct, H2, NextStop, pad, Questions, Sec } from '@/components/pages/base';
 import { Drive } from '@/components/pages/drive';
 import { Pic, type Img } from '@/components/ui/pic';
 import phone from '@/images/app-phone';
@@ -41,6 +41,7 @@ export default async function Page({ params }: PageProps) {
         <h1 className="mt-6 max-w-6xl text-[clamp(2.8rem,8.2vw,8.6rem)] font-extrabold leading-[1.12]">{t('طرد واحد. تلات عيون شايفينه.', 'One parcel. Three pairs of eyes.')}</h1>
         <p className="mt-6 max-w-3xl text-xl leading-relaxed md:text-2xl">{t('البراند بيطلب، والمحرّك بيدوّر على حد مشواره بيعدّي على النقطتين أصلًا. الطرد بيتقفل بختم مرقّم، وبيتسلّم بكود في نقطة عامة. تعالى نشوف نفس اليوم من تلات كاميرات في نفس اللحظة.', 'The brand places an order and the engine looks for someone whose trip already passes both points. The parcel is closed with a numbered seal and handed over with a code at a public point. Here is one day on three cameras at once.')}</p>
       </Sec>
+      <Direct l={l} path="/how-it-works" />
       <Sec pin={5} label={t('ثلاث كاميرات', 'Three cameras')} className="bg-[#2b0f25] text-white">
         <Drive pin steps={6} />
         <div className="stage grid gap-1 md:grid-cols-3 live:grid-rows-3 md:live:grid-rows-1">

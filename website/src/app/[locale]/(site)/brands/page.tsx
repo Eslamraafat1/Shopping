@@ -1,6 +1,6 @@
 import { setRequestLocale } from 'next-intl/server';
 import { Go, Plain, To } from '@/components/site/go';
-import { Crumbs, H2, NextStop, pad, Questions, Sec } from '@/components/pages/base';
+import { Crumbs, Direct, Ld, H2, NextStop, pad, Questions, Sec } from '@/components/pages/base';
 import { Drive } from '@/components/pages/drive';
 import { Pic } from '@/components/ui/pic';
 import { industryStops } from '@/config/nav';
@@ -14,7 +14,7 @@ import owner from '@/images/shop-owner';
 import cash from '@/images/read-cash';
 import network from '@/images/read-network';
 import { tFor } from '@/lib/pair';
-import { pageMeta } from '@/lib/seo';
+import { pageMeta, service } from '@/lib/seo';
 import type { PageProps } from '../page-props';
 
 export async function generateMetadata({ params }: PageProps) { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/brands', { title: t('شبكة شحن باسم براندك، من غير ولا عربية', 'Your own shipping network, without a vehicle'), description: t('ابعت أوردراتك مع ناس متحقّق منهم رايحين نفس الاتجاه. صفحة تتبّع باسمك، تحصيل كاش بكشف حساب، وربط بمتجرك.', 'Send orders with verified people already going that way. Tracking in your name, cash on delivery with statements, and store connections.') }, { og: 'brands' }); }
@@ -25,6 +25,7 @@ export default async function Page({ params }: PageProps) {
     <>
       <Sec className={`${pad} grid gap-8 pb-14 pt-6 lg:grid-cols-[1.35fr_1fr] lg:items-end`}><div><Crumbs l={l} trail={[{ name: t('البراندات', 'Brands'), path: '/brands' }]} /><h1 className="mt-6 text-[clamp(3rem,7.8vw,8.2rem)] font-extrabold leading-[1.12]">{t('شبكة شحن باسمك. من غير ولا عربية.', 'Your own shipping network. Not one vehicle.')}</h1></div>
         <div className="grid gap-6 text-xl leading-relaxed"><p>{t('بتكتب من فين لفين، وإحنا بنلاقي حد متحقّق منه مشواره بيعدّي على النقطتين. العميل بيشوف اسمك إنت في كل خطوة، والتحصيل بينزل في كشف حساب واضح. من أول أوردر.', 'Enter where from and where to, and we find a verified person whose trip already passes both. Your customer sees your name at every step, and collected cash lands in a clear statement. From your first order.')}</p><div className="flex flex-wrap items-center gap-x-8 gap-y-3"><Go href="/sign-in?join=company" l={l} big tone="sky">{t('اعمل شبكتك', 'Create your network')}</Go><Plain href="/pricing" l={l}>{t('شوف الأسعار', 'See prices')}</Plain></div></div></Sec>
+      <Direct l={l} path="/brands" /><Ld data={service(l, '/brands', t('توصيل طرود صغيرة باسم البراند', 'Small-parcel delivery in a brand’s name'))} />
       <Sec pin={4} label={t('فاترينة المحل', 'The shop window')} className="bg-[#efd9c4] text-[#2b0f25]"><Drive pin steps={7} />
         <div className="stage flex min-h-[40rem] flex-col justify-end overflow-hidden">
           <div className="absolute inset-x-[4%] top-[5%] bottom-[24%] border-[14px] border-[#6a1b52] bg-[#fff8ea] md:inset-x-[12%] md:border-[20px]"><div aria-hidden className="h-12 bg-[repeating-linear-gradient(90deg,#6a1b52_0_4rem,#fff_4rem_8rem)] md:h-20" /><h2 className="px-4 pt-5 text-center text-[clamp(1.9rem,4.6vw,4.6rem)] font-extrabold leading-[1.2]">{t('الفاترينة بتفضى لوحدها.', 'The window empties by itself.')}</h2><p className="mx-auto max-w-xl px-4 text-center text-lg md:text-xl">{t('كل قطعة بتخرج مع حد كان معدّي أصلًا.', 'Each piece leaves with someone who was passing anyway.')}</p>

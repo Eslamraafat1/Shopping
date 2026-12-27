@@ -339,3 +339,13 @@
 - [ ] Account deletion: small balances, company-only users on the web, records and recipient data kept only for a set time
 - [ ] FAQ and app copy match the code (pay timing, photos, ID retention)
 - [ ] Plan features and expiry are enforced
+
+## Gaps reported by the app build
+- [ ] Reporting an incident and recording a failed handover are safe to retry (one record per key)
+- [ ] Offers carry the company and the point names, so a company can be blocked before accepting
+- [ ] GET for blocked companies, used by the app
+- [ ] Notification preferences for everyone, not only commuters
+- [ ] Offer reasons are written in hours and days, never "2,001 minutes"
+- [ ] Web commuter portal: leave the parcel with the shop on the last leg
+- [ ] App-link files under /.well-known, filled from settings
+- [ ] App page shows the final app screens in the right language
