@@ -24,6 +24,7 @@ export function contentSecurityPolicy(nonce?: string): string {
     ...(dev ? {} : { 'upgrade-insecure-requests': '' }),
   }).map(([k, v]) => `${k} ${v}`.trim()).join('; ');
 }
+export const mapWorkerPolicy = `default-src 'none'; script-src 'self' 'unsafe-eval'; connect-src 'self' ${TILES}`;
 export const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'X-Frame-Options', value: 'DENY' },

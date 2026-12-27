@@ -55,7 +55,7 @@ test('a trip drawn on the home page is waiting after sign-up', async ({ page }) 
 for (const l of ['ar', 'en'] as L[]) test(`contact form, ${l}`, async ({ page }) => {
   const t = say(l); await calm(page);
   await page.goto(`/${l}/contact`);
-  const send = page.getByRole('main').getByRole('button', { name: t('ابعت من الشباك', 'window') });
+  const send = page.getByRole('main').getByRole('button', { name: t('ابعت من الشباك', 'Pass it through') });
   await send.click();
   await expect(page.getByRole('main').getByRole('alert')).toBeVisible();
   await page.getByLabel(t('إيميل أو موبايل', 'Email or phone')).fill('someone@example.test');

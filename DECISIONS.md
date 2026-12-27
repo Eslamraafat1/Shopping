@@ -36,8 +36,31 @@
 - The recipient sees their handover code only after giving the last four digits of the phone the parcel was sent to (five tries an hour).
 
 ## Text in the interface
-- Marketing shell strings live in next-intl JSON. Portals and long page copy are written as Arabic/English pairs side by side in the component (`t('عربي','English')`), with shared words in `src/lib/labels.ts`. Reason: both versions are written together, a missing one is a type error, and portal bundles do not carry a message file.
+- Every string is an Arabic/English pair side by side in the component (`t('عربي','English')`, from `src/lib/t.ts` on the client and `src/lib/pair.ts` on the server), with shared words in `src/lib/labels.ts`. next-intl still does routing and locale. A pair cannot miss a language: the type needs both, and a test looks for empty or copied ones.
+- Long reading (articles, help, legal) is MDX in `src/content`. The short direct answers on key pages are in `src/content/answers.ts` and also feed the Markdown copies and `llms.txt`.
 
 ## Simulation and imagery
 - `npm run simulate` plays the day through the API pipeline in one process with a simulated clock, on its own database (memory, or `.data-sim` with `--save`). It never touches the owner's data.
 - Images are clay miniatures: figures are sculpted as distance fields and meshed, sets are built from tiles, enamel and card, and light is accumulated over many passes (soft sun, sky and lens blur). Everything is in `website/scripts/studio`.
+
+## Website
+- Scroll scenes are CSS sticky sections. One small script writes the progress to `--p`; the scene itself is CSS or canvas. GSAP, Anime.js, Motion and Three each do one kind of work and load only when their scene is near.
+- Movement can be switched off by the device or by the visitor. The choice is made before the first paint (`data-motion`), and every scene has a drawn still version.
+- The weave simulation uses round numbers chosen for the picture and says "Simulation" on the page. Nothing on the site presents an invented figure as a result.
+- The same-day board says when a parcel must leave (`leavesBy`). After the last departure it shows the next day, never "available now".
+- Share pictures are drawn in Chrome from the real fonts (`npm run og`), so Arabic letters join; the text shrinks until it fits.
+- The service worker keeps static files and one offline page. It never stores portals, tracking pages, shared links or API answers.
+- Animation code is loaded after the page on Pricing, Points and Earnings, which took them from 218 KB to 189 KB of JavaScript. `npm run build` fails when any page passes 200 KB.
+- A forgotten password is changed with an emailed link: half an hour, one use, at most three an hour for one account, the same answer for unknown addresses, and every device is signed out.
+- The "answer first" block is not on the home page, where the first screen already answers in one sentence.
+
+## Mobile app
+- The line map is drawn by the app itself (Skia), so there is no map key and no map bill.
+- Only the server checks codes. A refused step is dropped while the person is there to see it; steps made with no signal wait in a visible queue and are sent once.
+- Changing between Arabic and English restarts the app's JavaScript to turn the layout around.
+- Topping up a wallet and importing order lists stay on the website. iPhone only, no iPad layout.
+- Store pictures come from the app's web build with demo data. Take them again on real phones before release.
+
+## Running it
+- Docker is not installed here, so the image was not built. The standalone server inside it was built and started by hand.
+- `npm run setup` writes a `.env.local` with one random secret for the timed jobs on a developer's machine. It never overwrites a file.

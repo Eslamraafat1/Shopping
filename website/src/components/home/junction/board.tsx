@@ -42,7 +42,7 @@ export default function Board() {
           <button type="button" role="switch" aria-checked={thrown} onClick={() => flip(!thrown)} data-cursor="drag" className="relative h-32 w-40 shrink-0 touch-none rounded-2xl bg-on-line" aria-label={t('ذراع التحويلة', 'Junction lever')}>
             <span aria-hidden className="absolute inset-x-6 bottom-5 h-4 rounded-full bg-[#5d4157]" />
             <motion.span aria-hidden style={{ rotate: turn, transformOrigin: '50% 100%' }} className="absolute bottom-6 left-1/2 -ml-2.5 block h-24 w-5 rounded-full bg-[#dfe5e6]"><i className="absolute -top-4 left-1/2 size-12 -translate-x-1/2 rounded-full border-[7px] border-[#2b0f25] bg-mango" /></motion.span>
-            <motion.span aria-hidden drag="x" dragConstraints={{ left: 0, right: 120 }} dragElastic={0.08} dragMomentum={false} style={{ x: pull }} onDragEnd={() => flip(pull.get() > 60)} onClick={(e) => e.stopPropagation()} onTap={() => { if (Math.abs(pull.getVelocity()) < 5) flip(!thrown); }} className="absolute inset-y-0 -left-2 block w-14 cursor-grab active:cursor-grabbing" />
+            <motion.span aria-hidden tabIndex={-1} drag="x" dragConstraints={{ left: 0, right: 120 }} dragElastic={0.08} dragMomentum={false} style={{ x: pull }} onDragEnd={() => flip(pull.get() > 60)} onClick={(e) => e.stopPropagation()} onTap={() => { if (Math.abs(pull.getVelocity()) < 5) flip(!thrown); }} className="absolute inset-y-0 -left-2 block w-14 cursor-grab active:cursor-grabbing" />
           </button>
           <p className="max-w-52 font-display text-2xl font-extrabold leading-snug">{thrown ? t('التحويلة مفتوحة', 'The junction is open') : t('شد الدراع', 'Pull the lever')}</p>
         </div>

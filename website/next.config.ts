@@ -1,7 +1,7 @@
 import type { NextConfig } from 'next';
 import createMDX from '@next/mdx';
 import createNextIntlPlugin from 'next-intl/plugin';
-import { contentSecurityPolicy, securityHeaders } from './src/config/security';
+import { contentSecurityPolicy, mapWorkerPolicy, securityHeaders } from './src/config/security';
 
 const config: NextConfig = {
   reactStrictMode: true,
@@ -18,6 +18,8 @@ const config: NextConfig = {
     { source: '/:path*', headers: securityHeaders },
     // Portals set their own policy, with a nonce, in proxy.ts.
     { source: '/:path((?!(?:ar|en)/(?:company|carrier|point|admin|me|sign-in)(?:/|$)).*)', headers: [{ key: 'Content-Security-Policy', value: contentSecurityPolicy() }] },
+    // The map's worker joins Arabic letters with a script it evaluates. Only the worker may do that, never a page.
+    { source: '/vendor/map-worker.mjs', headers: [{ key: 'Content-Security-Policy', value: mapWorkerPolicy }] },
     // The one page our own portal shows inside a frame: a preview of the shop widget.
     { source: '/widget-preview.html', headers: [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }, { key: 'Content-Security-Policy', value: contentSecurityPolicy().replace("frame-ancestors 'none'", "frame-ancestors 'self'") }] },
   ],

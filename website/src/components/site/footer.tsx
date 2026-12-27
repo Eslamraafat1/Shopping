@@ -26,8 +26,8 @@ export function Footer({ l }: { l: Locale }) {
             {navLines.map((x) => <List key={x.colour} title={x[l]} stops={x.stops} l={l} colour={x.colour === 'aubergine' ? 'paint-aubergine' : x.colour} />)}
           </div>
           <div className="grid gap-x-8 gap-y-9 border-t-4 border-dotted border-[#cfc6cd] py-9 lg:grid-cols-[1.1fr_1fr_1.2fr]">
-            <nav aria-label={t('حسب شغلك', 'By trade')}><ul className="columns-2 gap-6">{industryStops.map((s) => <li key={s.path}><To href={s.path} l={l} className="inline-flex min-h-9 items-center hover:underline">{s[l]}</To></li>)}</ul></nav>
-            <nav aria-label={t('القانوني', 'Legal')}><ul className="columns-2 gap-6">{legalStops.map((s) => <li key={s.path}><To href={s.path} l={l} className="inline-flex min-h-9 items-center hover:underline">{s[l]}</To></li>)}</ul></nav>
+            <nav aria-label={t('حسب شغلك', 'By trade')}><ul className="columns-2 gap-6">{industryStops.map((s) => <li key={s.path} className="break-inside-avoid"><To href={s.path} l={l} className="inline-flex min-h-9 items-center py-1 leading-snug hover:underline">{s[l]}</To></li>)}</ul></nav>
+            <nav aria-label={t('القانوني', 'Legal')}><ul className="columns-2 gap-6">{legalStops.map((s) => <li key={s.path} className="break-inside-avoid"><To href={s.path} l={l} className="inline-flex min-h-9 items-center py-1 leading-snug hover:underline">{s[l]}</To></li>)}</ul></nav>
             <Newsletter />
           </div>
         </div>
