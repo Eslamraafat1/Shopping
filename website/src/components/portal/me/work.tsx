@@ -6,20 +6,19 @@ import { time, weekdays } from '@/lib/format';
 import { modeLabel } from '@/lib/labels';
 import { useT } from '@/lib/t';
 import { useAction, useApi, usePoints } from '@/lib/use-api';
+import { NotificationSettings, toMin, toText } from '../account-parts';
 import { PageHead } from '../shell';
 import type { Home } from './types';
 
 type Rule = { mode: 'route' | 'on_demand' | 'full_time'; days: number[]; startMin: number; endMin: number; maxParcels: number };
-const toText = (m: number): string => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-const toMin = (v: string): number => Number(v.slice(0, 2)) * 60 + Number(v.slice(3, 5));
 const colour = { route: 'bg-mango', on_demand: 'bg-sky', full_time: 'bg-pistachio' } as const;
 
 export function Work() { const h = useApi<Home>('/me/commuter'); return h.error ? <Failed error={h.error} /> : !h.data ? <Loading /> : <Editor h={h.data} />; }
 function Editor({ h }: { h: Home }) {
   const { l, t } = useT(), { items, name } = usePoints(), days = weekdays(l), p = h.preferences;
   const [rules, setRules] = useState<Rule[]>(() => h.rules.map(({ mode, days: d, startMin, endMin, maxParcels }) => ({ mode, days: d, startMin, endMin, maxParcels })));
-  const [quiet, setQuiet] = useState({ a: p?.quietStartMin ?? 1320, b: p?.quietEndMin ?? 480, n: p?.dailyNotificationLimit ?? 6 }), [near, setNear] = useState(''), [hours, setHours] = useState(2);
-  const save = useAction(() => api('PUT', '/me/commuter/work', { rules, daysOff: p?.daysOff ?? [], paused: p?.paused ?? false, quietStartMin: quiet.a, quietEndMin: quiet.b, dailyNotificationLimit: quiet.n }), t('اتحفظ', 'Saved'));
+  const [near, setNear] = useState(''), [hours, setHours] = useState(2);
+  const save = useAction(() => api('PUT', '/me/commuter/work', { rules, daysOff: p?.daysOff ?? [], paused: p?.paused ?? false }), t('اتحفظ', 'Saved'));
   const demand = useAction((on: boolean) => api('POST', '/me/on-demand', on ? { on, hours, pointId: near || items[0]?.id } : { on }), t('تمام', 'Done'));
   const set = (i: number, x: Partial<Rule>): void => setRules((r) => r.map((y, k) => (k === i ? { ...y, ...x } : y)));
   const live = p?.onDemandUntil && Date.parse(p.onDemandUntil) > Date.parse(new Date().toISOString());
@@ -43,7 +42,7 @@ function Editor({ h }: { h: Home }) {
             {live ? <div className="grid gap-3"><p>{t(`إنت متاح لحد ${time(p!.onDemandUntil!, l)} جنب ${name(p!.onDemandPointId)}.`, `You are available until ${time(p!.onDemandUntil!, l)} near ${name(p!.onDemandPointId)}.`)}</p><Button tone="line" busy={demand.isPending} onClick={() => demand.mutate(false)}>{t('كفاية كده', 'Stop now')}</Button></div>
               : <div className="grid gap-4"><p>{t('هنعرض عليك شغل قريب من النقطة اللي تختارها. مابنتتبعش مكانك.', 'We offer jobs near the point you choose. We do not track where you are.')}</p><label className="grid gap-1.5"><span className="font-semibold">{t('جنب فين؟', 'Near where?')}</span><select className={inputClass} value={near || items[0]?.id} onChange={(e) => setNear(e.target.value)}>{items.map((x) => <option key={x.id} value={x.id}>{name(x.id)}</option>)}</select></label><Choice label={t('لمدة', 'For')} value={hours} onChange={setHours} options={[[1, t('ساعة', '1 hour')], [2, t('ساعتين', '2 hours')], [4, t('٤ ساعات', '4 hours')]]} /><Button icon="play" busy={demand.isPending} onClick={() => demand.mutate(true)}>{t('أنا متاح', 'I am available')}</Button></div>}
           </Panel>
-          <Panel title={t('الإشعارات', 'Notifications')}><div className="grid grid-cols-2 gap-3"><Field label={t('هدوء من', 'Quiet from')}>{(q) => <input {...q} type="time" value={toText(quiet.a)} onChange={(e) => setQuiet({ ...quiet, a: toMin(e.target.value) })} />}</Field><Field label={t('لحد', 'Until')}>{(q) => <input {...q} type="time" value={toText(quiet.b)} onChange={(e) => setQuiet({ ...quiet, b: toMin(e.target.value) })} />}</Field><Field className="col-span-2" label={t('أقصى عدد في اليوم', 'Most in one day')}>{(q) => <input {...q} type="number" min={0} max={20} value={quiet.n} onChange={(e) => setQuiet({ ...quiet, n: Number(e.target.value) })} />}</Field></div><Button className="mt-4" tone="line" busy={save.isPending} onClick={() => save.mutate()}>{t('احفظ', 'Save')}</Button></Panel>
+          <NotificationSettings />
         </div>
       </div>
     </>

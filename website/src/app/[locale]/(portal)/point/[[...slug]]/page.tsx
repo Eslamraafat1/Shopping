@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { localeOf } from '@/app/document';
+import { PointAccount } from '@/components/portal/account-parts';
 import { pointNav } from '@/components/portal/point/nav';
 import { Cash, Counter, Shelf } from '@/components/portal/point/screens';
 
@@ -12,5 +13,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PointPage({ params }: Props) {
   const { slug = [] } = await params;
   if (slug.length > 1) notFound();
-  switch (slug[0]) { case undefined: return <Counter />; case 'shelf': return <Shelf />; case 'cash': return <Cash />; default: notFound(); }
+  switch (slug[0]) { case undefined: return <Counter />; case 'shelf': return <Shelf />; case 'cash': return <Cash />; case 'account': return <PointAccount />; default: notFound(); }
 }

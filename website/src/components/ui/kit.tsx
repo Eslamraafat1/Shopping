@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from 'react';
 import { ApiError } from '@/lib/api';
-import { errorLabel } from '@/lib/labels';
+import { explainError } from '@/lib/labels';
 import { useT } from '@/lib/t';
 import { Icon, type IconName } from './icon';
 
@@ -55,7 +55,7 @@ export function Failed({ error, retry }: { error: unknown; retry?: () => void })
   const { l, t } = useT();
   return <div role="alert" className="grid justify-items-start gap-3 rounded-md border-2 border-bad bg-surface p-5"><p className="font-semibold">{errorText(error, l)}</p>{retry ? <Button tone="line" onClick={retry}>{t('جرّب تاني', 'Try again')}</Button> : null}</div>;
 }
-export const errorText = (e: unknown, l: 'ar' | 'en'): string => errorLabel(e instanceof ApiError ? e.code : 'internal', l);
+export const errorText = (e: unknown, l: 'ar' | 'en'): string => (e instanceof ApiError ? explainError(e.code, e.details, l) : explainError('internal', null, l));
 
 export function Dialog({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null), { t } = useT(), id = useId();

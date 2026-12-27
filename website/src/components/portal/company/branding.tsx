@@ -9,6 +9,7 @@ import { useT } from '@/lib/t';
 import { useAction, useApi, usePoints } from '@/lib/use-api';
 import { useCompany } from '../context';
 import { PageHead } from '../shell';
+import { PlanNote } from './plan-note';
 import type { Profile } from './types';
 
 export function Branding() { const c = useCompany(), q = useApi<Profile>(`/companies/${c.id}`); return q.error ? <Failed error={q.error} /> : !q.data ? <Loading /> : <Studio p={q.data} />; }
@@ -20,7 +21,8 @@ function Studio({ p }: { p: Profile }) {
   const mark = hasLogo ? <img src={`/api/logo/${c.id}?v=${stamp}`} alt={v.displayName} className="max-h-10 max-w-40 object-contain" /> : <b className="font-display text-2xl font-extrabold">{v.displayName || '…'}</b>; // eslint-disable-line @next/next/no-img-element
   return (
     <>
-      <PageHead title={t('اسمك على كل حاجة', 'Your name on everything')} lead={t('العميل بيشوف اسمك ولونك من أول الرسالة لحد الختم.', 'Buyers see your name and colour from the first message to the seal.')} />
+      <PageHead title={t('اسمك على كل حاجة', 'Your name on everything')} lead={t('العميل بيشوف اسمك ولونك في الرسالة وصفحة التتبع والبوليصة.', 'Buyers see your name in the message, and your look on the tracking page and the label.')} />
+      {p.plan.can.branding ? null : <div className="mb-6"><PlanNote>{t('باقتك بتعرض اسمك بس. اللون واللوجو والرسالة بيظهروا مع باقة فيها هوية.', 'Your plan shows your name only. The colour, logo and message appear with a plan that includes branding.')}</PlanNote></div>}
       <div className="grid items-start gap-8 xl:grid-cols-[1fr_1.4fr]">
         <form onSubmit={(e) => { e.preventDefault(); save.mutate(); }} className="grid gap-5 rounded-md border-2 border-grout bg-surface p-5">
           <Field label={t('الاسم اللي العميل يشوفه', 'The name buyers see')}>{(x) => <input {...x} required maxLength={60} value={v.displayName} onChange={(e) => set({ ...v, displayName: e.target.value })} />}</Field>
@@ -34,7 +36,7 @@ function Studio({ p }: { p: Profile }) {
           <figure><figcaption className="mb-2 text-sm text-ink-muted">{t('صفحة التتبع', 'Tracking page')}</figcaption><div className="overflow-hidden rounded-md border-2 border-grout bg-surface"><div className="flex min-h-20 items-center justify-between px-6 py-4" style={{ background: v.color, color: ink }}>{mark}<span className="text-sm">{t('تتبع الشحنة', 'Track your parcel')}</span></div><div className="grid gap-4 p-6"><p className="font-display text-3xl font-extrabold">{t('أوردرك في السكة', 'Your order is on its way')}</p><StateLine state="in_transit" big />{(l === 'ar' ? v.messageAr : v.messageEn) ? <p className="border-s-8 bg-bg p-4" style={{ borderColor: v.color }}>{l === 'ar' ? v.messageAr : v.messageEn}</p> : null}</div></div></figure>
           <div className="grid gap-6 md:grid-cols-2">
             <figure><figcaption className="mb-2 text-sm text-ink-muted">{t('شريط الطرد والختم', 'Parcel tape and seal')}</figcaption><div className="relative h-52 overflow-hidden rounded-md bg-[#C9A27A]"><div className="absolute inset-x-0 top-1/2 flex h-16 -translate-y-1/2 items-center gap-8 overflow-hidden whitespace-nowrap px-4 font-display text-xl font-extrabold" style={{ background: v.color, color: ink }} aria-hidden>{Array.from({ length: 6 }, (_, i) => <span key={i}>{v.displayName}</span>)}</div><span className="absolute start-1/2 top-1/2 grid size-24 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-4 border-dashed bg-white text-center text-xs font-bold text-[#2B0F25] rtl:translate-x-1/2" style={{ borderColor: v.color }}>SEAL<br />BM-100001</span></div></figure>
-            <figure><figcaption className="mb-2 text-sm text-ink-muted">{t('الرسالة اللي بتوصل', 'The message they get')}</figcaption><div className="grid h-52 content-end rounded-md bg-bg p-4"><p className="rounded-md rounded-es-none bg-surface p-4 shadow-[0_2px_0_var(--grout)]">{t(`أوردرك من ${v.displayName} في السكة. كود الاستلام معاك في اللينك، ماتقولوش غير وإنت بتستلم.`, `Your order from ${v.displayName} is on its way. Your handover code is in the link; share it only when you collect.`)}</p></div></figure>
+            <figure><figcaption className="mb-2 text-sm text-ink-muted">{t('الرسالة اللي بتوصل', 'The message they get')}</figcaption><div className="grid h-52 content-end rounded-md bg-bg p-4"><p className="rounded-md rounded-es-none bg-surface p-4 shadow-[0_2px_0_var(--grout)]">{t(`أوردرك من ${v.displayName} اتأكد. من اللينك تتابعه، وتلاقي كود الاستلام: ماتقولوش غير وإنت بتستلم.`, `Your order from ${v.displayName} is confirmed. Follow it from the link, where you will find your handover code: share it only when you collect.`)}</p></div></figure>
           </div>
         </div>
       </div>
