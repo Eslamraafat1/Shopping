@@ -17,8 +17,8 @@ export function CrowdStation({ l }: { l: Locale }) {
       <div className="stage flex flex-col bg-bg md:block md:min-h-[calc(100svh-var(--head))]">
         <div className="relative min-h-[38svh] flex-1 overflow-hidden md:absolute md:inset-0 [[data-motion=on]_&]:absolute [[data-motion=on]_&]:inset-0">
           <div data-still className="absolute inset-0 origin-[50%_55%]">
-            <div className="absolute inset-0 dark:hidden"><Pic img={day} tall={dayTall} l={l} priority sizes="100vw" className="size-full object-cover" /></div>
-            <div className="absolute inset-0 hidden dark:block"><Pic img={dark} tall={darkTall} l={l} alt="" sizes="100vw" className="size-full object-cover" /></div>
+            <div className="absolute inset-0 dark:hidden"><Pic img={day} tall={dayTall} l={l} priority when="light" sizes="100vw" className="size-full object-cover" /></div>
+            <div className="absolute inset-0 hidden dark:block"><Pic img={dark} tall={darkTall} l={l} priority when="dark" alt="" sizes="100vw" className="size-full object-cover" /></div>
           </div>
           <div data-canvas aria-hidden className="absolute inset-0 opacity-0 transition-opacity duration-700 data-ready:opacity-100" />
         </div>

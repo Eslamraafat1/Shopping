@@ -8,8 +8,9 @@ import { brand, type Locale } from '@/config/brand';
 import { routing } from '@/i18n/routing';
 import './globals.css';
 
-const changa = Changa({ subsets: ['arabic', 'latin'], variable: '--font-changa', display: 'swap' });
-const vazirmatn = Vazirmatn({ subsets: ['arabic', 'latin'], variable: '--font-vazirmatn', display: 'swap' });
+// Only the Arabic files are fetched ahead: English pages need them too (the language switch), and four files at once held back the first picture.
+const changa = Changa({ subsets: ['arabic'], variable: '--font-changa', display: 'swap' });
+const vazirmatn = Vazirmatn({ subsets: ['arabic'], variable: '--font-vazirmatn', display: 'swap' });
 const rakkas = Rakkas({ weight: '400', subsets: ['arabic', 'latin'], variable: '--font-rakkas', display: 'swap', preload: false });
 
 export type LocaleParams = { params: Promise<{ locale: string }> };

@@ -21,7 +21,7 @@ function Studio({ p }: { p: Profile }) {
   const mark = hasLogo ? <img src={`/api/logo/${c.id}?v=${stamp}`} alt={v.displayName} className="max-h-10 max-w-40 object-contain" /> : <b className="font-display text-2xl font-extrabold">{v.displayName || '…'}</b>; // eslint-disable-line @next/next/no-img-element
   return (
     <>
-      <PageHead title={t('اسمك على كل حاجة', 'Your name on everything')} lead={t('العميل بيشوف اسمك ولونك في الرسالة وصفحة التتبع والبوليصة.', 'Buyers see your name in the message, and your look on the tracking page and the label.')} />
+      <PageHead title={t('اسمك على كل حاجة', 'Your name on everything')} lead={t('العميل بيشوف اسمك في الرسالة وعلى البوليصة، وشكلك كله في صفحة التتبع.', 'Buyers see your name in the message and on the label, and your whole look on the tracking page.')} />
       {p.plan.can.branding ? null : <div className="mb-6"><PlanNote>{t('باقتك بتعرض اسمك بس. اللون واللوجو والرسالة بيظهروا مع باقة فيها هوية.', 'Your plan shows your name only. The colour, logo and message appear with a plan that includes branding.')}</PlanNote></div>}
       <div className="grid items-start gap-8 xl:grid-cols-[1fr_1.4fr]">
         <form onSubmit={(e) => { e.preventDefault(); save.mutate(); }} className="grid gap-5 rounded-md border-2 border-grout bg-surface p-5">
