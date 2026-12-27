@@ -72,6 +72,7 @@ describe('payments', () => {
 });
 
 describe('shops', () => {
+  beforeAll(() => w.subscribe('shop', ['api']));
   const connect = (kind: 'shopify' | 'woocommerce') => connectStore(h.db, shop, 'shop', { kind, shopDomain: 'x.example', secret: 'shop-secret', originPointId: 'p0', category: 'fashion' });
   const sig = (b: string, k = 'shop-secret') => createHmac('sha256', k).update(b).digest('base64');
   it('drafts a Shopify order once, and leaves an unclear area to a person', async () => {

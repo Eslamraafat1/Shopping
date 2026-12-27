@@ -4,6 +4,7 @@ import { lineStops, matchOffers, points, shipmentLegs, tripInstances, tripSchedu
 import { tripSchema } from '@/contract/trips';
 import { requireCommuter } from '../actor';
 import { AppError } from '../errors';
+import { closeOffers } from '../shipments';
 import { planTripInstances } from '../trips';
 import { endpoint, idParams } from './kit';
 
@@ -53,7 +54,7 @@ export const commuterApi = [
       if (busy) throw new AppError('conflict', { reason: 'parcel_on_trip' });
       // The trail of where someone travelled goes with the trip.
       await tx.update(shipmentLegs).set({ tripInstanceId: null }).where(inArray(shipmentLegs.tripInstanceId, mine));
-      await tx.delete(matchOffers).where(and(inArray(matchOffers.tripInstanceId, mine), eq(matchOffers.status, 'open')));
+      await closeOffers(tx, inArray(matchOffers.tripInstanceId, mine));
       await tx.update(matchOffers).set({ tripInstanceId: null }).where(inArray(matchOffers.tripInstanceId, mine));
       await tx.delete(trips).where(eq(trips.id, t.id));
     });

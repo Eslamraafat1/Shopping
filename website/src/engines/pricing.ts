@@ -21,6 +21,8 @@ export type PriceInput = {
 };
 export type Price = {
   ruleId: string; companyPrice: number; commuterPayout: number; pointFee: number; platformFee: number;
+  /** Fixed pay when one of the company's own people carries it. The company then pays this instead of `commuterPayout`. */
+  networkPayout?: number;
   warnings: ('payout_below_minimum' | 'margin_below_minimum')[];
 };
 
@@ -36,6 +38,9 @@ export const defaultPricing: PricingRule = {
   modeSurchargeBp: { route: 0, on_demand: 2500, full_time: 1000 },
   codFeeBp: 50,
 };
+
+/** The price when the company's own person carries it, known from the start like the other one. */
+export const networkPrice = (p: Price): number | null => (p.networkPayout === undefined || p.networkPayout === p.commuterPayout ? null : p.companyPrice - p.commuterPayout + p.networkPayout);
 
 const bp = (amount: number, basis: number): number => Math.round((amount * basis) / 10_000);
 

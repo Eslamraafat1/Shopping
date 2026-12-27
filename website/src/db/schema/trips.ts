@@ -61,8 +61,5 @@ export const workPreferences = pgTable('work_preferences', {
   onDemandUntil: instant('on_demand_until'),
   /** The nearest public point, never an exact position. */
   onDemandPointId: text('on_demand_point_id').references(() => points.id),
-  quietStartMin: integer('quiet_start_min').notNull().default(1320),
-  quietEndMin: integer('quiet_end_min').notNull().default(480),
-  dailyNotificationLimit: integer('daily_notification_limit').notNull().default(6),
   updatedAt: updatedAt(),
 });

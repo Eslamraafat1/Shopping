@@ -1,8 +1,11 @@
+import { eq } from 'drizzle-orm';
 import type { Database } from '@/db/client';
-import { areas, cities, commuters, companies, companyMembers, countries, partnerShops, points, seals, tripSchedules, trips, trustEvents, users } from '@/db/schema';
+import { areas, cities, commuters, companies, companyMembers, countries, partnerShops, plans, points, seals, subscriptions, tripSchedules, trips, trustEvents, users } from '@/db/schema';
 import type { CreateShipment } from '@/contract/shipments';
 import { loadUserActor, type UserActor } from '@/server/actor';
 import { planTripInstances } from '@/server/trips';
+import { accounts } from '@/engines/ledger';
+import { post } from '@/server/ledger';
 import { fromWall } from '@/engines/time';
 
 export const at = (time: string, date = '2026-12-27'): number => fromWall(date, time, 'Africa/Cairo');
@@ -35,13 +38,21 @@ export async function buildWorld(db: Database) {
     await planTripInstances(db, now, { tripId: `${id}-trip` });
     return loadUserActor(db, `${id}-user`);
   };
+  /** Money the company paid in, so parcels without cash can be confirmed. */
+  const fund = (companyId: string, amount: number): Promise<boolean> => db.transaction((tx) => post(tx, { key: `fund:${companyId}:${amount}`, kind: 'payment_top_up', currency: 'EGP', lines: [{ account: accounts.bank, amount }, { account: accounts.companyPayable(companyId), amount: -amount }] }));
+  const subscribe = async (companyId: string, features: string[], renewsAt: Date | null = null): Promise<void> => {
+    const id = `plan-${companyId}`;
+    await db.insert(plans).values({ id, slug: id, nameAr: id, nameEn: id, audience: 'brand', monthlyPrice: 100, features }).onConflictDoUpdate({ target: plans.id, set: { features } });
+    await db.delete(subscriptions).where(eq(subscriptions.companyId, companyId));
+    await db.insert(subscriptions).values({ companyId, planId: id, status: 'active', renewsAt });
+  };
   const operator = async (pointId: string): Promise<UserActor> => {
     await user(`${pointId}-op`);
     await db.insert(partnerShops).values({ pointId, operatorUserId: `${pointId}-op`, status: 'active' });
     return loadUserActor(db, `${pointId}-op`);
   };
   const staff = async (role: 'admin' | 'finance' | 'support'): Promise<UserActor> => { await user(`${role}-user`, role); return loadUserActor(db, `${role}-user`); };
-  return { company, commuter, operator, staff };
+  return { company, commuter, fund, subscribe, operator, staff };
 }
 export const parcel = (from: number, to: number, extra: Partial<CreateShipment> = {}): CreateShipment => ({
   category: 'fashion', description: 'Two cotton shirts', size: 'M', weightG: 700, declaredValue: 60_000, cod: 60_000,

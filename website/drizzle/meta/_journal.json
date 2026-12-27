@@ -57,6 +57,13 @@
       "when": 1798165666839,
       "tag": "0007_confirmed_at",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798412974172,
+      "tag": "0008_portal_gaps",
+      "breakpoints": true
     }
   ]
 }

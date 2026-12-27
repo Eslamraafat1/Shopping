@@ -79,6 +79,7 @@ describe('one direct parcel, from company to payout', () => {
 
 describe('relay through a staffed point', () => {
   it('runs custody for each leg and pays both people', async () => {
+    await w.fund('shop', 100_000);
     const a = await w.commuter('omar', 1, 4, '10:00'), b = await w.commuter('nour', 4, 7, '13:00');
     const s = await start(1, 7, { cod: 0 }); const id = s.id;
     await accept(a, id);

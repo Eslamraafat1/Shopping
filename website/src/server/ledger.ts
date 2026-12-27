@@ -1,6 +1,6 @@
-import { eq, sql } from 'drizzle-orm';
+import { and, eq, ne, notInArray, sql } from 'drizzle-orm';
 import type { Tx, Database } from '@/db/client';
-import { ledgerAccounts, ledgerEntries } from '@/db/schema';
+import { ledgerAccounts, ledgerEntries, shipments } from '@/db/schema';
 import { balanced, type LedgerTransaction } from '@/engines/ledger';
 
 type OwnerKind = (typeof ledgerAccounts.$inferInsert)['ownerKind'];
@@ -32,4 +32,13 @@ export async function balanceOf(db: Database | Tx, account: string): Promise<num
   const [row] = await db.select({ total: sql<string>`coalesce(sum(${ledgerEntries.amount}), 0)` })
     .from(ledgerEntries).where(eq(ledgerEntries.accountKey, account));
   return Number(row?.total ?? 0);
+}
+
+/** The most a parcel can cost the company: its own people may be paid more than the open network. */
+const dearest = sql`greatest((${shipments.priceSnapshot}->>'companyPrice')::bigint, (${shipments.priceSnapshot}->>'companyPrice')::bigint - (${shipments.priceSnapshot}->>'commuterPayout')::bigint + coalesce((${shipments.priceSnapshot}->>'networkPayout')::bigint, 0))`;
+/** Shipping already promised to confirmed parcels. Cash still to be collected pays for its own parcel and for no other. */
+export async function reserved(db: Database | Tx, companyId: string, except = ''): Promise<number> {
+  const [r] = await db.select({ n: sql<string>`coalesce(sum(case when ${shipments.state} in ('delivered', 'returning') then ${dearest} else greatest(0, ${dearest} - ${shipments.cod}) end), 0)` }).from(shipments)
+    .where(and(eq(shipments.companyId, companyId), ne(shipments.id, except), eq(shipments.testMode, false), notInArray(shipments.state, ['draft', 'cancelled', 'settled', 'returned'])));
+  return Number(r!.n);
 }

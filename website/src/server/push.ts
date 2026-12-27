@@ -6,6 +6,10 @@ import { duePushes } from './people';
 
 const texts: Record<string, { ar: [string, string]; en: [string, string] }> = {
   offer: { ar: ['فيه طرد على سكتك', 'شوفه براحتك. لو مش مناسب، سيبه.'], en: ['A parcel fits your trip', 'Look when you like. Skip it if it does not suit you.'] },
+  trust_lowered: { ar: ['نقط ثقتك نقصت', 'افتح التطبيق وشوف السبب. تقدر تعترض عليه.'], en: ['Your trust points went down', 'Open the app to see why. You can appeal.'] },
+  plan_ended: { ar: ['باقتك خلصت', 'طرودك مكمّلة. جدّد عشان ترجع مميزات الباقة.'], en: ['Your plan has ended', 'Your parcels carry on. Renew to get the plan’s features back.'] },
+  seals_issued: { ar: ['أرقام أختامك جاهزة', 'هتلاقيها في لوحة شركتك.'], en: ['Your seal numbers are ready', 'You will find them in your company panel.'] },
+  seals_declined: { ar: ['ردّينا على طلب الأختام', 'كلّم الدعم لو محتاج تفاصيل.'], en: ['We answered your seal request', 'Write to support if you need the details.'] },
   message: { ar: ['رسالة جديدة', 'افتح التطبيق عشان تقراها.'], en: ['New message', 'Open the app to read it.'] },
   verification_verified: { ar: ['حسابك اتوثّق', 'تقدر تبدأ من مشوارك الجاي.'], en: ['You are verified', 'You can start with your next trip.'] },
   verification_rejected: { ar: ['محتاجين صورة أوضح', 'افتح التطبيق وشوف المطلوب.'], en: ['We need a clearer photo', 'Open the app to see what is missing.'] },
@@ -27,7 +31,7 @@ export async function pushDue(db: Database, now = Date.now()): Promise<{ sent: n
 }
 
 /** The buyer hears from the shop they bought from, with a link and nothing private. */
-export async function tellRecipient(db: Database, m: { to: string; name: string; code: string; companyId: string }): Promise<void> {
+export async function tellRecipient(db: Database, m: { to: string; name: string; code: string; companyId: string; locale: 'ar' | 'en' }): Promise<void> {
   const [b] = await db.select({ name: companyBranding.displayName }).from(companyBranding).where(eq(companyBranding.companyId, m.companyId));
-  await sendWhatsApp(m.to, 'parcel_on_the_way', 'ar', [m.name, b?.name ?? '', `${process.env.APP_URL ?? 'http://localhost:4310'}/ar/track/${m.code}`]);
+  await sendWhatsApp(m.to, 'order_confirmed', m.locale, [m.name, b?.name ?? '', `${process.env.APP_URL ?? 'http://localhost:4310'}/${m.locale}/track/${m.code}`]);
 }

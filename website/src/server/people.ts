@@ -1,16 +1,17 @@
-import { and, asc, count, desc, eq, gte, inArray, isNull, lte, ne, or, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gte, inArray, isNull, lte, ne, or, sql, type SQL } from 'drizzle-orm';
 import type { Database, Tx } from '@/db/client';
-import { accounts as authAccounts, auditLogs, availability, blocks, commuters, companies, companyMembers, conversationMembers, conversations, identityDocuments, incidents, ledgerEntries, liveShares, matchOffers, messages, notifications, payouts, points, pushTokens, sessions, shipmentLegs, shipments, trips, trustEvents, users, workPreferences } from '@/db/schema';
+import { accounts as authAccounts, apiKeys, auditLogs, availability, blocks, commuters, companies, companyMembers, conversationMembers, conversations, identityDocuments, incidents, ledgerEntries, liveShares, matchOffers, messages, notificationPreferences, notifications, partnerShops, payouts, points, pushTokens, sessions, shipmentLegs, shipments, storeConnections, trips, trustEvents, users, webhooks, workPreferences } from '@/db/schema';
 import { accounts } from '@/engines/ledger';
 import { payOut } from '@/engines/settlement';
 import { MINUTE, toWall } from '@/engines/time';
-import { evaluateTrust, type TrustReason } from '@/engines/trust';
+import { evaluateTrust, trustReasons, type TrustReason } from '@/engines/trust';
 import { isStaff, requireCommuter, requireStaff, type Actor, type UserActor } from './actor';
 import { store } from './adapters/storage';
 import { randomToken, seal, sha256, unsealBytes } from './crypto';
 import { AppError } from './errors';
 import { balanceOf, post } from './ledger';
-import { trustPolicy } from './shipments';
+import { limits } from './limits';
+import { closeOffers, trustPolicy } from './shipments';
 import { cleanImage } from './uploads';
 
 const TZ = 'Africa/Cairo';
@@ -28,7 +29,6 @@ export async function applyAsCommuter(db: Database, actor: Actor, input: { first
 }
 
 type DocKind = (typeof identityDocuments.$inferSelect)['kind'];
-const RETENTION_DAYS = (): number => Number(process.env.IDENTITY_RETENTION_DAYS ?? 90);
 export async function uploadIdentity(db: Database, actor: Actor, kind: DocKind, image: string, now = Date.now()) {
   const commuterId = requireCommuter(actor);
   const data = await cleanImage(image);
@@ -37,7 +37,7 @@ export async function uploadIdentity(db: Database, actor: Actor, kind: DocKind, 
   const old = await db.select().from(identityDocuments).where(and(eq(identityDocuments.commuterId, commuterId), eq(identityDocuments.kind, kind), ne(identityDocuments.status, 'accepted')));
   await db.transaction(async (tx) => {
     if (old.length > 0) await tx.delete(identityDocuments).where(inArray(identityDocuments.id, old.map((o) => o.id)));
-    await tx.insert(identityDocuments).values({ id, commuterId, kind, storageKey: key, contentHash: sha256(data.toString('base64')), deleteAfter: new Date(now + RETENTION_DAYS() * 86_400_000) });
+    await tx.insert(identityDocuments).values({ id, commuterId, kind, storageKey: key, contentHash: sha256(data.toString('base64')), deleteAfter: new Date(now + limits.identityDays() * 86_400_000) });
     await tx.update(commuters).set({ status: 'in_review' }).where(and(eq(commuters.id, commuterId), inArray(commuters.status, ['applied', 'rejected'])));
   });
   for (const o of old) await store().remove(o.storageKey);
@@ -81,13 +81,17 @@ export async function deleteExpiredIdentity(db: Database, now = Date.now()): Pro
 // ---------- the commuter's own picture ----------
 export async function commuterHome(db: Database, actor: Actor) {
   const id = requireCommuter(actor);
-  const [[me], events, [prefs], rules, held, payable, legs, docs, entries] = await Promise.all([
+  const [[me], events, [prefs], quiet, rules, held, payable, legs, docs, entries] = await Promise.all([
     db.select().from(commuters).where(eq(commuters.id, id)),
     db.select().from(trustEvents).where(eq(trustEvents.commuterId, id)).orderBy(asc(trustEvents.createdAt)),
     db.select().from(workPreferences).where(eq(workPreferences.commuterId, id)),
+    notificationPrefs(db, actor),
     db.select().from(availability).where(eq(availability.commuterId, id)),
     balanceOf(db, accounts.commuterCash(id)), balanceOf(db, accounts.commuterPayable(id)),
-    db.select({ shipmentId: shipmentLegs.shipmentId, legId: shipmentLegs.id, status: shipmentLegs.status, state: shipments.state, category: shipments.category, description: shipments.description, size: shipments.size, weightG: shipments.weightG, declaredValue: shipments.declaredValue, cod: shipments.cod, recipientFirstName: shipments.recipientFirstName, deadline: shipments.deadline, company: companies.name, companyId: shipments.companyId, code: shipments.code, relay: sql<boolean>`${shipmentLegs.position} > 0`,
+    db.select({ shipmentId: shipmentLegs.shipmentId, legId: shipmentLegs.id,
+      // Giving the parcel back before pickup is answering this offer again.
+      offerId: sql<string | null>`(select o.id from match_offers o where o.leg_id = ${shipmentLegs.id} and o.commuter_id = ${id} and o.status = 'accepted' limit 1)`,
+      fromKind: sql<'meeting' | 'partner_shop'>`(select kind from points where id = ${shipmentLegs.fromPointId})`, toKind: sql<'meeting' | 'partner_shop'>`(select kind from points where id = ${shipmentLegs.toPointId})`, status: shipmentLegs.status, state: shipments.state, category: shipments.category, description: shipments.description, size: shipments.size, weightG: shipments.weightG, declaredValue: shipments.declaredValue, cod: shipments.cod, recipientFirstName: shipments.recipientFirstName, deadline: shipments.deadline, company: companies.name, companyId: shipments.companyId, code: shipments.code, relay: sql<boolean>`${shipmentLegs.position} > 0`,
       // An earlier carrier still has it: this person's part has not started.
       early: sql<boolean>`exists (select 1 from shipment_legs x where x.shipment_id = ${shipmentLegs.shipmentId} and x.position < ${shipmentLegs.position} and x.status <> 'done')`,
       last: sql<boolean>`${shipmentLegs.position} = (select max(x.position) from shipment_legs x where x.shipment_id = ${shipmentLegs.shipmentId})`, payout: shipmentLegs.payout, fromPointId: shipmentLegs.fromPointId, toPointId: shipmentLegs.toPointId, pickupAt: shipmentLegs.plannedPickupAt, dropoffAt: shipmentLegs.plannedDropoffAt })
@@ -98,15 +102,19 @@ export async function commuterHome(db: Database, actor: Actor) {
   const trust = evaluateTrust(me!.status === 'verified', events.map((e) => ({ reason: e.reason as TrustReason, at: e.createdAt.getTime(), reversed: e.reversed })), await trustPolicy(db));
   return {
     firstName: me!.firstName, status: me!.status, documents: docs, publicPointsOnly: me!.publicPointsOnly, showPhoto: me!.showPhoto,
-    trust: { score: trust.score, level: trust.level, next: trust.next, history: events.slice(-30).reverse().map((e) => ({ id: e.id, reason: e.reason, at: e.createdAt, reversed: e.reversed, appealStatus: e.appealStatus })) },
-    preferences: prefs ?? null, rules, carrying: legs, cashHeld: held, earned: -payable, statement: entries.map((e) => ({ ...e, amount: -e.amount })),
+    trust: { score: trust.score, level: trust.level, next: trust.next, history: events.slice(-30).reverse().map((e) => ({ id: e.id, reason: e.reason, points: trustReasons[e.reason as TrustReason], at: e.createdAt, reversed: e.reversed, appealStatus: e.appealStatus })) },
+    preferences: prefs ? { ...prefs, ...quiet } : null, rules, carrying: legs, cashHeld: held, earned: -payable, statement: entries.map((e) => ({ ...e, amount: -e.amount })),
   };
 }
+/** EGP 10, unless the whole balance is smaller. */
+export const MIN_PAYOUT = 1000;
 export async function requestCommuterPayout(db: Database, actor: Actor, amount: number, key: string) {
   const id = requireCommuter(actor), account = accounts.commuterPayable(id);
   return db.transaction(async (tx) => {
     await tx.select({ id: commuters.id }).from(commuters).where(eq(commuters.id, id)).for('update');
     const available = -(await balanceOf(tx, account));
+    // The last few pounds can always be taken out, or nobody could close an account.
+    if (amount < MIN_PAYOUT && amount !== available) throw new AppError('invalid', { field: 'amount', min: MIN_PAYOUT });
     if (amount > available) throw new AppError('limit_reached', { limit: 'balance', available: Math.max(0, available) });
     const [p] = await tx.insert(payouts).values({ accountKey: account, commuterId: id, amount, idempotencyKey: `${id}:${key}`, provider: process.env.PAYOUT_DRIVER ?? 'manual' }).returning();
     await post(tx, payOut(p!.id, account, amount, p!.currency));
@@ -114,13 +122,15 @@ export async function requestCommuterPayout(db: Database, actor: Actor, amount: 
   });
 }
 type Rule = { mode: 'route' | 'on_demand' | 'full_time'; days: number[]; startMin: number; endMin: number; maxParcels: number };
-export async function saveWork(db: Database, actor: Actor, w: { rules: Rule[]; daysOff: string[]; paused: boolean; quietStartMin: number; quietEndMin: number; dailyNotificationLimit: number }) {
+export async function saveWork(db: Database, actor: Actor, w: { rules: Rule[]; daysOff: string[]; paused: boolean } & Partial<NotificationPrefs>) {
   const commuterId = requireCommuter(actor);
-  const { rules, ...prefs } = w;
+  const { rules, daysOff, paused, ...quiet } = w, prefs = { daysOff, paused };
   await db.transaction(async (tx) => {
     await tx.insert(workPreferences).values({ commuterId, ...prefs }).onConflictDoUpdate({ target: workPreferences.commuterId, set: prefs });
     await tx.delete(availability).where(eq(availability.commuterId, commuterId));
     if (rules.length > 0) await tx.insert(availability).values(rules.map((r) => ({ commuterId, ...r })));
+    // Older apps still send quiet hours with the work settings.
+    if (Object.values(quiet).some((v) => v !== undefined)) await saveNotificationPrefs(tx, actor, { ...await notificationPrefs(tx, actor), ...Object.fromEntries(Object.entries(quiet).filter(([, v]) => v !== undefined)) });
   });
 }
 export async function appealTrust(db: Database, actor: Actor, eventId: string, text: string): Promise<void> {
@@ -142,17 +152,28 @@ export async function decideAppeal(db: Database, actor: Actor, eventId: string, 
 // ---------- notifications ----------
 export const notify = (db: Database | Tx, userId: string, kind: string, data: Record<string, string | number>) => db.insert(notifications).values({ userId, kind, data });
 
+export type NotificationPrefs = { quietStartMin: number; quietEndMin: number; dailyNotificationLimit: number };
+const defaultPrefs: NotificationPrefs = { quietStartMin: 1320, quietEndMin: 480, dailyNotificationLimit: 6 };
+/** Quiet hours and the daily limit belong to the person, whatever they use Belmarra for. */
+export async function notificationPrefs(db: Database | Tx, actor: Actor): Promise<NotificationPrefs> {
+  const [p] = await db.select({ quietStartMin: notificationPreferences.quietStartMin, quietEndMin: notificationPreferences.quietEndMin, dailyNotificationLimit: notificationPreferences.dailyNotificationLimit }).from(notificationPreferences).where(eq(notificationPreferences.userId, requireUser(actor).userId));
+  return p ?? defaultPrefs;
+}
+export async function saveNotificationPrefs(db: Database | Tx, actor: Actor, p: NotificationPrefs): Promise<NotificationPrefs> {
+  await db.insert(notificationPreferences).values({ userId: requireUser(actor).userId, ...p }).onConflictDoUpdate({ target: notificationPreferences.userId, set: { ...p, updatedAt: new Date() } });
+  return p;
+}
 /** Which waiting notifications may be pushed now: outside quiet hours and under the daily limit. */
 export async function duePushes(db: Database, now = Date.now(), limit = 200) {
-  const waiting = await db.select({ n: notifications, prefs: workPreferences }).from(notifications)
-    .leftJoin(commuters, eq(commuters.userId, notifications.userId)).leftJoin(workPreferences, eq(workPreferences.commuterId, commuters.id))
+  const waiting = await db.select({ n: notifications, prefs: notificationPreferences }).from(notifications)
+    .leftJoin(notificationPreferences, eq(notificationPreferences.userId, notifications.userId))
     .where(and(isNull(notifications.pushedAt), isNull(notifications.readAt), gte(notifications.createdAt, new Date(now - 24 * 60 * MINUTE)))).orderBy(asc(notifications.createdAt)).limit(limit);
   const minute = toWall(now, TZ).minuteOfDay;
   const ids = [...new Set(waiting.map((w) => w.n.userId))];
   const sent = ids.length === 0 ? [] : await db.select({ id: notifications.userId, n: count() }).from(notifications).where(and(inArray(notifications.userId, ids), gte(notifications.pushedAt, new Date(now - 24 * 60 * MINUTE)))).groupBy(notifications.userId);
   const used = new Map(sent.map((s) => [s.id, s.n]));
   return waiting.flatMap(({ n, prefs }) => {
-    const [a, b, max] = [prefs?.quietStartMin ?? 1320, prefs?.quietEndMin ?? 480, prefs?.dailyNotificationLimit ?? 6];
+    const { quietStartMin: a, quietEndMin: b, dailyNotificationLimit: max } = prefs ?? defaultPrefs;
     const quiet = a === b ? false : a < b ? minute >= a && minute < b : minute >= a || minute < b;
     const soFar = used.get(n.userId) ?? 0;
     if (quiet || soFar >= max) return [];
@@ -224,7 +245,16 @@ export async function listConversations(db: Database, actor: Actor) {
 
 // ---------- personal safety ----------
 export async function block(db: Database, actor: Actor, kind: 'user' | 'company', id: string): Promise<void> {
-  await db.insert(blocks).values({ userId: requireUser(actor).userId, blockedKind: kind, blockedId: id }).onConflictDoNothing();
+  const me = requireUser(actor);
+  await db.transaction(async (tx) => {
+    await tx.insert(blocks).values({ userId: me.userId, blockedKind: kind, blockedId: id }).onConflictDoNothing();
+    // Their parcels leave my list at once, and go to somebody else.
+    if (kind === 'company' && me.commuterId) await closeOffers(tx, and(eq(matchOffers.commuterId, me.commuterId), inArray(matchOffers.shipmentId, tx.select({ id: shipments.id }).from(shipments).where(eq(shipments.companyId, id))))!);
+  });
+}
+export async function listBlocks(db: Database, actor: Actor) {
+  return db.select({ kind: blocks.blockedKind, id: blocks.blockedId, at: blocks.createdAt, name: sql<string | null>`case when ${blocks.blockedKind} = 'company' then (select name from companies where id = ${blocks.blockedId}) else (select first_name from commuters where user_id = ${blocks.blockedId}) end` })
+    .from(blocks).where(eq(blocks.userId, requireUser(actor).userId)).orderBy(desc(blocks.createdAt));
 }
 export async function unblock(db: Database, actor: Actor, kind: 'user' | 'company', id: string): Promise<void> {
   await db.delete(blocks).where(and(eq(blocks.userId, requireUser(actor).userId), eq(blocks.blockedKind, kind), eq(blocks.blockedId, id)));
@@ -234,7 +264,7 @@ export async function pauseEverything(db: Database, actor: Actor, paused: boolea
   const id = requireCommuter(actor);
   await db.transaction(async (tx) => {
     await tx.insert(workPreferences).values({ commuterId: id, paused }).onConflictDoUpdate({ target: workPreferences.commuterId, set: { paused } });
-    if (paused) await tx.update(matchOffers).set({ status: 'expired' }).where(and(eq(matchOffers.commuterId, id), eq(matchOffers.status, 'open')));
+    if (paused) await closeOffers(tx, eq(matchOffers.commuterId, id));
   });
 }
 /** Records the report. The answer says plainly that nobody has been called. */
@@ -266,18 +296,33 @@ export async function deleteAccount(db: Database, actor: Actor): Promise<void> {
   const me = requireUser(actor);
   const files: string[] = [];
   await db.transaction(async (tx) => {
+    // Money on its way out could still come back, and there must be someone for it to come back to.
+    const sentOut = async (of: SQL): Promise<void> => { const [p] = await tx.select({ id: payouts.id }).from(payouts).where(and(of, inArray(payouts.status, ['requested', 'processing']))).limit(1); if (p) throw new AppError('conflict', { reason: 'payout_open' }); };
     for (const c of me.companies.filter((x) => x.role !== 'staff')) {
       const [other] = await tx.select({ id: companyMembers.id }).from(companyMembers).where(and(eq(companyMembers.companyId, c.id), ne(companyMembers.userId, me.userId), ne(companyMembers.role, 'staff'))).limit(1);
-      const [live] = await tx.select({ id: shipments.id }).from(shipments).where(and(eq(shipments.companyId, c.id), inArray(shipments.state, ['matched', 'sealed', 'picked_up', 'in_transit', 'ready_for_handover', 'handover_failed', 'rescheduled', 'returning', 'incident', 'delivered']))).limit(1);
+      const [live] = await tx.select({ id: shipments.id }).from(shipments).where(and(eq(shipments.companyId, c.id), eq(shipments.testMode, false), inArray(shipments.state, ['matching', 'matched', 'sealed', 'picked_up', 'in_transit', 'ready_for_handover', 'handover_failed', 'rescheduled', 'returning', 'incident', 'delivered']))).limit(1);
       const owed = await balanceOf(tx, accounts.companyPayable(c.id));
-      if (!other && (live || owed !== 0)) throw new AppError('conflict', { reason: live ? 'parcels_open' : 'balance_open' });
-      if (!other) await tx.update(companies).set({ status: 'suspended', phone: null }).where(eq(companies.id, c.id));
+      if (other) continue;
+      if (live) throw new AppError('conflict', { reason: 'parcels_open' });
+      await sentOut(eq(payouts.companyId, c.id));
+      if (owed !== 0) throw new AppError('conflict', { reason: 'balance_open', of: 'company', amount: -owed, cash: 0 });
+      // With nobody left to run it, the company stops answering keys, shops and webhooks.
+      await tx.update(companies).set({ status: 'suspended', phone: null }).where(eq(companies.id, c.id));
+      await tx.update(apiKeys).set({ revokedAt: new Date() }).where(and(eq(apiKeys.companyId, c.id), isNull(apiKeys.revokedAt)));
+      await tx.update(webhooks).set({ active: false }).where(eq(webhooks.companyId, c.id));
+      await tx.update(storeConnections).set({ active: false }).where(eq(storeConnections.companyId, c.id));
     }
+    // A shop's shelf may hold other people's parcels and cash, so support closes it first.
+    const [shop] = await tx.select({ id: partnerShops.id }).from(partnerShops).where(and(eq(partnerShops.operatorUserId, me.userId), eq(partnerShops.status, 'active'))).limit(1);
+    if (shop) throw new AppError('conflict', { reason: 'shop_open' });
     if (me.commuterId) {
       const id = me.commuterId;
       const [live] = await tx.select({ id: shipmentLegs.id }).from(shipmentLegs).where(and(eq(shipmentLegs.commuterId, id), inArray(shipmentLegs.status, ['accepted', 'carrying']))).limit(1);
       if (live) throw new AppError('conflict', { reason: 'parcels_open' });
-      if ((await balanceOf(tx, accounts.commuterCash(id))) !== 0 || (await balanceOf(tx, accounts.commuterPayable(id))) !== 0) throw new AppError('conflict', { reason: 'balance_open' });
+      await sentOut(eq(payouts.commuterId, id));
+      const cash = await balanceOf(tx, accounts.commuterCash(id)), earned = -(await balanceOf(tx, accounts.commuterPayable(id)));
+      if (cash !== 0 || earned !== 0) throw new AppError('conflict', { reason: 'balance_open', of: 'commuter', amount: earned, cash });
+      await closeOffers(tx, eq(matchOffers.commuterId, id));
       files.push(...(await tx.delete(identityDocuments).where(eq(identityDocuments.commuterId, id)).returning()).map((d) => d.storageKey));
       await tx.update(shipmentLegs).set({ tripInstanceId: null }).where(eq(shipmentLegs.commuterId, id));
       await tx.delete(matchOffers).where(eq(matchOffers.commuterId, id));
@@ -288,7 +333,7 @@ export async function deleteAccount(db: Database, actor: Actor): Promise<void> {
     }
     await tx.delete(sessions).where(eq(sessions.userId, me.userId));
     await tx.delete(authAccounts).where(eq(authAccounts.userId, me.userId));
-    for (const t of [pushTokens, notifications, blocks, liveShares]) await tx.delete(t).where(eq(t.userId, me.userId));
+    for (const t of [pushTokens, notifications, notificationPreferences, blocks, liveShares]) await tx.delete(t).where(eq(t.userId, me.userId));
     await tx.delete(companyMembers).where(eq(companyMembers.userId, me.userId));
     await tx.update(messages).set({ body: '—' }).where(eq(messages.senderId, me.userId));
     await tx.update(users).set({ name: '—', email: `${me.userId}@deleted.invalid`, phoneNumber: null, phoneNumberVerified: false, image: null, staffRole: null, deletedAt: new Date() }).where(eq(users.id, me.userId));

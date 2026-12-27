@@ -1,8 +1,9 @@
-import { and, asc, desc, eq, gt, inArray, isNull, ne, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, inArray, isNull, lte, ne, notInArray, sql, type SQL } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import type { Database, Tx } from '@/db/client';
 import {
   areas, availability, blocks, codCollections, commuters, companies, custodyRecords, incidents, matchOffers, networkMembers, notifications, partnerShops,
-  points, pricingRules, plans, privateNetworks, seals, shipmentEvents, shipmentLegs, shipments, settings as platformSettings, subscriptions, tripInstances,
+  points, pricingRules, privateNetworks, seals, shipmentEvents, shipmentLegs, shipments, settings as platformSettings, tripInstances,
   trustEvents, trustLevels, trips, webhookDeliveries, webhooks, workPreferences,
 } from '@/db/schema';
 import { createShipmentSchema, handoverSchema, prohibited, sealSchema, type CreateShipment, type Handover } from '@/contract/shipments';
@@ -13,7 +14,7 @@ import { matchTrips, type Match, type MatchShipment, type MatchTrip } from '@/en
 import { allocate, money } from '@/engines/money';
 import { sizeUnits, type WorkMode } from '@/engines/parcel';
 import { toE164 } from '@/engines/phone';
-import { defaultPricing, priceShipment, type Price } from '@/engines/pricing';
+import { defaultPricing, networkPrice, priceShipment, type Price } from '@/engines/pricing';
 import { servicePromise, type ServicePromise } from '@/engines/promise';
 import { planRelay, type RelayPoint } from '@/engines/relay';
 import { cashCollected, cashDeposited, settleShipment } from '@/engines/settlement';
@@ -21,12 +22,16 @@ import { canTransition, transition, type ShipmentState } from '@/engines/shipmen
 import { addDays, fromWall, HOUR, MINUTE, toWall } from '@/engines/time';
 import { checkTrustLimits, defaultTrustPolicy, evaluateTrust, type TrustEvent, type TrustLevel } from '@/engines/trust';
 import { activeMode } from '@/engines/work-modes';
+import { askNow, isStaged, LAST_STAGE, STAGE_MIN, stageAt, type NetworkPerson, type NetworkRules } from '@/engines/network-order';
 import { belongsTo, isStaff, requireCommuter, requireCompany, requireStaff, type Actor } from './actor';
 import { fingerprint, randomCode, randomDigits, safeEqual, seal, stepCode, unseal } from './crypto';
 import { AppError } from './errors';
-import { balanceOf, post } from './ledger';
+import { balanceOf, post, reserved } from './ledger';
+import { limits } from './limits';
+import { allows, planOf } from './plans';
 import { hit } from './rate-limit';
 import { upcomingInstances } from './trips';
+import { addTrust, cashIsLate } from './trust';
 
 type Db = Database | Tx;
 export type Shipment = typeof shipments.$inferSelect;
@@ -51,7 +56,8 @@ async function move(tx: Tx, s: Shipment, to: ShipmentState, actor: Actor, data: 
   const hooks = await tx.select().from(webhooks).where(and(eq(webhooks.companyId, s.companyId), eq(webhooks.active, true)));
   const event = `shipment.${to}`;
   const due = hooks.filter((h) => h.events.includes(event) || h.events.includes('*'));
-  if (due.length > 0) {
+  // Test parcels always answer, so a connection can be built before paying for it.
+  if (due.length > 0 && (s.testMode || allows(await planOf(tx, s.companyId), 'api'))) {
     await tx.insert(webhookDeliveries).values(due.map((h) => ({
       webhookId: h.id, companyId: s.companyId, event, payload: { event, shipmentId: s.id, code: s.code, reference: s.reference, state: to, testMode: s.testMode },
     })));
@@ -74,17 +80,18 @@ async function chainOf(db: Db, id: string): Promise<CustodyRecord[]> {
 // ---------- creation ----------
 
 type Point = typeof points.$inferSelect;
-async function priceFor(db: Database, company: typeof companies.$inferSelect, input: { size: 'S' | 'M' | 'L'; mode: WorkMode; cod: number }, origin: Point, destination: Point): Promise<Price> {
+async function priceFor(db: Database, company: typeof companies.$inferSelect, input: { size: 'S' | 'M' | 'L'; mode: WorkMode; cod: number }, origin: Point, destination: Point, now: number): Promise<Price> {
   const [rule] = await db.select().from(pricingRules).where(and(eq(pricingRules.countryCode, company.country), eq(pricingRules.active, true))).orderBy(desc(pricingRules.createdAt)).limit(1);
-  const [plan] = await db.select({ bp: plans.discountBp }).from(subscriptions).innerJoin(plans, eq(plans.id, subscriptions.planId))
-    .where(and(eq(subscriptions.companyId, company.id), inArray(subscriptions.status, ['active', 'trial']))).limit(1);
-  const [network] = company.settings.networkMode === 'private'
-    ? await db.select().from(privateNetworks).where(eq(privateNetworks.companyId, company.id)).limit(1) : [];
-  return priceShipment(rule ? { ...rule.config, id: rule.id } : defaultPricing, {
+  const plan = await planOf(db, company.id, now);
+  const [network] = allows(plan, 'network') ? await db.select().from(privateNetworks).where(eq(privateNetworks.companyId, company.id)).limit(1) : [];
+  const own = network?.payoutOverride ?? undefined;
+  const price = priceShipment(rule ? { ...rule.config, id: rule.id } : defaultPricing, {
     size: input.size, mode: input.mode, cod: input.cod, km: (distanceMeters(origin, destination) * 1.3) / 1000,
-    pointCount: [origin, destination].filter((p) => p.kind === 'partner_shop').length, planDiscountBp: plan?.bp ?? 0,
-    ...(network?.payoutOverride != null ? { privatePayout: network.payoutOverride } : {}),
+    pointCount: [origin, destination].filter((p) => p.kind === 'partner_shop').length, planDiscountBp: plan.discountBp,
+    // With "my network only" nobody else can carry it, so the fixed pay is the price.
+    ...(own !== undefined && company.settings.networkMode === 'private' ? { privatePayout: own } : {}),
   });
+  return own === undefined ? price : { ...price, networkPayout: own };
 }
 /** The exact price and an honest promise, before anything is created. */
 export async function quote(db: Database, actor: Actor, companyId: string, i: { originPointId: string; destinationPointId: string; size: 'S' | 'M' | 'L'; mode: WorkMode; cod: number; declaredValue: number; weightG: number; deadline: string }, now = Date.now()) {
@@ -95,8 +102,8 @@ export async function quote(db: Database, actor: Actor, companyId: string, i: { 
   if (!company || !origin || !destination || origin.id === destination.id) throw new AppError('invalid');
   const deadline = new Date(i.deadline);
   if (deadline.getTime() <= now) throw new AppError('invalid', { field: 'deadline' });
-  const [price, promise] = await Promise.all([priceFor(db, company, i, origin, destination), quotePromise(db, { companyId, originPointId: origin.id, destinationPointId: destination.id, readyAt: new Date(now), deadline, size: i.size, mode: i.mode, weightG: i.weightG, declaredValue: i.declaredValue, cod: i.cod }, now)]);
-  return { price, promise: promise.kind === 'none' ? { kind: promise.kind } : { kind: promise.kind, arrivesBy: new Date(promise.arrivesBy) } };
+  const [price, promise] = await Promise.all([priceFor(db, company, i, origin, destination, now), quotePromise(db, { companyId, originPointId: origin.id, destinationPointId: destination.id, readyAt: new Date(now), deadline, size: i.size, mode: i.mode, weightG: i.weightG, declaredValue: i.declaredValue, cod: i.cod }, now)]);
+  return { price, networkPrice: networkPrice(price), promise: promise.kind === 'none' ? { kind: promise.kind } : { kind: promise.kind, arrivesBy: new Date(promise.arrivesBy) } };
 }
 
 export async function createShipment(db: Database, actor: Actor, companyId: string, raw: CreateShipment, idempotencyKey?: string, now = Date.now()): Promise<Shipment> {
@@ -117,13 +124,18 @@ export async function createShipment(db: Database, actor: Actor, companyId: stri
   const origin = ends.find((p) => p.id === input.originPointId), destination = ends.find((p) => p.id === input.destinationPointId);
   if (!origin || !destination) throw new AppError('invalid', { field: origin ? 'destinationPointId' : 'originPointId' });
 
-  const price = await priceFor(db, company, input, origin, destination);
+  if (input.networkGroup) {
+    const [known] = await db.select({ id: networkMembers.id }).from(networkMembers).where(and(eq(networkMembers.companyId, companyId), eq(networkMembers.status, 'approved'), eq(networkMembers.group, input.networkGroup))).limit(1);
+    if (!known) throw new AppError('invalid', { field: 'networkGroup' });
+  }
+
+  const price = await priceFor(db, company, input, origin, destination, now);
   const id = crypto.randomUUID();
   return db.transaction(async (tx) => {
     const [s] = await tx.insert(shipments).values({
       id, companyId, code: randomCode(12), reference: input.reference ?? null, idempotencyKey: idempotencyKey ?? null, mode: input.mode,
       category: input.category, description: input.description, size: input.size, weightG: input.weightG, declaredValue: input.declaredValue, cod: input.cod,
-      originPointId: origin.id, destinationPointId: destination.id, recipientFirstName: input.recipientFirstName,
+      originPointId: origin.id, destinationPointId: destination.id, recipientFirstName: input.recipientFirstName, recipientLocale: input.recipientLocale, networkGroup: input.networkGroup ?? null,
       recipientPhoneCipher: seal(phone, `shipment-phone:${id}`), recipientPhoneHash: fingerprint(phone, 'phone'),
       handoverCodeCipher: seal(randomDigits(6), `shipment-code:${id}`), readyAt: new Date(readyAt), deadline: new Date(deadline),
       priceSnapshot: price, policySnapshot: { networkMode: company.settings.networkMode },
@@ -143,9 +155,17 @@ export async function confirmShipment(db: Database, actor: Actor, id: string, no
   await db.transaction(async (tx) => {
     const s = await lock(tx, id);
     requireCompany(actor, s.companyId);
-    const [company] = await tx.select({ status: companies.status }).from(companies).where(eq(companies.id, s.companyId));
+    // The company row is the lock: two confirmations, or one and a payout, cannot count on the same money.
+    const [company] = await tx.select({ status: companies.status, settings: companies.settings }).from(companies).where(eq(companies.id, s.companyId)).for('update');
     if (company?.status !== 'verified') throw new AppError('not_verified');
     if (s.state !== 'draft') return;
+    // A company that chose "my network only" is never moved to strangers because its plan ran out: it decides.
+    if (company.settings.networkMode === 'private' && !allows(await planOf(tx, s.companyId, now), 'network')) throw new AppError('plan_required', { feature: 'network' });
+    if (!s.testMode) {
+      const price = Math.max(s.priceSnapshot.companyPrice, networkPrice(s.priceSnapshot) ?? 0);
+      const left = -(await balanceOf(tx, accounts.companyPayable(s.companyId))) - (await reserved(tx, s.companyId, s.id)) + s.cod - price;
+      if (left < 0) throw new AppError('limit_reached', { limit: 'wallet', price, missing: -left });
+    }
     await move(tx, await move(tx, s, 'confirmed', actor, {}, { confirmedAt: new Date(now) }), 'matching', { kind: 'system' });
   });
   await dispatch(db, id, now);
@@ -190,7 +210,6 @@ async function matcherTrips(db: Db, from: number, to: number, shipment: { id: st
     db.select().from(workPreferences).where(inArray(workPreferences.commuterId, ids)),
   ]);
   const settings = company[0]?.settings;
-  const own = new Set(members.filter((m) => m.isOwnCourier).map((m) => m.commuterId));
   const approved = new Set(members.map((m) => m.commuterId));
   const allowed = (id: string): boolean => (settings?.networkMode !== 'private' && !ownNetworkOnly) || approved.has(id);
   const candidates: Candidate[] = [...rows.map(({ instance, trip }) => ({ id: instance.id, commuterId: trip.commuterId, at: instance.departsAt.getTime(), stops: instance.stops, detourLimitMin: trip.detourLimitMin, freeUnits: trip.freeUnits - instance.usedUnits, maxWeightG: trip.maxWeightG, mode: null })), ...nearby];
@@ -215,8 +234,7 @@ async function matcherTrips(db: Db, from: number, to: number, shipment: { id: st
       id: trip.id, commuterId: person.id, stops: trip.stops, detourLimitMin: trip.detourLimitMin, freeUnits: trip.freeUnits, maxWeightG: trip.maxWeightG,
       carrying: carried, cashHeld: Number(cash.find((c) => c.id === person.id)?.n ?? 0),
       verified: true, trust: trust.level, reliability: person.reliabilityBp / 10_000,
-      // A company's own couriers come first when it asks for that.
-      idleHours: settings?.ownCouriersFirst && own.has(person.id) ? 72 : person.lastAcceptedAt ? Math.max(0, (now - person.lastAcceptedAt.getTime()) / HOUR) : 72,
+      idleHours: person.lastAcceptedAt ? Math.max(0, (now - person.lastAcceptedAt.getTime()) / HOUR) : 72,
       blockedCompanyIds: blocked.some((b) => b.id === person.id) ? [shipment.companyId] : [],
       refusedShipmentIds: refused.some((r) => r.id === person.id) ? [shipment.id] : [],
     } satisfies MatchTrip];
@@ -319,7 +337,7 @@ export async function dispatch(db: Database, id: string, now = Date.now()): Prom
   return db.transaction(async (tx) => {
     const s = await lock(tx, id);
     const underWay = UNDER_WAY.includes(s.state);
-    if (s.state !== 'matching' && !underWay) return 0;
+    if ((s.state !== 'matching' && !underWay) || s.testMode) return 0;
     const ownOnly = s.overflowedAt === null && await waitsForOwnNetwork(tx, s, now);
     const [target, candidates, hubs] = await Promise.all([toMatch(tx, s, now), matcherTrips(tx, now, s.deadline.getTime(), s, now, ownOnly), relayPoints(tx, now)]);
     const promise = servicePromise(now, TZ, candidates, hubs, target);
@@ -327,6 +345,14 @@ export async function dispatch(db: Database, id: string, now = Date.now()): Prom
 
     const existing = await legsOf(tx, id);
     if (underWay || existing.some((l) => l.status === 'accepted')) return offerOpenLegs(tx, s, existing.filter((l) => l.status === 'open' || l.status === 'offered'), candidates, target, now);
+    const { people, rules } = await networkOf(tx, s, now), stage = stageAt(s.confirmedAt?.getTime() ?? now, now), staged = s.overflowedAt === null && isStaged(rules) && (ownOnly || rules.mode !== 'private_then_open');
+    if (staged) await tx.update(shipments).set({ networkStage: stage }).where(eq(shipments.id, id));
+    const seen = new Set<string>(), direct = matchTrips(candidates, [target]).filter((m) => !seen.has(m.commuterId) && seen.add(m.commuterId));
+    const allowed = staged ? askNow(direct, people, rules, stage) : direct;
+    const [only] = existing.length === 1 && existing[0]!.toPointId === s.destinationPointId ? existing : [];
+    const thinking = only ? await tx.select({ id: matchOffers.commuterId }).from(matchOffers).where(and(eq(matchOffers.legId, only.id), eq(matchOffers.status, 'open'), gt(matchOffers.expiresAt, new Date(now)))) : [];
+    // Somebody is still deciding: their offer stays as it is, and only the next people are added.
+    if (only && thinking.length > 0) return writeOffers(tx, s, only, 1, allowed.filter((m) => !thinking.some((x) => x.id === m.commuterId)).slice(0, OFFERS_PER_LEG), now);
     if (existing.length > 0) {
       await tx.delete(matchOffers).where(and(eq(matchOffers.shipmentId, id), ne(matchOffers.status, 'refused')));
       const refusals = await tx.select({ legId: matchOffers.legId }).from(matchOffers).where(eq(matchOffers.shipmentId, id));
@@ -334,25 +360,38 @@ export async function dispatch(db: Database, id: string, now = Date.now()): Prom
       // Refusals must survive a new plan, so the first leg row that has any is reused.
       if (!keep) await tx.delete(shipmentLegs).where(eq(shipmentLegs.shipmentId, id));
     }
-    const direct = matchTrips(candidates, [target]);
-    const seen = new Set<string>();
-    const best = direct.filter((m) => !seen.has(m.commuterId) && seen.add(m.commuterId)).slice(0, OFFERS_PER_LEG);
+    const best = allowed.slice(0, OFFERS_PER_LEG);
     const relay = best.length === 0 ? planRelay(candidates, target, hubs) : null;
     const stops = best.length > 0 ? [s.destinationPointId] : relay?.plan ? relay.plan.legs.map((l) => l.toPointId) : [];
     if (stops.length === 0) return 0;
     const legs = await writeLegs(tx, s, stops);
-    if (best.length > 0) return writeOffers(tx, legs[0]!, best, now);
+    if (best.length > 0) return writeOffers(tx, s, legs[0]!, 1, best, now);
     let sent = 0;
-    for (const [i, l] of relay!.plan!.legs.entries()) sent += await writeOffers(tx, legs[i]!, [l.match], now);
+    for (const [i, l] of relay!.plan!.legs.entries()) sent += await writeOffers(tx, s, legs[i]!, legs.length, [l.match], now);
     return sent;
   });
 }
 
+/** Takes back open offers. A leg nobody is asked about any more is free to be offered again. */
+export async function closeOffers(tx: Db, which: SQL): Promise<number> {
+  const gone = await tx.update(matchOffers).set({ status: 'expired' }).where(and(eq(matchOffers.status, 'open'), which)).returning({ legId: matchOffers.legId });
+  const legs = [...new Set(gone.map((g) => g.legId))];
+  if (legs.length > 0) await tx.update(shipmentLegs).set({ status: 'open' }).where(and(inArray(shipmentLegs.id, legs), eq(shipmentLegs.status, 'offered'), sql`not exists (select 1 from ${matchOffers} o where o.leg_id = ${shipmentLegs.id} and o.status = 'open')`));
+  return gone.length;
+}
+/** The company's own people and the order it wants them asked in, as far as its plan allows. */
+async function networkOf(tx: Tx, s: Shipment, now: number): Promise<{ people: Map<string, NetworkPerson>; rules: NetworkRules }> {
+  const [c] = await tx.select({ settings: companies.settings }).from(companies).where(eq(companies.id, s.companyId));
+  const mode = c?.settings.networkMode ?? 'open';
+  if (!allows(await planOf(tx, s.companyId, now), 'network')) return { people: new Map(), rules: { mode: mode === 'private' ? 'private' : 'open', ownCouriersFirst: false, group: null } };
+  const rows = await tx.select().from(networkMembers).where(and(eq(networkMembers.companyId, s.companyId), eq(networkMembers.status, 'approved')));
+  return { people: new Map(rows.map((r) => [r.commuterId, r])), rules: { mode, ownCouriersFirst: c?.settings.ownCouriersFirst ?? false, group: s.networkGroup } };
+}
 /** In "mine first" mode, only approved people are asked until the company's own waiting time is over. */
 async function waitsForOwnNetwork(tx: Tx, s: Shipment, now: number): Promise<boolean> {
   const [c] = await tx.select({ settings: companies.settings }).from(companies).where(eq(companies.id, s.companyId));
   if (c?.settings.networkMode !== 'private_then_open') return false;
-  if (now - (s.confirmedAt?.getTime() ?? 0) < c.settings.overflowAfterMin * MINUTE) return true;
+  if (now - (s.confirmedAt?.getTime() ?? 0) < c.settings.overflowAfterMin * MINUTE && allows(await planOf(tx, s.companyId, now), 'network')) return true;
   await tx.update(shipments).set({ overflowedAt: new Date(now) }).where(eq(shipments.id, s.id));
   return false;
 }
@@ -363,16 +402,34 @@ export async function overflowDue(db: Database, now: number): Promise<string[]> 
       sql`${shipments.confirmedAt} + make_interval(mins => (${companies.settings}->>'overflowAfterMin')::int) <= ${new Date(now).toISOString()}::timestamptz`)).limit(200);
   return rows.map((r) => r.id);
 }
-/** The pool for carrying is fixed at creation; relay point fees come out of it, then distance splits it. */
-async function writeLegs(tx: Tx, s: Shipment, stops: string[]): Promise<Leg[]> {
+/** Parcels whose next stage of the company's own order has begun. */
+export async function stageDue(db: Database, now: number): Promise<string[]> {
+  const passed = sql`least(${LAST_STAGE}, floor(extract(epoch from (${new Date(now).toISOString()}::timestamptz - ${shipments.confirmedAt})) / ${STAGE_MIN * 60}))`;
+  const rows = await db.select({ id: shipments.id }).from(shipments).innerJoin(companies, eq(companies.id, shipments.companyId))
+    .where(and(eq(shipments.state, 'matching'), eq(shipments.testMode, false), isNull(shipments.overflowedAt), sql`${shipments.networkStage} < ${passed}`,
+      sql`(${companies.settings}->>'networkMode' <> 'open' or (${companies.settings}->>'ownCouriersFirst')::boolean or ${shipments.networkGroup} is not null)`)).orderBy(asc(shipments.deadline)).limit(200);
+  return rows.map((r) => r.id);
+}
+/** What each leg earns from the pool: relay point fees come out first, then distance splits the rest. */
+async function shares(tx: Tx, s: Shipment, stops: string[]): Promise<{ from: string[]; pay: number[] }> {
   const all = await tx.select().from(points).where(inArray(points.id, [s.originPointId, ...stops]));
   const p = (id: string) => all.find((x) => x.id === id)!;
-  const relayFees = (stops.length - 1) * defaultPricing.pointFee;
-  const pool = s.priceSnapshot.commuterPayout - relayFees;
   const from = [s.originPointId, ...stops.slice(0, -1)];
-  const shares = allocate(money(pool), stops.map((to, i) => Math.max(1, Math.round(distanceMeters(p(from[i]!), p(to))))));
+  const pool = Math.max(0, s.priceSnapshot.commuterPayout - (stops.length - 1) * defaultPricing.pointFee);
+  return { from, pay: allocate(money(pool), stops.map((to, i) => Math.max(1, Math.round(distanceMeters(p(from[i]!), p(to)))))).map((m) => m.amount) };
+}
+/** The company's own people earn the fixed pay it set; on a relay they get the same part of it as of the ordinary pay. */
+function payFor(s: Shipment, leg: Leg, legCount: number, ownPerson: boolean): number {
+  const fixed = s.priceSnapshot.networkPayout;
+  if (!ownPerson || fixed === undefined) return leg.payout;
+  const fees = (legCount - 1) * defaultPricing.pointFee, pool = s.priceSnapshot.commuterPayout - fees;
+  return legCount === 1 ? fixed : pool > 0 ? Math.round((leg.payout * Math.max(0, fixed - fees)) / pool) : leg.payout;
+}
+/** The pool for carrying is fixed at creation; relay point fees come out of it, then distance splits it. */
+async function writeLegs(tx: Tx, s: Shipment, stops: string[]): Promise<Leg[]> {
+  const { from, pay } = await shares(tx, s, stops);
   const old = await legsOf(tx, s.id);
-  const rows = stops.map((to, i) => ({ shipmentId: s.id, companyId: s.companyId, position: i, fromPointId: from[i]!, toPointId: to, payout: shares[i]!.amount, status: 'open' as const, commuterId: null, tripInstanceId: null, plannedPickupAt: null, plannedDropoffAt: null }));
+  const rows = stops.map((to, i) => ({ shipmentId: s.id, companyId: s.companyId, position: i, fromPointId: from[i]!, toPointId: to, payout: pay[i]!, status: 'open' as const, commuterId: null, tripInstanceId: null, plannedPickupAt: null, plannedDropoffAt: null }));
   for (const extra of old.filter((l) => l.position >= rows.length)) {
     await tx.delete(shipmentLegs).where(eq(shipmentLegs.id, extra.id));
   }
@@ -382,14 +439,16 @@ async function writeLegs(tx: Tx, s: Shipment, stops: string[]): Promise<Leg[]> {
   return legsOf(tx, s.id);
 }
 
-async function writeOffers(tx: Tx, leg: Leg, matches: Match[], now: number): Promise<number> {
+async function writeOffers(tx: Tx, s: Shipment, leg: Leg, legCount: number, matches: Match[], now: number): Promise<number> {
+  if (matches.length === 0) return 0;
+  const own = new Set(s.priceSnapshot.networkPayout === undefined ? [] : (await tx.select({ id: networkMembers.commuterId }).from(networkMembers).where(and(eq(networkMembers.companyId, s.companyId), eq(networkMembers.status, 'approved')))).map((m) => m.id));
   const rows = await tx.insert(matchOffers).values(matches.map((m) => ({
     legId: leg.id, shipmentId: leg.shipmentId, commuterId: m.commuterId, tripInstanceId: m.tripId.startsWith(NEARBY) ? null : m.tripId, scoreBp: Math.round(m.score * 100), // Someone on call travels only for this parcel, so their whole journey counts.
     addedMinutes: m.tripId.startsWith(NEARBY) ? Math.ceil((m.dropoffAt - now) / MINUTE) : m.addedMinutes,
-    payout: leg.payout, reasons: m.reasons, pickupAt: new Date(m.pickupAt), dropoffAt: new Date(m.dropoffAt), expiresAt: new Date(m.tripId.startsWith(NEARBY) ? now + 10 * MINUTE : Math.min(now + 2 * HOUR, m.pickupAt - 5 * MINUTE)),
-  }))).onConflictDoNothing().returning({ id: matchOffers.id });
+    payout: payFor(s, leg, legCount, own.has(m.commuterId)), reasons: m.reasons, pickupAt: new Date(m.pickupAt), dropoffAt: new Date(m.dropoffAt), expiresAt: new Date(m.tripId.startsWith(NEARBY) ? now + 10 * MINUTE : Math.min(now + 2 * HOUR, m.pickupAt - 5 * MINUTE)),
+  }))).onConflictDoNothing().returning({ commuterId: matchOffers.commuterId });
   if (rows.length > 0) {
-    const people = await tx.select({ userId: commuters.userId }).from(commuters).where(inArray(commuters.id, matches.map((m) => m.commuterId)));
+    const people = await tx.select({ userId: commuters.userId }).from(commuters).where(inArray(commuters.id, rows.map((r) => r.commuterId)));
     await tx.insert(notifications).values(people.map((p) => ({ userId: p.userId, kind: 'offer', data: { shipmentId: leg.shipmentId } })));
   }
   if (rows.length > 0) await tx.update(shipmentLegs).set({ status: 'offered' }).where(eq(shipmentLegs.id, leg.id));
@@ -407,7 +466,7 @@ async function offerOpenLegs(tx: Tx, s: Shipment, open: Leg[], candidates: Match
       readyAt: before?.plannedDropoffAt ? before.plannedDropoffAt.getTime() + 20 * MINUTE : target.readyAt,
       deadline: after?.plannedPickupAt ? after.plannedPickupAt.getTime() - 20 * MINUTE : target.deadline,
       cod: after ? 0 : s.cod }]);
-    sent += matches.length > 0 ? await writeOffers(tx, leg, matches.slice(0, OFFERS_PER_LEG), now) : 0;
+    sent += await writeOffers(tx, s, leg, legs.length, matches.slice(0, OFFERS_PER_LEG), now);
   }
   return sent;
 }
@@ -445,7 +504,7 @@ export async function acceptOffer(db: Database, actor: Actor, offerId: string, n
     }
     await tx.update(matchOffers).set({ status: 'taken' }).where(and(eq(matchOffers.legId, leg.id), eq(matchOffers.status, 'open'), ne(matchOffers.id, offerId)));
     await tx.update(matchOffers).set({ status: 'accepted', answeredAt: new Date(now) }).where(eq(matchOffers.id, offerId));
-    await tx.update(shipmentLegs).set({ status: 'accepted', commuterId, tripInstanceId: offer.tripInstanceId, plannedPickupAt: offer.pickupAt, plannedDropoffAt: offer.dropoffAt }).where(eq(shipmentLegs.id, leg.id));
+    await tx.update(shipmentLegs).set({ status: 'accepted', commuterId, payout: offer.payout, tripInstanceId: offer.tripInstanceId, plannedPickupAt: offer.pickupAt, plannedDropoffAt: offer.dropoffAt }).where(eq(shipmentLegs.id, leg.id));
     await tx.update(commuters).set({ lastAcceptedAt: new Date(now) }).where(eq(commuters.id, commuterId));
     const waiting = legs.some((l) => l.id !== leg.id && l.status !== 'accepted');
     return waiting || s.state !== 'matching' ? s : move(tx, s, 'matched', actor);
@@ -456,7 +515,9 @@ async function freeLeg(tx: Tx, s: Shipment, leg: Leg, status: 'open' | 'failed')
   if (leg.tripInstanceId && leg.status === 'accepted') {
     await tx.update(tripInstances).set({ usedUnits: sql`greatest(0, ${tripInstances.usedUnits} - ${sizeUnits[s.size]})` }).where(eq(tripInstances.id, leg.tripInstanceId));
   }
-  await tx.update(shipmentLegs).set({ status, commuterId: null, tripInstanceId: null }).where(eq(shipmentLegs.id, leg.id));
+  // The next person may not be one of the company's own, so the leg goes back to the ordinary pay.
+  const { pay } = await shares(tx, s, (await legsOf(tx, s.id)).map((l) => l.toPointId));
+  await tx.update(shipmentLegs).set({ status, commuterId: null, tripInstanceId: null, payout: pay[leg.position] ?? leg.payout }).where(eq(shipmentLegs.id, leg.id));
 }
 
 /** Refusing is free, before or after accepting, until the parcel is in hand. */
@@ -485,6 +546,35 @@ export async function refuseOffer(db: Database, actor: Actor, offerId: string, n
   if (again) await dispatch(db, peek.shipmentId, now);
 }
 
+/**
+ * Someone accepted, the parcel was ready at the agreed time, and nobody came. The parcel goes to someone else.
+ * It counts only when the parcel was really there to be picked up; a late sender or a late first leg is not a no-show.
+ */
+export async function noShows(db: Database, now = Date.now()): Promise<number> {
+  const due = await db.select({ legId: shipmentLegs.id, shipmentId: shipmentLegs.shipmentId }).from(shipmentLegs).innerJoin(shipments, eq(shipments.id, shipmentLegs.shipmentId))
+    .where(and(eq(shipmentLegs.status, 'accepted'), inArray(shipments.state, ['sealed', 'ready_for_handover']), lte(shipmentLegs.plannedPickupAt, new Date(now - limits.noShowMinutes() * MINUTE)))).limit(200);
+  let n = 0;
+  for (const d of due) {
+    const freed = await db.transaction(async (tx) => {
+      const s = await lock(tx, d.shipmentId), legs = await legsOf(tx, s.id), leg = legs.find((l) => l.id === d.legId);
+      if (!leg?.commuterId || leg.status !== 'accepted' || !leg.plannedPickupAt) return false;
+      const later = leg.position > 0;
+      if (s.state !== (later ? 'ready_for_handover' : 'sealed') || legs.some((l) => l.position < leg.position && l.status !== 'done')) return false;
+      const [ready] = later ? await tx.select({ at: custodyRecords.occurredAt }).from(custodyRecords).where(eq(custodyRecords.shipmentId, s.id)).orderBy(desc(custodyRecords.position)).limit(1)
+        : await tx.select({ at: seals.appliedAt }).from(seals).where(and(eq(seals.shipmentId, s.id), eq(seals.status, 'applied')));
+      if (!ready?.at || ready.at.getTime() > leg.plannedPickupAt.getTime()) return false;
+      await addTrust(tx, leg.commuterId, 'no_show_after_accept', s.id);
+      // Marked as refused, so the same parcel is not offered to them again.
+      await tx.update(matchOffers).set({ status: 'refused', answeredAt: new Date(now) }).where(and(eq(matchOffers.legId, leg.id), eq(matchOffers.commuterId, leg.commuterId), eq(matchOffers.status, 'accepted')));
+      await freeLeg(tx, s, leg, 'open');
+      if (!later) await move(tx, s, 'matching', { kind: 'system' }, { reason: 'no_show' });
+      return true;
+    });
+    if (freed) { n++; await dispatch(db, d.shipmentId, now); }
+  }
+  return n;
+}
+
 // ---------- seal and custody ----------
 
 export async function sealShipment(db: Database, actor: Actor, id: string, raw: unknown, now = Date.now()): Promise<Shipment> {
@@ -496,7 +586,11 @@ export async function sealShipment(db: Database, actor: Actor, id: string, raw: 
     if (current?.number === input.sealNumber && s.state === 'sealed') return s;
     if (s.state !== 'matched') throw new AppError('wrong_state', { state: s.state });
     // Matched again after a refusal: the parcel is still under the same seal.
-    if (current?.number === input.sealNumber) return move(tx, s, 'sealed', actor, { sealNumber: input.sealNumber });
+    if (current?.number === input.sealNumber) {
+      // It is ready for the new carrier from this moment, not from the first time.
+      await tx.update(seals).set({ appliedAt: new Date(now) }).where(eq(seals.id, current.id));
+      return move(tx, s, 'sealed', actor, { sealNumber: input.sealNumber });
+    }
     if (current) await tx.update(seals).set({ status: 'void' }).where(eq(seals.id, current.id));
     const [used] = await tx.update(seals).set({ shipmentId: id, photoKey: input.photoKey, status: 'applied', appliedAt: new Date(now) })
       .where(and(eq(seals.number, input.sealNumber), eq(seals.companyId, s.companyId), eq(seals.status, 'issued'))).returning();
@@ -562,6 +656,8 @@ export async function recordHandover(db: Database, actor: Actor, id: string, raw
     const checked = handOver(sender, applied.number, chain, { from: holding, to: step.to, sealNumber: input.sealNumber, sealIntact: input.sealIntact,
       codeMatches: safeEqual(input.code, expectedCode(s, input.to, position)), at, pointId: step.pointId, clientKey: input.clientKey });
     if (!checked.ok) {
+      // One wrong digit is not a swapped seal: the person reads it again first, and says so if it really differs.
+      if (checked.error === 'seal_mismatch' && !input.sealDiffers) throw new AppError('seal_mismatch', { retry: true });
       if (checked.error === 'seal_mismatch' || checked.error === 'seal_broken') {
         await openIncident(tx, s, actor, checked.error === 'seal_broken' ? 'seal_broken' : 'risk_flag', checked.error === 'seal_broken' ? 'الختم مكسور عند التسليم / Seal broken at the handover' : 'رقم الختم مختلف عند التسليم / A different seal number at the handover', [{ code: checked.error, expected: applied.number, seen: input.sealNumber }]);
         return { alarm: checked.error, s };
@@ -629,14 +725,18 @@ async function requireHolder(tx: Tx, s: Shipment, actor: Actor): Promise<void> {
   if (!ok) throw new AppError('not_holder');
 }
 
-export async function failHandover(db: Database, actor: Actor, id: string, reason: 'no_answer' | 'refused' | 'wrong_place' | 'cash_not_ready'): Promise<Shipment> {
+export async function failHandover(db: Database, actor: Actor, id: string, reason: 'no_answer' | 'refused' | 'wrong_place' | 'cash_not_ready', clientKey?: string): Promise<Shipment> {
   return db.transaction(async (tx) => {
     const s = await lock(tx, id);
+    if (clientKey && actor.kind === 'user') {
+      const [before] = await tx.select({ id: shipmentEvents.id }).from(shipmentEvents).where(and(eq(shipmentEvents.shipmentId, id), eq(shipmentEvents.toState, 'handover_failed'), eq(shipmentEvents.actorId, actor.userId), sql`${shipmentEvents.data}->>'clientKey' = ${clientKey}`)).limit(1);
+      if (before) return s;
+    }
     await requireHolder(tx, s, actor);
     if (!['in_transit', 'ready_for_handover'].includes(s.state)) throw new AppError('wrong_state', { state: s.state });
     if ((await legsOf(tx, id)).some((l) => !['carrying', 'done'].includes(l.status))) throw new AppError('wrong_state', { reason: 'legs_remaining' });
     const ready = s.state === 'in_transit' ? await move(tx, s, 'ready_for_handover', actor) : s;
-    return move(tx, ready, 'handover_failed', actor, { reason });
+    return move(tx, ready, 'handover_failed', actor, { reason, ...(clientKey ? { clientKey } : {}) });
   });
 }
 
@@ -662,14 +762,14 @@ export async function startReturn(db: Database, actor: Actor, id: string): Promi
 
 // ---------- incidents ----------
 
-async function openIncident(tx: Tx, s: Shipment, actor: Actor, kind: (typeof incidents.$inferInsert)['kind'], details: string, signals: unknown[] = []): Promise<string> {
-  const [row] = await tx.insert(incidents).values({ shipmentId: s.id, companyId: s.companyId, reportedBy: actor.kind === 'user' ? actor.userId : null, kind, severity: kind === 'other' ? 'medium' : 'high', details, signals }).returning({ id: incidents.id });
+async function openIncident(tx: Tx, s: Shipment, actor: Actor, kind: (typeof incidents.$inferInsert)['kind'], details: string, signals: unknown[] = [], clientKey: string | null = null): Promise<string> {
+  const [row] = await tx.insert(incidents).values({ shipmentId: s.id, companyId: s.companyId, reportedBy: actor.kind === 'user' ? actor.userId : null, kind, severity: kind === 'other' ? 'medium' : 'high', details, signals, clientKey }).returning({ id: incidents.id });
   if (canTransition(s.state, 'incident')) await move(tx, s, 'incident', actor, { incidentId: row!.id, kind }, { stateBeforeIncident: s.state });
   return row!.id;
 }
 
 /** Anyone in the parcel's journey can report it. Reporting never costs a commuter anything. */
-export async function reportIncident(db: Database, actor: Actor, id: string, kind: (typeof incidents.$inferInsert)['kind'], details: string): Promise<string> {
+export async function reportIncident(db: Database, actor: Actor, id: string, kind: (typeof incidents.$inferInsert)['kind'], details: string, clientKey?: string): Promise<string> {
   return db.transaction(async (tx) => {
     const s = await lock(tx, id);
     const legs = await legsOf(tx, id);
@@ -677,14 +777,18 @@ export async function reportIncident(db: Database, actor: Actor, id: string, kin
       ? (await tx.select({ id: matchOffers.id }).from(matchOffers).where(and(eq(matchOffers.shipmentId, id), eq(matchOffers.commuterId, actor.commuterId))).limit(1)).length > 0 : false;
     const atPoint = actor.kind === 'user' && legs.some((l) => actor.pointIds.includes(l.toPointId));
     if (!offered && !atPoint && !isStaff(actor, 'support')) requireCompany(actor, s.companyId);
-    if (kind === 'unsafe_contents' && actor.kind === 'user' && actor.commuterId) {
-      await tx.insert(trustEvents).values({ commuterId: actor.commuterId, shipmentId: id, reason: 'reported_unsafe_parcel' });
-    }
-    return openIncident(tx, s, actor, kind, details);
+    // The parcel is locked, so a phone that sends the same report twice always finds the first one.
+    const [before] = clientKey ? await tx.select({ id: incidents.id }).from(incidents).where(and(eq(incidents.shipmentId, id), eq(incidents.clientKey, clientKey))) : [];
+    return before?.id ?? openIncident(tx, s, actor, kind, details, [], clientKey);
   });
 }
 
-export async function resolveIncident(db: Database, actor: Actor, incidentId: string, resolution: string, outcome: 'continue' | 'return', now = Date.now()): Promise<Shipment | null> {
+/** What a person at support decided about the people involved. Nothing is assumed: both are off unless chosen. */
+export type Judgement = { /** The report of an unsafe parcel was right. */ reportConfirmed?: boolean | undefined; /** Whoever carried it was responsible. */ atFault?: boolean | undefined };
+/** A seal with another number is reported as a flag, and is the same fault as a broken one. */
+const faultOf = (i: typeof incidents.$inferSelect): 'seal_broken_at_fault' | 'parcel_lost_at_fault' | null =>
+  i.kind === 'lost' ? 'parcel_lost_at_fault' : i.kind === 'seal_broken' || i.signals.some((x) => (x as { code?: string }).code === 'seal_mismatch') ? 'seal_broken_at_fault' : null;
+export async function resolveIncident(db: Database, actor: Actor, incidentId: string, resolution: string, outcome: 'continue' | 'return', now = Date.now(), judged: Judgement = {}): Promise<Shipment | null> {
   requireStaff(actor, 'support');
   return db.transaction(async (tx) => {
     const [i] = await tx.select().from(incidents).where(eq(incidents.id, incidentId)).for('update');
@@ -692,12 +796,27 @@ export async function resolveIncident(db: Database, actor: Actor, incidentId: st
     if (i.status === 'resolved') throw new AppError('conflict');
     await tx.update(incidents).set({ status: 'resolved', resolution, resolvedAt: new Date(now) }).where(eq(incidents.id, incidentId));
     if (!i.shipmentId) return null;
-    const s = await lock(tx, i.shipmentId);
+    const s = await lock(tx, i.shipmentId), chain = await chainOf(tx, s.id);
+    if (judged.reportConfirmed) {
+      const [by] = i.kind === 'unsafe_contents' && i.reportedBy ? await tx.select({ id: commuters.id }).from(commuters).where(eq(commuters.userId, i.reportedBy)) : [];
+      if (!by) throw new AppError('invalid', { field: 'reportConfirmed' });
+      await addTrust(tx, by.id, 'reported_unsafe_parcel', s.id);
+    }
+    if (judged.atFault) {
+      const reason = faultOf(i), carrier = chain.findLast((r) => r.to.kind === 'commuter')?.to.id;
+      if (!reason || !carrier) throw new AppError('invalid', { field: 'atFault' });
+      await addTrust(tx, carrier, reason, s.id);
+    }
     const [other] = await tx.select({ id: incidents.id }).from(incidents).where(and(eq(incidents.shipmentId, s.id), ne(incidents.status, 'resolved'))).limit(1);
     if (other || s.state !== 'incident') return s;
+    // It never left the sender, so there is nothing to carry back and nothing to pay for.
+    if (chain.length === 0) {
+      for (const l of await legsOf(tx, s.id)) await freeLeg(tx, s, l, 'failed');
+      await tx.update(seals).set({ status: 'opened' }).where(and(eq(seals.shipmentId, s.id), eq(seals.status, 'applied')));
+      return move(tx, s, 'returned', actor, { incidentId });
+    }
     if (outcome === 'return') return move(tx, s, 'returning', actor, { incidentId });
     const back = s.stateBeforeIncident;
-    // A parcel that never left the sender goes back to them; one on the road carries on.
     const to: ShipmentState = back === 'delivered' ? 'delivered' : back === 'ready_for_handover' || back === 'handover_failed' ? 'ready_for_handover' : back === 'in_transit' || back === 'picked_up' || back === 'rescheduled' ? 'in_transit' : 'returning';
     const moved = await move(tx, s, to, actor, { incidentId }, { stateBeforeIncident: null });
     return moved.state === 'delivered' ? settle(tx, moved, now) : moved;
@@ -713,10 +832,14 @@ async function postSettlement(tx: Tx, s: Shipment): Promise<void> {
   const shops = ends.filter((e) => e.kind === 'partner_shop').map((e) => e.id);
   const fees = new Map<string, number>();
   if (shops.length > 0) allocate(money(p.pointFee), shops.map(() => 1)).forEach((m, i) => fees.set(shops[i]!, m.amount));
-  for (const l of legs.slice(0, -1)) fees.set(l.toPointId, (fees.get(l.toPointId) ?? 0) + defaultPricing.pointFee);
+  // Only what really happened is paid: a leg nobody travelled costs the company nothing.
+  const travelled = legs.filter((l) => l.commuterId && ['carrying', 'done'].includes(l.status));
+  for (const l of travelled.filter((x) => x.status === 'done' && x.position < legs.length - 1)) fees.set(l.toPointId, (fees.get(l.toPointId) ?? 0) + defaultPricing.pointFee);
   const payouts = new Map<string, number>();
-  for (const l of legs) if (l.commuterId) payouts.set(l.commuterId, (payouts.get(l.commuterId) ?? 0) + l.payout);
-  await post(tx, settleShipment({ id: s.id, companyId: s.companyId, currency: s.currency, cod: s.cod, companyPrice: p.companyPrice, platformFee: p.platformFee,
+  for (const l of travelled) payouts.set(l.commuterId!, (payouts.get(l.commuterId!) ?? 0) + l.payout);
+  const total = (m: Map<string, number>): number => [...m.values()].reduce((a, b) => a + b, 0), companyPrice = p.platformFee + total(fees) + total(payouts);
+  await tx.update(shipments).set({ charged: companyPrice }).where(eq(shipments.id, s.id));
+  await post(tx, settleShipment({ id: s.id, companyId: s.companyId, currency: s.currency, cod: s.cod, companyPrice, platformFee: p.platformFee,
     payouts: [...payouts].map(([commuterId, amount]) => ({ commuterId, amount })), pointFees: [...fees].map(([pointId, amount]) => ({ pointId, amount })) }), s.id);
 }
 
@@ -745,6 +868,7 @@ export async function depositCash(db: Database, actor: Actor, shipmentIds: strin
       if (cash.status === 'held') {
         await tx.update(codCollections).set({ status: 'deposited', depositedAt: new Date(now) }).where(eq(codCollections.id, cash.id));
         await post(tx, cashDeposited(id, cash.commuterId ? accounts.commuterCash(cash.commuterId) : accounts.pointCash(cash.pointId!), cash.amount, cash.currency), id);
+        if (cash.commuterId && !cashIsLate(cash.collectedAt, now)) await addTrust(tx, cash.commuterId, 'cash_settled_on_time', id);
       }
       return settle(tx, s, now);
     }));
@@ -776,9 +900,11 @@ export async function track(db: Database, code: string): Promise<{ code: string;
 /** Offers that still matter to this commuter: what they need to know before accepting. */
 export async function myOffers(db: Database, actor: Actor, now = Date.now()) {
   const commuterId = requireCommuter(actor);
-  return db.select({ id: matchOffers.id, shipmentId: shipments.id, category: shipments.category, description: shipments.description, size: shipments.size, weightG: shipments.weightG, declaredValue: shipments.declaredValue,
+  const from = alias(points, 'from_point'), to = alias(points, 'to_point');
+  return db.select({ id: matchOffers.id, shipmentId: shipments.id, companyId: shipments.companyId, company: companies.name, fromPointId: from.id, toPointId: to.id, from: { ar: from.nameAr, en: from.nameEn }, to: { ar: to.nameAr, en: to.nameEn }, category: shipments.category, description: shipments.description, size: shipments.size, weightG: shipments.weightG, declaredValue: shipments.declaredValue,
     cod: shipments.cod, currency: shipments.currency, payout: matchOffers.payout, addedMinutes: matchOffers.addedMinutes, reasons: matchOffers.reasons, pickupAt: matchOffers.pickupAt, dropoffAt: matchOffers.dropoffAt, expiresAt: matchOffers.expiresAt })
-    .from(matchOffers).innerJoin(shipments, eq(shipments.id, matchOffers.shipmentId))
+    .from(matchOffers).innerJoin(shipments, eq(shipments.id, matchOffers.shipmentId)).innerJoin(companies, eq(companies.id, shipments.companyId)).innerJoin(shipmentLegs, eq(shipmentLegs.id, matchOffers.legId))
+    .innerJoin(from, eq(from.id, shipmentLegs.fromPointId)).innerJoin(to, eq(to.id, shipmentLegs.toPointId))
     .where(and(eq(matchOffers.commuterId, commuterId), eq(matchOffers.status, 'open'), gt(matchOffers.expiresAt, new Date(now)))).orderBy(desc(matchOffers.scoreBp));
 }
 
@@ -823,6 +949,7 @@ async function byCode(db: Database, code: string): Promise<Shipment> {
 /** The handover code opens only to someone who knows the end of the phone number the parcel was sent to. */
 export async function recipientCode(db: Database, code: string, last4: string, now = Date.now()) {
   const s = await byCode(db, code);
+  if (s.personalDataRemovedAt) throw new AppError('not_found');
   await hit(db, `recipient-code:${s.id}`, 5, 60 * MINUTE, now);
   if (!safeEqual(unseal(s.recipientPhoneCipher, `shipment-phone:${s.id}`).slice(-4), last4)) throw new AppError('wrong_code');
   return { code: unseal(s.handoverCodeCipher, `shipment-code:${s.id}`), cod: s.cod, currency: s.currency };
@@ -858,15 +985,15 @@ export async function recipientMove(db: Database, code: string, pointId: string,
   });
   await dispatch(db, id, now);
 }
-/** Who is due a message with the tracking link: their parcel has just been picked up. */
-export async function messageRecipients(db: Database, send: (m: { to: string; name: string; code: string; companyId: string }) => Promise<void>, now = Date.now()): Promise<number> {
-  const due = await db.select().from(shipments).where(and(inArray(shipments.state, ['picked_up', 'in_transit', 'ready_for_handover']), isNull(shipments.recipientNotifiedAt), eq(shipments.testMode, false), eq(shipments.isDemo, false))).limit(100);
+/** Who is due a message with the tracking link: the shop has confirmed their order, so they can still choose another point. */
+export async function messageRecipients(db: Database, send: (m: { to: string; name: string; code: string; companyId: string; locale: 'ar' | 'en' }) => Promise<void>, now = Date.now()): Promise<number> {
+  const due = await db.select().from(shipments).where(and(notInArray(shipments.state, ['draft', 'cancelled', 'delivered', 'settled', 'returning', 'returned']), isNull(shipments.personalDataRemovedAt), isNull(shipments.recipientNotifiedAt), eq(shipments.testMode, false), eq(shipments.isDemo, false))).limit(100);
   let sent = 0;
   for (const s of due) {
     // Claimed first, so two runs never send twice.
     const [mine] = await db.update(shipments).set({ recipientNotifiedAt: new Date(now) }).where(and(eq(shipments.id, s.id), isNull(shipments.recipientNotifiedAt))).returning({ id: shipments.id });
     if (!mine) continue;
-    try { await send({ to: unseal(s.recipientPhoneCipher, `shipment-phone:${s.id}`), name: s.recipientFirstName, code: s.code, companyId: s.companyId }); sent++; }
+    try { await send({ to: unseal(s.recipientPhoneCipher, `shipment-phone:${s.id}`), name: s.recipientFirstName, code: s.code, companyId: s.companyId, locale: s.recipientLocale }); sent++; }
     catch (e) { console.error('[recipient message]', e instanceof Error ? e.message : e); await db.update(shipments).set({ recipientNotifiedAt: null }).where(eq(shipments.id, s.id)); }
   }
   return sent;

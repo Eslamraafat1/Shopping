@@ -10,6 +10,14 @@ export function setMotion(on: boolean): void {
   try { localStorage.setItem('motion', on ? 'on' : 'off'); } catch { /* private mode */ }
   window.dispatchEvent(new Event(EVENT));
 }
+const GESTURES = ['pointermove', 'pointerdown', 'touchstart', 'wheel', 'scroll', 'keydown'] as const;
+/** Runs once the visitor does anything at all, or at once when the page opens already scrolled. Scenes driven by scrolling need no script before that. */
+export function onFirstMove(f: () => void): () => void {
+  const end = () => { for (const e of GESTURES) window.removeEventListener(e, go); }, go = () => { end(); f(); };
+  if (scrollY > 0) { f(); return () => undefined; }
+  for (const e of GESTURES) window.addEventListener(e, go, { passive: true });
+  return end;
+}
 export const useCalm = (): boolean => useSyncExternalStore(onMotionChange, calm, () => true);
 /** Weak devices and data-savers get the rendered still instead of live 3D. */
 export function canDraw3D(): boolean {

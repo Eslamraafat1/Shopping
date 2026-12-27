@@ -8,8 +8,10 @@ import { requireCommuter, requireCompany, type Actor } from './actor';
 import { fingerprint, randomCode, randomToken, seal, sha256 } from './crypto';
 import { parseCsv } from './csv';
 import { AppError } from './errors';
-import { balanceOf, post } from './ledger';
+import { balanceOf, post, reserved } from './ledger';
 import { checkOutboundUrl } from './net';
+import { MIN_PAYOUT } from './people';
+import { abilities, planOf, requirePlan } from './plans';
 import { createShipment } from './shipments';
 
 /** Settings, money, keys and team belong to the owner, not to every member of staff or to an API key. */
@@ -24,6 +26,7 @@ const audit = (db: Pick<Database, 'insert'>, actorId: string, action: string, ta
 // ---------- keys and webhooks ----------
 export async function createApiKey(db: Database, actor: Actor, companyId: string, name: string, testMode: boolean) {
   const by = requireOwner(actor, companyId);
+  if (!testMode) await requirePlan(db, companyId, 'api');
   const raw = `bm_${testMode ? 'test' : 'live'}_${randomToken()}`;
   const [k] = await db.insert(apiKeys).values({ companyId, name, testMode, prefix: raw.slice(0, 14), keyHash: sha256(raw) }).returning();
   await audit(db, by, 'api_key.created', 'api_key', k!.id, { companyId, testMode });
@@ -71,6 +74,8 @@ export async function saveBranding(db: Database, actor: Actor, companyId: string
 }
 export async function saveSettings(db: Database, actor: Actor, companyId: string, settings: (typeof companies.$inferSelect)['settings']) {
   const by = requireOwner(actor, companyId);
+  // Going back to the open network is always possible.
+  if (settings.networkMode !== 'open' || settings.ownCouriersFirst) await requirePlan(db, companyId, 'network');
   const [c] = await db.update(companies).set({ settings }).where(eq(companies.id, companyId)).returning();
   await audit(db, by, 'company.settings', 'company', companyId, settings);
   return c!.settings;
@@ -83,13 +88,14 @@ export async function saveProfile(db: Database, actor: Actor, companyId: string,
 }
 export async function companyProfile(db: Database, actor: Actor, companyId: string) {
   requireCompany(actor, companyId);
-  const [[c], [b]] = await Promise.all([db.select().from(companies).where(eq(companies.id, companyId)), db.select().from(companyBranding).where(eq(companyBranding.companyId, companyId))]);
-  return { id: c!.id, kind: c!.kind, name: c!.name, slug: c!.slug, industry: c!.industry, phone: c!.phone, status: c!.status, settings: c!.settings, branding: b ?? null };
+  const [[c], [b], plan] = await Promise.all([db.select().from(companies).where(eq(companies.id, companyId)), db.select().from(companyBranding).where(eq(companyBranding.companyId, companyId)), planOf(db, companyId)]);
+  return { id: c!.id, kind: c!.kind, name: c!.name, slug: c!.slug, industry: c!.industry, phone: c!.phone, status: c!.status, settings: c!.settings, branding: b ?? null, plan: { id: plan.id, nameAr: plan.nameAr, nameEn: plan.nameEn, endsAt: plan.endsAt, can: abilities(plan) } };
 }
 
 // ---------- private network ----------
 export async function createInvite(db: Database, actor: Actor, companyId: string, name: string, payoutOverride?: number) {
   requireOwner(actor, companyId);
+  await requirePlan(db, companyId, 'network');
   const code = randomCode(10);
   const inviteCodeHash = fingerprint(code, 'invite');
   const [old] = await db.select().from(privateNetworks).where(eq(privateNetworks.companyId, companyId)).limit(1);
@@ -120,6 +126,8 @@ export async function updateMember(db: Database, actor: Actor, companyId: string
   requireCompany(actor, companyId);
   const set = Object.fromEntries(Object.entries(change).filter(([, v]) => v !== undefined));
   if (Object.keys(set).length === 0) throw new AppError('invalid');
+  // Removing someone is always possible.
+  if (change.status !== 'removed') await requirePlan(db, companyId, 'network');
   const [m] = await db.update(networkMembers).set(set).where(and(eq(networkMembers.id, id), eq(networkMembers.companyId, companyId))).returning();
   if (!m) throw new AppError('not_found');
   return { id: m.id, status: m.status, group: m.group, priority: m.priority, isOwnCourier: m.isOwnCourier };
@@ -129,15 +137,16 @@ export async function updateMember(db: Database, actor: Actor, companyId: string
 export async function wallet(db: Database, actor: Actor, companyId: string) {
   requireCompany(actor, companyId);
   const account = accounts.companyPayable(companyId);
-  const [balance, held, entries, sent] = await Promise.all([
+  const [balance, held, promised, entries, sent] = await Promise.all([
     balanceOf(db, account),
     db.select({ n: sql<string>`coalesce(sum(${codCollections.amount}), 0)` }).from(codCollections).where(and(eq(codCollections.companyId, companyId), eq(codCollections.status, 'held'))),
+    reserved(db, companyId),
     db.select({ id: ledgerEntries.id, kind: ledgerEntries.kind, amount: ledgerEntries.amount, shipmentId: ledgerEntries.shipmentId, createdAt: ledgerEntries.createdAt }).from(ledgerEntries).where(eq(ledgerEntries.accountKey, account)).orderBy(desc(ledgerEntries.createdAt)).limit(100),
     db.select().from(payouts).where(eq(payouts.companyId, companyId)).orderBy(desc(payouts.createdAt)).limit(50),
   ]);
   const withCarriers = Number(held[0]!.n);
-  // Payable is a credit. Cash still with a carrier is owed, but cannot be paid out yet.
-  return { owed: -balance, withCarriers, available: Math.max(0, -balance - withCarriers), entries: entries.map((e) => ({ ...e, amount: -e.amount })), payouts: sent.map((p) => ({ id: p.id, amount: p.amount, status: p.status, createdAt: p.createdAt, paidAt: p.paidAt })) };
+  // Payable is a credit. Cash still with a carrier is owed, but cannot be paid out yet, and shipping already ordered stays put aside.
+  return { owed: -balance, withCarriers, reserved: promised, available: Math.max(0, -balance - withCarriers - promised), entries: entries.map((e) => ({ ...e, amount: -e.amount })), payouts: sent.map((p) => ({ id: p.id, amount: p.amount, status: p.status, createdAt: p.createdAt, paidAt: p.paidAt })) };
 }
 export async function requestPayout(db: Database, actor: Actor, companyId: string, amount: number, key: string) {
   requireOwner(actor, companyId);
@@ -146,7 +155,8 @@ export async function requestPayout(db: Database, actor: Actor, companyId: strin
     // The company row is the lock: two requests cannot both spend the same balance.
     await tx.select({ id: companies.id }).from(companies).where(eq(companies.id, companyId)).for('update');
     const [held] = await tx.select({ n: sql<string>`coalesce(sum(${codCollections.amount}), 0)` }).from(codCollections).where(and(eq(codCollections.companyId, companyId), eq(codCollections.status, 'held')));
-    const available = -(await balanceOf(tx, account)) - Number(held!.n);
+    const available = -(await balanceOf(tx, account)) - Number(held!.n) - (await reserved(tx, companyId));
+    if (amount < MIN_PAYOUT && amount !== available) throw new AppError('invalid', { field: 'amount', min: MIN_PAYOUT });
     if (amount > available) throw new AppError('limit_reached', { limit: 'balance', available: Math.max(0, available) });
     const [p] = await tx.insert(payouts).values({ accountKey: account, companyId, amount, idempotencyKey: `${companyId}:${key}`, provider: process.env.PAYOUT_DRIVER ?? 'manual' }).returning();
     await post(tx, payOut(p!.id, account, amount, p!.currency));
@@ -168,7 +178,7 @@ export async function importShipments(db: Database, actor: Actor, companyId: str
   const pounds = (v: string | undefined): number => (/^\d+(\.\d{1,2})?$/.test(v ?? '') ? Math.round(Number(v) * 100) : Number.NaN);
   for (const [i, cells] of rows.entries()) {
     const row = i + 2, r = Object.fromEntries(names.map((n, k) => [n, cells[k]?.trim() ?? '']));
-    const parsed = createShipmentSchema.safeParse({ ...r, reference: r.reference || undefined, weightG: Number(r.weightG), declaredValue: pounds(r.declaredValue), cod: r.cod ? pounds(r.cod) : 0 });
+    const parsed = createShipmentSchema.safeParse({ ...r, reference: r.reference || undefined, recipientLocale: r.recipientLocale || undefined, networkGroup: r.networkGroup || undefined, weightG: Number(r.weightG), declaredValue: pounds(r.declaredValue), cod: r.cod ? pounds(r.cod) : 0 });
     if (!parsed.success) { errors.push(...parsed.error.issues.map((x) => ({ row, field: x.path.join('.'), message: x.message }))); continue; }
     try {
       const s = await createShipment(db, actor, companyId, parsed.data, `import:${batch}:${row}`, now);

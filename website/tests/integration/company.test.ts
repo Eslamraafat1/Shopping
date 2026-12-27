@@ -19,6 +19,7 @@ let h: Awaited<ReturnType<typeof testDb>>, w: Awaited<ReturnType<typeof buildWor
 const code = async (p: Promise<unknown>): Promise<string> => { try { await p; return 'ok'; } catch (e) { return (e as { code?: string }).code ?? (e as Error).message; } };
 beforeAll(async () => {
   h = await testDb(); w = await buildWorld(h.db); shop = await w.company('shop'); rival = await w.company('rival');
+  await w.subscribe('shop', ['private_network', 'api']); await w.subscribe('rival', ['private_network']);
   await h.db.insert(users).values({ id: 'clerk', name: 'clerk', email: 'clerk@example.test' });
   await C.addTeamMember(h.db, shop, 'shop', 'Clerk@example.test');
   staff = await loadUserActor(h.db, 'clerk');

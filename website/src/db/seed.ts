@@ -1,11 +1,13 @@
-import { count, inArray } from 'drizzle-orm';
+import { count, eq, inArray } from 'drizzle-orm';
 import { brand } from '@/config/brand';
+import { accounts, balanced } from '@/engines/ledger';
 import { fromWall, HOUR, toWall } from '@/engines/time';
 import { defaultPricing } from '@/engines/pricing';
 import { defaultTrustPolicy } from '@/engines/trust';
 import { loadUserActor, type UserActor } from '@/server/actor';
 import { createAuth } from '@/server/auth';
 import { unseal } from '@/server/crypto';
+import { post } from '@/server/ledger';
 import * as S from '@/server/shipments';
 import { planTripInstances } from '@/server/trips';
 import { lineTexts } from '@/content/line-texts';
@@ -36,7 +38,7 @@ export async function seedConfiguration(db: Database): Promise<void> {
 export async function seedDemo(db: Database, now = Date.now(), log: (m: string) => void = () => {}): Promise<void> {
   if (process.env.NODE_ENV === 'production') throw new Error('Demo data refuses to run in production');
   const [existing] = await db.select({ n: count() }).from(t.areas);
-  if ((existing?.n ?? 0) > 0) { log('Demo data is already there.'); return; }
+  if ((existing?.n ?? 0) > 0) { await equipDemoCompanies(db); log('Demo data is already there.'); return; }
   const today = toWall(now, 'Africa/Cairo').date;
 
   await db.insert(t.cities).values({ id: 'greater-cairo', countryCode: 'EG', slug: 'greater-cairo', nameAr: 'القاهرة الكبرى', nameEn: 'Greater Cairo', live: true });
@@ -101,8 +103,18 @@ export async function seedDemo(db: Database, now = Date.now(), log: (m: string) 
   const [network] = await db.insert(t.privateNetworks).values({ companyId: 'layla-wear', name: 'شبكة ليلى' }).returning();
   await db.insert(t.networkMembers).values([0, 1, 5, 6].map((i, n) => ({ companyId: 'layla-wear', networkId: network!.id, commuterId: `commuter-${i}`, status: 'approved' as const, priority: n })));
   await db.insert(t.capacityRequests).values([{ companyId: 'sareea', areaId: 'giza', startsOn: today, endsOn: toWall(now + 14 * 24 * HOUR, 'Africa/Cairo').date, dailyVolume: 40, coveredDaily: 12, status: 'partly_covered' as const }]);
+  await equipDemoCompanies(db);
   log('Network, companies and commuters are ready. Moving some parcels...');
   await moveParcels(db, now, log);
+}
+
+/** Demo companies hold a balance and the plans their screens show. Safe to repeat, so an older demo gets them too. */
+async function equipDemoCompanies(db: Database): Promise<void> {
+  const demo = (await db.select({ id: t.companies.id }).from(t.companies).where(eq(t.companies.isDemo, true))).map((c) => c.id);
+  for (const id of demo) await db.transaction((tx) => post(tx, balanced({ key: `demo-topup:${id}`, kind: 'payment_top_up', currency: 'EGP', lines: [{ account: accounts.bank, amount: 500_000 }, { account: accounts.companyPayable(id), amount: -500_000 }] })));
+  const paid = new Set((await db.select({ id: t.subscriptions.companyId }).from(t.subscriptions)).map((s) => s.id));
+  const wanted = [['layla-wear', 'network'], ['sareea', 'capacity'], ['tareeq', 'capacity']].filter(([id]) => demo.includes(id!) && !paid.has(id!));
+  if (wanted.length > 0) await db.insert(t.subscriptions).values(wanted.map(([companyId, planId]) => ({ companyId: companyId!, planId: planId!, status: 'active' as const })));
 }
 
 /** Runs real shipments through the real service, stopping each at a different stage. */

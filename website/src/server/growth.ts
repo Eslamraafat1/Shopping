@@ -1,6 +1,6 @@
 import { and, desc, eq, gt, isNull, lt, sql } from 'drizzle-orm';
-import type { Database } from '@/db/client';
-import { carrierCompanies, companies, companyBranding, companyMembers, disputes, drafts, invoices, ledgerEntries, lineStops, points, pricingRules, ratings, seals, shipmentLegs, shipments } from '@/db/schema';
+import type { Database, Tx } from '@/db/client';
+import { auditLogs, carrierCompanies, companies, companyBranding, companyMembers, disputes, drafts, invoices, ledgerEntries, lineStops, points, pricingRules, ratings, sealRequests, seals, shipmentLegs, shipments } from '@/db/schema';
 
 import { distanceMeters } from '@/engines/geo';
 import { matchOne, type MatchTrip, type Reason } from '@/engines/matching';
@@ -10,7 +10,7 @@ import { defaultTrustPolicy } from '@/engines/trust';
 import { requireCompany, requireStaff, type Actor } from './actor';
 import { randomToken, sha256 } from './crypto';
 import { AppError } from './errors';
-import { requireUser } from './people';
+import { notify, requireUser } from './people';
 
 const TZ = 'Africa/Cairo';
 type EstimateInput = { fromPointId: string; toPointId: string; days: number[]; departsAt: string; detourLimitMin: number; parcelsPerTrip: number };
@@ -90,19 +90,43 @@ export async function createCompany(db: Database, actor: Actor, i: { kind: 'bran
 /** Seal numbers come from one global sequence, so no two companies can ever hold the same one. */
 export async function issueSeals(db: Database, actor: Actor, companyId: string, quantity: number) {
   requireStaff(actor, 'support');
-  return db.transaction(async (tx) => {
+  return db.transaction((tx) => makeSeals(tx, companyId, quantity));
+}
+async function makeSeals(tx: Tx, companyId: string, quantity: number) {
     await tx.execute(sql`select pg_advisory_xact_lock(421337)`);
     const [top] = await tx.select({ n: sql<string>`coalesce(max(substring(${seals.number} from '^BM-(\\d+)$')::bigint), 100000)` }).from(seals);
     const first = Number(top!.n) + 1;
     const rows = await tx.insert(seals).values(Array.from({ length: quantity }, (_, k) => ({ number: `BM-${String(first + k).padStart(6, '0')}`, companyId }))).returning({ number: seals.number });
     return { from: rows[0]!.number, to: rows.at(-1)!.number, quantity };
+}
+/** A company asks for seals from its panel. Asking again while one request waits changes nothing. */
+export async function requestSeals(db: Database, actor: Actor, companyId: string, quantity: number) {
+  requireCompany(actor, companyId);
+  const [c] = await db.select({ status: companies.status }).from(companies).where(eq(companies.id, companyId));
+  if (c?.status === 'suspended') throw new AppError('forbidden');
+  const [r] = await db.insert(sealRequests).values({ companyId, quantity, requestedBy: requireUser(actor).userId }).onConflictDoNothing().returning();
+  if (!r) throw new AppError('conflict', { reason: 'already_requested' });
+  return { id: r.id, quantity: r.quantity, status: r.status, createdAt: r.createdAt };
+}
+export async function answerSealRequest(db: Database, actor: Actor, id: string, quantity: number, now = Date.now()) {
+  requireStaff(actor, 'support');
+  return db.transaction(async (tx) => {
+    const [r] = await tx.select().from(sealRequests).where(eq(sealRequests.id, id)).for('update');
+    if (!r) throw new AppError('not_found');
+    if (r.status !== 'open') throw new AppError('conflict');
+    const made = quantity > 0 ? await makeSeals(tx, r.companyId, quantity) : null;
+    const [done] = await tx.update(sealRequests).set({ status: made ? 'issued' : 'declined', firstNumber: made?.from ?? null, lastNumber: made?.to ?? null, quantity: made ? quantity : r.quantity, decidedAt: new Date(now) }).where(eq(sealRequests.id, id)).returning();
+    await tx.insert(auditLogs).values({ actorId: requireUser(actor).userId, action: made ? 'seals.issued' : 'seals.declined', targetKind: 'company', targetId: r.companyId, data: { quantity } });
+    if (r.requestedBy) await notify(tx, r.requestedBy, made ? 'seals_issued' : 'seals_declined', { companyId: r.companyId, ...(made ? { from: made.from, to: made.to } : {}) });
+    return { id: done!.id, status: done!.status, from: done!.firstNumber, to: done!.lastNumber };
   });
 }
 export async function availableSeals(db: Database, actor: Actor, companyId: string) {
   requireCompany(actor, companyId);
   const rows = await db.select({ number: seals.number }).from(seals).where(and(eq(seals.companyId, companyId), eq(seals.status, 'issued'))).orderBy(seals.number).limit(20);
   const [n] = await db.select({ n: sql<number>`count(*)::int` }).from(seals).where(and(eq(seals.companyId, companyId), eq(seals.status, 'issued')));
-  return { next: rows.map((r) => r.number), remaining: n!.n };
+  const requests = await db.select({ id: sealRequests.id, quantity: sealRequests.quantity, status: sealRequests.status, firstNumber: sealRequests.firstNumber, lastNumber: sealRequests.lastNumber, createdAt: sealRequests.createdAt }).from(sealRequests).where(eq(sealRequests.companyId, companyId)).orderBy(desc(sealRequests.createdAt)).limit(10);
+  return { next: rows.map((r) => r.number), remaining: n!.n, requests };
 }
 
 // ---------- ratings and disputes ----------

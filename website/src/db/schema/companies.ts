@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import { boolean, index, integer, jsonb, pgTable, text, uniqueIndex } from 'drizzle-orm/pg-core';
 import { createdAt, currency, id, instant, minor, updatedAt } from './_shared';
 import { areas, plans, points } from './geography';
@@ -141,6 +142,21 @@ export const webhookDeliveries = pgTable('webhook_deliveries', {
   nextAttemptAt: instant('next_attempt_at').notNull().defaultNow(),
   createdAt: createdAt(),
 }, (t) => [index('webhook_deliveries_due_idx').on(t.status, t.nextAttemptAt), index('webhook_deliveries_company_idx').on(t.companyId)]);
+
+/** A company asks for numbered seals; staff send them, which issues the numbers. */
+export const sealRequests = pgTable('seal_requests', {
+  id: id(),
+  companyId: text('company_id').notNull().references(() => companies.id, { onDelete: 'cascade' }),
+  requestedBy: text('requested_by').references(() => users.id),
+  quantity: integer('quantity').notNull(),
+  status: text('status', { enum: ['open', 'issued', 'declined'] }).notNull().default('open'),
+  firstNumber: text('first_number'),
+  lastNumber: text('last_number'),
+  createdAt: createdAt(),
+  decidedAt: instant('decided_at'),
+}, (t) => [index('seal_requests_status_idx').on(t.status, t.createdAt),
+  // One waiting request for each company, so pressing twice is one request.
+  uniqueIndex('seal_requests_open_unique').on(t.companyId).where(sql`${t.status} = 'open'`)]);
 
 /** A shop connected to a company. Its orders become draft shipments. */
 export const storeConnections = pgTable('store_connections', {

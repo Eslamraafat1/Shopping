@@ -77,6 +77,7 @@ describe('notifications', () => {
 describe('messages and safety', () => {
   let rider: UserActor, id: string;
   it('lets only people in a parcel talk about it', async () => {
+    await w.fund('shop', 1_000_000);
     rider = await w.commuter('rider', 0, 3, '09:00');
     const other = await w.commuter('other', 8, 7, '09:00');
     id = (await S.createShipment(h.db, shop, 'shop', parcel(0, 3, { cod: 0 }), undefined, now)).id;
@@ -132,10 +133,10 @@ describe('deleting an account', () => {
 describe('operations', () => {
   it('returns a failed payout to the balance', async () => {
     await h.db.transaction((tx) => post(tx, { key: 'fund', kind: 'test', currency: 'EGP', lines: [{ account: accounts.bank, amount: 9000 }, { account: accounts.companyPayable('shop'), amount: -9000 }] }));
-    const p = await C.requestPayout(h.db, shop, 'shop', 9000, 'x');
+    const before = await balanceOf(h.db, accounts.companyPayable('shop')), p = await C.requestPayout(h.db, shop, 'shop', 9000, 'x');
     expect(await code(O.finishPayout(h.db, support, p.id, 'paid', undefined, now))).toBe('forbidden');
     await O.finishPayout(h.db, finance, p.id, 'failed', undefined, now);
-    expect(await balanceOf(h.db, accounts.companyPayable('shop'))).toBe(-9000);
+    expect(await balanceOf(h.db, accounts.companyPayable('shop'))).toBe(before);
     expect(await code(O.finishPayout(h.db, finance, p.id, 'paid', undefined, now))).toBe('conflict');
   });
   it('opens each table only to its own team', async () => {

@@ -1,16 +1,19 @@
-import { and, asc, count, desc, eq, gte, ilike, inArray, isNotNull, ne, or, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gte, ilike, inArray, isNotNull, lte, ne, or, sql } from 'drizzle-orm';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import type { Database } from '@/db/client';
-import { areas, auditLogs, capacityRequests, carrierCompanies, claims, codCollections, commuters, companies, countries, custodyRecords, conversations, lines, messages, plans, settings, disputes, identityDocuments, incidents, leads, ledgerAccounts, ledgerEntries, matchOffers, partnerShops, payouts, points, pricingRules, shipmentEvents, shipmentLegs, shipments, testimonials, tripInstances, trustEvents, trustLevels, users } from '@/db/schema';
+import { areas, auditLogs, capacityRequests, carrierCompanies, claims, codCollections, commuters, companies, countries, custodyRecords, conversations, lines, messages, plans, settings, disputes, identityDocuments, incidents, leads, ledgerAccounts, ledgerEntries, matchOffers, partnerShops, payouts, points, pricingRules, shipmentEvents, shipmentLegs, sealRequests, shipments, testimonials, tripInstances, trips, tripSchedules, trustEvents, trustLevels, users, workPreferences } from '@/db/schema';
 import { accounts, reverse } from '@/engines/ledger';
 import { matchOne } from '@/engines/matching';
 import { priceShipment, type PricingRule } from '@/engines/pricing';
 import { payOut } from '@/engines/settlement';
+import { addDays, toWall } from '@/engines/time';
 import { isStaff, requireCompany, requireStaff, type Actor } from './actor';
 import { AppError } from './errors';
 import { balanceOf, post } from './ledger';
+import { abilities, planOf, requirePlan } from './plans';
 import { matcherInputs, workPolicies } from './shipments';
 
+const TZ = 'Africa/Cairo';
 const by = (a: Actor): string | null => (a.kind === 'user' ? a.userId : null);
 const log = (db: Pick<Database, 'insert'>, a: Actor, action: string, targetKind: string, targetId: string | null, data: Record<string, unknown> = {}) => db.insert(auditLogs).values({ actorId: by(a), action, targetKind, targetId, data });
 
@@ -32,6 +35,7 @@ export async function pointHome(db: Database, actor: Actor, pointId: string) {
 // ---------- shipping companies ----------
 export async function carrierHome(db: Database, actor: Actor, companyId: string) {
   requireCompany(actor, companyId);
+  const plan = await planOf(db, companyId), can = abilities(plan);
   const [[profile], requests, people, weekly] = await Promise.all([
     db.select().from(carrierCompanies).where(eq(carrierCompanies.companyId, companyId)),
     db.select({ id: capacityRequests.id, areaId: capacityRequests.areaId, nameAr: areas.nameAr, nameEn: areas.nameEn, startsOn: capacityRequests.startsOn, endsOn: capacityRequests.endsOn, dailyVolume: capacityRequests.dailyVolume, coveredDaily: capacityRequests.coveredDaily, status: capacityRequests.status }).from(capacityRequests).innerJoin(areas, eq(areas.id, capacityRequests.areaId)).where(eq(capacityRequests.companyId, companyId)).orderBy(desc(capacityRequests.createdAt)),
@@ -40,18 +44,36 @@ export async function carrierHome(db: Database, actor: Actor, companyId: string)
   ]);
   if (!profile) throw new AppError('forbidden');
   // An honest forecast: the average of the last four weeks, by weekday.
-  return { serviceAreaIds: profile.serviceAreaIds, whiteLabel: profile.whiteLabel, requests, people, forecast: Array.from({ length: 7 }, (_, d) => ({ weekday: d, parcels: Math.round(((weekly.find((w) => w.weekday === d)?.n ?? 0) / 4) * 10) / 10 })) };
+  return { serviceAreaIds: profile.serviceAreaIds, whiteLabel: profile.whiteLabel, requests, people, can, forecast: can.forecast ? Array.from({ length: 7 }, (_, d) => ({ weekday: d, parcels: Math.round(((weekly.find((w) => w.weekday === d)?.n ?? 0) / 4) * 10) / 10 })) : null };
 }
-/** Covered capacity is counted from trips that really end in the area, not promised. */
-export async function requestCapacity(db: Database, actor: Actor, companyId: string, input: { areaId: string; startsOn: string; endsOn: string; dailyVolume: number }) {
+const MAX_DAYS = 92;
+/**
+ * Covered capacity is counted from trips that really end in the area on each asked day, not promised.
+ * Days beyond the planned dates are read from the weekly schedule, so a request for next month gets the same honest answer.
+ */
+export async function requestCapacity(db: Database, actor: Actor, companyId: string, input: { areaId: string; startsOn: string; endsOn: string; dailyVolume: number }, now = Date.now()) {
   requireCompany(actor, companyId);
   const [c] = await db.select().from(carrierCompanies).where(eq(carrierCompanies.companyId, companyId));
   if (!c) throw new AppError('forbidden');
-  if (input.endsOn < input.startsOn) throw new AppError('invalid', { field: 'endsOn' });
-  const [free] = await db.select({ n: sql<string>`count(*)`, days: sql<string>`count(distinct ${tripInstances.date})` }).from(tripInstances)
-    .where(and(sql`exists (select 1 from trips t where t.id = ${tripInstances.tripId} and t.to_area_id = ${input.areaId} and t.status = 'active')`, eq(tripInstances.usedUnits, 0), gte(tripInstances.date, input.startsOn), sql`${tripInstances.date} <= ${input.endsOn}`));
-  const coveredDaily = Math.min(input.dailyVolume, Math.floor(Number(free!.n) / Math.max(1, Number(free!.days))));
-  const [r] = await db.insert(capacityRequests).values({ companyId, ...input, coveredDaily, status: coveredDaily >= input.dailyVolume ? 'covered' : coveredDaily > 0 ? 'partly_covered' : 'open' }).returning();
+  await requirePlan(db, companyId, 'capacity', now);
+  const today = toWall(now, TZ);
+  if (input.startsOn < today.date) throw new AppError('invalid', { field: 'startsOn' });
+  if (input.endsOn < input.startsOn || input.endsOn > addDays(input.startsOn, MAX_DAYS - 1)) throw new AppError('invalid', { field: 'endsOn', maxDays: MAX_DAYS });
+  const going = await db.select({ tripId: trips.id, commuterId: trips.commuterId, weekday: tripSchedules.weekday, departsAt: tripSchedules.departsAt, daysOff: workPreferences.daysOff }).from(trips)
+    .innerJoin(tripSchedules, eq(tripSchedules.tripId, trips.id)).innerJoin(commuters, eq(commuters.id, trips.commuterId)).leftJoin(workPreferences, eq(workPreferences.commuterId, trips.commuterId))
+    .where(and(eq(trips.toAreaId, input.areaId), eq(trips.status, 'active'), eq(commuters.status, 'verified'), sql`coalesce(${workPreferences.paused}, false) = false`));
+  // A planned trip that already carries something, or was skipped, is not free that day.
+  const taken = new Set((going.length === 0 ? [] : await db.select({ tripId: tripInstances.tripId, date: tripInstances.date }).from(tripInstances)
+    .where(and(inArray(tripInstances.tripId, going.map((g) => g.tripId)), gte(tripInstances.date, input.startsOn), lte(tripInstances.date, input.endsOn), or(ne(tripInstances.usedUnits, 0), ne(tripInstances.status, 'planned'))))).map((t) => `${t.tripId}/${t.date}`));
+  const days: number[] = [];
+  for (let date = input.startsOn; date <= input.endsOn; date = addDays(date, 1)) {
+    const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
+    const free = going.filter((g) => g.weekday === weekday && !g.daysOff?.includes(date) && !taken.has(`${g.tripId}/${date}`) && (date > today.date || g.departsAt > today.time)).length;
+    days.push(Math.min(input.dailyVolume, free));
+  }
+  // The average is what a day can really carry; "covered" means every single day is.
+  const coveredDaily = Math.floor(days.reduce((n, d) => n + d, 0) / days.length), whole = days.every((d) => d >= input.dailyVolume);
+  const [r] = await db.insert(capacityRequests).values({ companyId, ...input, coveredDaily, status: whole ? 'covered' : days.some((d) => d > 0) ? 'partly_covered' : 'open' }).returning();
   return r!;
 }
 
@@ -187,7 +209,9 @@ const tables = {
   commuters: { who: ['support'], run: (db: Database, q: string) => db.select({ id: commuters.id, firstName: commuters.firstName, status: commuters.status, reliabilityBp: commuters.reliabilityBp, documents: sql<number>`(select count(*)::int from ${identityDocuments} d where d.commuter_id = commuters.id)`, createdAt: commuters.createdAt }).from(commuters).where(q ? ilike(commuters.firstName, `%${q}%`) : undefined).orderBy(desc(commuters.createdAt)).limit(200) },
   companies: { who: ['support', 'finance'], run: (db: Database, q: string) => db.select({ id: companies.id, kind: companies.kind, name: companies.name, industry: companies.industry, status: companies.status, parcels: sql<number>`(select count(*)::int from ${shipments} s where s.company_id = companies.id)`, createdAt: companies.createdAt }).from(companies).where(q ? ilike(companies.name, `%${q}%`) : undefined).orderBy(desc(companies.createdAt)).limit(200) },
   points: { who: ['support'], run: (db: Database) => db.select().from(points).orderBy(asc(points.areaId)).limit(500) },
-  incidents: { who: ['support'], run: (db: Database) => db.select({ id: incidents.id, kind: incidents.kind, severity: incidents.severity, details: incidents.details, signals: incidents.signals, status: incidents.status, resolution: incidents.resolution, createdAt: incidents.createdAt, shipmentId: incidents.shipmentId, code: codeOf(incidents.shipmentId), company: nameOf(incidents.companyId) }).from(incidents).orderBy(desc(incidents.createdAt)).limit(200) },
+  incidents: { who: ['support'], run: (db: Database) => db.select({ id: incidents.id, kind: incidents.kind, severity: incidents.severity, details: incidents.details, signals: incidents.signals, status: incidents.status, resolution: incidents.resolution, createdAt: incidents.createdAt, shipmentId: incidents.shipmentId, code: codeOf(incidents.shipmentId), company: nameOf(incidents.companyId),
+    // What support needs to judge a report: whether a commuter made it, and whether one had the parcel.
+    byCommuter: sql<boolean>`exists (select 1 from commuters c where c.user_id = incidents.reported_by)`, carrier: sql<string | null>`(select c.first_name from custody_records r join commuters c on c.id = r.to_id where r.shipment_id = incidents.shipment_id and r.to_kind = 'commuter' order by r.position desc limit 1)` }).from(incidents).orderBy(desc(incidents.createdAt)).limit(200) },
   claims: { who: ['support', 'finance'], run: (db: Database) => db.select({ id: claims.id, amount: claims.amount, approvedAmount: claims.approvedAmount, reason: claims.reason, status: claims.status, createdAt: claims.createdAt, shipmentId: claims.shipmentId, code: codeOf(claims.shipmentId), company: nameOf(claims.companyId) }).from(claims).orderBy(desc(claims.createdAt)).limit(200) },
   disputes: { who: ['support'], run: (db: Database) => db.select({ id: disputes.id, openedByKind: disputes.openedByKind, subject: disputes.subject, status: disputes.status, outcome: disputes.outcome, createdAt: disputes.createdAt, shipmentId: disputes.shipmentId, code: codeOf(disputes.shipmentId) }).from(disputes).orderBy(desc(disputes.createdAt)).limit(200) },
   appeals: { who: ['support'], run: (db: Database) => db.select({ id: trustEvents.id, commuterId: trustEvents.commuterId, firstName: sql<string>`(select first_name from commuters where id = ${trustEvents.commuterId})`, reason: trustEvents.reason, appealText: trustEvents.appealText, appealStatus: trustEvents.appealStatus, createdAt: trustEvents.createdAt }).from(trustEvents).where(isNotNull(trustEvents.appealStatus)).orderBy(desc(trustEvents.createdAt)).limit(200) },
@@ -203,6 +227,7 @@ const tables = {
   shops: { who: ['support'], run: (db: Database) => db.select({ id: partnerShops.id, pointId: partnerShops.pointId, nameAr: points.nameAr, nameEn: points.nameEn, operator: users.email, shelfCapacity: partnerShops.shelfCapacity, status: partnerShops.status }).from(partnerShops).innerJoin(points, eq(points.id, partnerShops.pointId)).innerJoin(users, eq(users.id, partnerShops.operatorUserId)) },
   support: { who: ['support'], run: (db: Database) => db.select({ id: conversations.id, subject: conversations.subject, status: conversations.status, createdAt: conversations.createdAt, last: sql<string>`(select body from ${messages} m where m.conversation_id = conversations.id order by m.created_at desc limit 1)` }).from(conversations).where(eq(conversations.kind, 'support')).orderBy(desc(conversations.createdAt)).limit(200) },
   documents: { who: ['support'], run: (db: Database, q: string) => db.select({ id: identityDocuments.id, commuterId: identityDocuments.commuterId, kind: identityDocuments.kind, status: identityDocuments.status, createdAt: identityDocuments.createdAt, deleteAfter: identityDocuments.deleteAfter }).from(identityDocuments).where(q ? eq(identityDocuments.commuterId, q) : undefined).orderBy(desc(identityDocuments.createdAt)).limit(200) },
+  'seal-requests': { who: ['support'], run: (db: Database) => db.select({ id: sealRequests.id, companyId: sealRequests.companyId, company: companies.name, companyStatus: companies.status, quantity: sealRequests.quantity, status: sealRequests.status, firstNumber: sealRequests.firstNumber, lastNumber: sealRequests.lastNumber, createdAt: sealRequests.createdAt }).from(sealRequests).innerJoin(companies, eq(companies.id, sealRequests.companyId)).orderBy(desc(sealRequests.createdAt)).limit(200) },
   capacity: { who: ['support'], run: (db: Database) => db.select({ id: capacityRequests.id, company: companies.name, areaAr: areas.nameAr, areaEn: areas.nameEn, startsOn: capacityRequests.startsOn, endsOn: capacityRequests.endsOn, dailyVolume: capacityRequests.dailyVolume, coveredDaily: capacityRequests.coveredDaily, status: capacityRequests.status }).from(capacityRequests).innerJoin(companies, eq(companies.id, capacityRequests.companyId)).innerJoin(areas, eq(areas.id, capacityRequests.areaId)).orderBy(desc(capacityRequests.createdAt)).limit(200) },
   countries: { who: [], run: (db: Database) => db.select().from(countries).orderBy(asc(countries.code)) },
   leads: { who: ['support'], run: (db: Database) => db.select().from(leads).orderBy(desc(leads.createdAt)).limit(200) },

@@ -114,14 +114,19 @@ export function matchTrips(trips: readonly MatchTrip[], shipments: readonly Matc
 }
 
 const ar = new Intl.NumberFormat('ar-EG');
+const units = [{ minutes: 1, ar: ['دقيقة', 'دقيقتين', 'دقايق'], en: 'minute' }, { minutes: 60, ar: ['ساعة', 'ساعتين', 'ساعات'], en: 'hour' }, { minutes: 1440, ar: ['يوم', 'يومين', 'أيام'], en: 'day' }] as const;
+/** From two hours on, time is said in hours, and from two days on in days: nobody plans in thousands of minutes. */
+function span(minutes: number, locale: 'ar' | 'en'): string {
+  const u = units[minutes >= 2880 ? 2 : minutes >= 120 ? 1 : 0], n = Math.floor(minutes / u.minutes), [one, two, few] = u.ar;
+  if (locale === 'en') return `${n} ${u.en}${n === 1 ? '' : 's'}`;
+  return n === 1 ? one : n === 2 ? two : `${ar.format(n)} ${n >= 3 && n <= 10 ? few : one}`;
+}
 export function describeReason(r: Reason, locale: 'ar' | 'en'): string {
-  const ar1 = (n: number) => (n === 1 ? 'دقيقة' : n === 2 ? 'دقيقتين' : `${ar.format(n)} ${n <= 10 ? 'دقايق' : 'دقيقة'}`);
-  const en1 = (n: number) => `${n} minute${n === 1 ? '' : 's'}`;
   switch (r.code) {
     case 'pickup_on_route': return locale === 'ar' ? 'الاستلام من محطة على سكتك' : 'Pickup is at a stop on your route';
     case 'dropoff_on_route': return locale === 'ar' ? 'التسليم في محطة على سكتك' : 'Drop-off is at a stop on your route';
-    case 'pickup_walk': return locale === 'ar' ? `الاستلام على بعد ${ar1(r.minutes)} من محطتك` : `Pickup is ${en1(r.minutes)} from your stop`;
-    case 'dropoff_walk': return locale === 'ar' ? `التسليم على بعد ${ar1(r.minutes)} من محطتك` : `Drop-off is ${en1(r.minutes)} from your stop`;
-    case 'arrives_early': return locale === 'ar' ? `هتوصل قبل الميعاد بـ ${ar1(r.minutes)}` : `Arrives ${en1(r.minutes)} before the deadline`;
+    case 'pickup_walk': return locale === 'ar' ? `الاستلام على بعد ${span(r.minutes, locale)} من محطتك` : `Pickup is ${span(r.minutes, locale)} from your stop`;
+    case 'dropoff_walk': return locale === 'ar' ? `التسليم على بعد ${span(r.minutes, locale)} من محطتك` : `Drop-off is ${span(r.minutes, locale)} from your stop`;
+    case 'arrives_early': return locale === 'ar' ? `هتوصل قبل الميعاد بـ ${span(r.minutes, locale)}` : `Arrives ${span(r.minutes, locale)} before the deadline`;
   }
 }

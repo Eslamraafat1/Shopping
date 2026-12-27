@@ -16,7 +16,8 @@ export function useAction<V = void, R = unknown>(run: (v: V) => Promise<R>, done
     onSuccess: async (r, v) => { const text = typeof done === 'function' ? done(r) : done; if (text) toast(text); after?.(r, v); await client.invalidateQueries(); },
     onError: (e) => {
       toast(errorText(e, l), true);
-      if (e instanceof ApiError && moved.has(e.code)) void client.invalidateQueries();
+      const again = e instanceof ApiError && (e.details as { retry?: boolean } | undefined)?.retry;
+      if (e instanceof ApiError && moved.has(e.code) && !again) void client.invalidateQueries();
     },
   });
 }

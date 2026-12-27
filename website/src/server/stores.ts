@@ -9,6 +9,7 @@ import { requireCompany, type Actor } from './actor';
 import { requireOwner } from './company';
 import { safeEqual, seal, unseal } from './crypto';
 import { AppError } from './errors';
+import { allows, planOf, requirePlan } from './plans';
 import { createShipment } from './shipments';
 
 type Order = { externalId: string; number: string; total: number; paid: boolean; firstName: string; phone: string; city: string; items: { name: string; quantity: number }[]; grams: number };
@@ -21,6 +22,7 @@ const woo = z.object({ id: z.number(), number: z.string(), total: z.string(), pa
 
 export async function connectStore(db: Database, actor: Actor, companyId: string, i: { kind: 'shopify' | 'woocommerce'; shopDomain: string; secret: string; originPointId: string; category: (typeof categories)[number] }) {
   requireOwner(actor, companyId);
+  await requirePlan(db, companyId, 'api');
   const [p] = await db.select({ id: points.id }).from(points).where(eq(points.id, i.originPointId));
   if (!p) throw new AppError('invalid', { field: 'originPointId' });
   const id = crypto.randomUUID();
@@ -49,6 +51,7 @@ export async function receiveOrder(db: Database, connectionId: string, headers: 
   const [mine] = await db.insert(storeOrders).values({ connectionId: c.id, companyId: c.companyId, externalId: o.externalId, number: o.number, status: 'needs_attention', problem: 'processing' }).onConflictDoNothing().returning();
   if (!mine) return { status: 'duplicate' };
   const finish = async (problem: string | null, shipmentId: string | null = null) => { await db.update(storeOrders).set({ problem, shipmentId, status: problem ? 'needs_attention' : 'drafted' }).where(eq(storeOrders.id, mine.id)); return { status: problem ? 'needs_attention' : 'drafted' }; };
+  if (!allows(await planOf(db, c.companyId, now), 'api')) return finish('plan_required');
   // A buyer types an area in words. If it is not clearly one of ours, a person chooses.
   const where = ` ${plain(o.city)} `;
   const all = await db.select({ id: points.id, kind: points.kind, ar: areas.nameAr, en: areas.nameEn }).from(points).innerJoin(areas, eq(areas.id, points.areaId)).where(eq(points.active, true));
@@ -62,7 +65,7 @@ export async function receiveOrder(db: Database, connectionId: string, headers: 
       size: count <= 1 ? 'S' : count <= 3 ? 'M' : 'L', weightG: Math.min(8000, Math.max(100, o.grams || count * 400)), declaredValue: o.total, cod: o.paid ? 0 : o.total, originPointId: c.originPointId, destinationPointId: to.id, recipientFirstName: (o.firstName || '—').slice(0, 40), recipientPhone: o.phone, deadline: new Date(now + 2 * 86_400_000).toISOString() }, `store:${c.id}:${o.externalId}`, now);
     return await finish(null, s.id);
   } catch (e) {
-    if (e instanceof AppError || e instanceof z.ZodError) return finish(e instanceof AppError ? e.code : 'invalid');
+    if (e instanceof AppError || e instanceof z.ZodError) return finish(e instanceof z.ZodError ? 'invalid' : [e.code, (e.details as { field?: string } | undefined)?.field].filter(Boolean).join(':'));
     await db.delete(storeOrders).where(eq(storeOrders.id, mine.id));
     throw e;
   }

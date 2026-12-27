@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import { boolean, index, integer, jsonb, pgTable, text, uniqueIndex } from 'drizzle-orm/pg-core';
 import { createdAt, id, instant, updatedAt } from './_shared';
 
@@ -119,7 +120,11 @@ export const trustEvents = pgTable('trust_events', {
   appealText: text('appeal_text'),
   appealStatus: text('appeal_status', { enum: ['open', 'accepted', 'declined'] }),
   createdAt: createdAt(),
-}, (t) => [index('trust_events_commuter_idx').on(t.commuterId, t.createdAt)]);
+}, (t) => [
+  index('trust_events_commuter_idx').on(t.commuterId, t.createdAt),
+  // A job or a retry can never count the same thing twice against one person.
+  uniqueIndex('trust_events_once_unique').on(t.commuterId, t.shipmentId, t.reason).where(sql`${t.reason} in ('cash_settled_on_time', 'cash_overdue', 'no_show_after_accept', 'seal_broken_at_fault', 'parcel_lost_at_fault')`),
+]);
 
 export const blocks = pgTable('blocks', {
   id: id(),

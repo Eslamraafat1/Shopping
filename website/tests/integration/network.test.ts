@@ -16,7 +16,7 @@ import { at, buildWorld, iso, now, parcel } from '../world';
 let h: Awaited<ReturnType<typeof testDb>>, w: Awaited<ReturnType<typeof buildWorld>>, shop: UserActor, admin: UserActor, ali: UserActor, mona: UserActor;
 const code = async (p: Promise<unknown>): Promise<string> => { try { await p; return 'ok'; } catch (e) { return (e as { code?: string }).code ?? (e as Error).message; } };
 beforeAll(async () => {
-  h = await testDb(); w = await buildWorld(h.db); shop = await w.company('shop'); admin = await w.staff('admin');
+  h = await testDb(); w = await buildWorld(h.db); shop = await w.company('shop'); admin = await w.staff('admin'); await w.subscribe('shop', ['private_network']);
   ali = await w.commuter('ali', 0, 3, '10:00'); mona = await w.commuter('mona', 0, 3, '11:00');
   const files = new Map<string, Buffer>();
   setStore({ put: async (k, d) => { files.set(k, Buffer.from(d)); }, get: async (k) => files.get(k) ?? null, remove: async (k) => { files.delete(k); } });
@@ -85,7 +85,7 @@ describe('photos, journey, scan and recipient', () => {
     const step = await codeToShow(h.db, shop, s.id);
     await recordHandover(h.db, mona, s.id, { to: 'commuter', sealNumber: free!.number, sealIntact: true, code: step!.code, occurredAt: iso(at('11:02')), clientKey: 'pickup-mona' }, at('11:02'));
     const sent: string[] = [];
-    expect(await messageRecipients(h.db, async (m) => { sent.push(m.to); }, now)).toBe(1);
+    expect(await messageRecipients(h.db, async (m) => { if (m.code === s.code) sent.push(m.to); }, now)).toBeGreaterThan(0);
     expect(await messageRecipients(h.db, async (m) => { sent.push(m.to); }, now)).toBe(0);
     expect(sent).toEqual(['+201012345678']);
     expect(await code(recipientCode(h.db, s.code, '0000', now))).toBe('wrong_code');

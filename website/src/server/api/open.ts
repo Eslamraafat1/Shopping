@@ -4,6 +4,7 @@ import { areas, companyBranding, leads, lines, lineStops, points } from '@/db/sc
 import { sizeSchema, workModeSchema } from '@/contract/shipments';
 import { toE164 } from '@/engines/phone';
 import { AppError } from '../errors';
+import { allows, planOf } from '../plans';
 import { hit } from '../rate-limit';
 import { quotePromise, track } from '../shipments';
 import { endpoint } from './kit';
@@ -32,7 +33,9 @@ export const openApi = [
       await hit(c.db, `track:${c.ip}`, 60, 60_000, c.now);
       const { companyId, ...t } = await track(c.db, i.params.code);
       const [b] = await c.db.select({ name: companyBranding.displayName, color: companyBranding.color, logo: companyBranding.logoKey, companyId: companyBranding.companyId, messageAr: companyBranding.messageAr, messageEn: companyBranding.messageEn }).from(companyBranding).where(eq(companyBranding.companyId, companyId));
-      return { ...t, brand: b ? { name: b.name, color: b.color, messageAr: b.messageAr, messageEn: b.messageEn, logoUrl: b.logo ? `/api/logo/${b.companyId}` : null } : null };
+      return { ...t, brand: b ? (allows(await planOf(c.db, companyId, c.now), 'branding') ? { name: b.name, color: b.color, messageAr: b.messageAr, messageEn: b.messageEn, logoUrl: b.logo ? `/api/logo/${b.companyId}` : null }
+        // The buyer always sees who the parcel is from; colours, logo and message come with the plan.
+        : { name: b.name, color: null, messageAr: null, messageEn: null, logoUrl: null }) : null };
     } }),
   endpoint({ method: 'POST', path: '/leads', tag: 'Contact', summary: 'Send an enquiry or join the newsletter', access: 'public',
     body: z.object({ kind: z.enum(['contact', 'newsletter', 'enterprise', 'carrier', 'point']), name: z.string().trim().max(80).optional(), email: z.email().max(160).optional(), phone: z.string().max(25).optional(),

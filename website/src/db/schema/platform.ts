@@ -37,6 +37,15 @@ export const notifications = pgTable('notifications', {
   createdAt: createdAt(),
 }, (t) => [index('notifications_user_idx').on(t.userId, t.createdAt)]);
 
+/** Quiet hours and the daily limit belong to a person, whatever they do here. No row means the defaults. */
+export const notificationPreferences = pgTable('notification_preferences', {
+  userId: text('user_id').primaryKey().references(() => users.id, { onDelete: 'cascade' }),
+  quietStartMin: integer('quiet_start_min').notNull().default(1320),
+  quietEndMin: integer('quiet_end_min').notNull().default(480),
+  dailyNotificationLimit: integer('daily_notification_limit').notNull().default(6),
+  updatedAt: updatedAt(),
+});
+
 export const pushTokens = pgTable('push_tokens', {
   id: id(),
   userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),

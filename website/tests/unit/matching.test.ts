@@ -41,6 +41,13 @@ describe('matching', () => {
     expect(describeReason({ code: 'pickup_walk', minutes: 4 }, 'ar')).toContain('٤ دقايق');
     expect(describeReason({ code: 'pickup_walk', minutes: 2 }, 'ar')).toContain('دقيقتين');
     expect(describeReason({ code: 'pickup_walk', minutes: 12 }, 'ar')).toContain('١٢ دقيقة');
+    const early = (minutes: number, l: 'ar' | 'en') => describeReason({ code: 'arrives_early', minutes }, l);
+    expect(early(119, 'en')).toBe('Arrives 119 minutes before the deadline');
+    expect(early(2001, 'en')).toBe('Arrives 33 hours before the deadline');
+    expect(early(2001, 'ar')).toContain('٣٣ ساعة');
+    expect(early(125, 'ar')).toContain('ساعتين');
+    expect(early(4400, 'ar')).toContain('٣ أيام');
+    expect(early(2880, 'en')).toContain('2 days');
   });
 });
 const hub = (n: number, extra: Partial<RelayPoint> = {}): RelayPoint => ({ ...P(n), opensAt: at('08:00'), closesAt: at('22:00'), freeShelf: 5, ...extra });

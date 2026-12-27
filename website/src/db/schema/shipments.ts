@@ -29,6 +29,8 @@ export const shipments = pgTable('shipments', {
   originPointId: text('origin_point_id').notNull().references(() => points.id),
   destinationPointId: text('destination_point_id').notNull().references(() => points.id),
   recipientFirstName: text('recipient_first_name').notNull(),
+  /** The language of the message and the tracking link. */
+  recipientLocale: text('recipient_locale', { enum: ['ar', 'en'] }).notNull().default('ar'),
   recipientPhoneCipher: text('recipient_phone_cipher').notNull(),
   recipientPhoneHash: text('recipient_phone_hash').notNull(),
   handoverCodeCipher: text('handover_code_cipher').notNull(),
@@ -44,6 +46,14 @@ export const shipments = pgTable('shipments', {
   confirmedAt: instant('confirmed_at'),
   /** When a company's own network stopped being enough and the open network was asked. */
   overflowedAt: instant('overflowed_at'),
+  /** How many stages of the company's own network have been asked so far. */
+  networkStage: integer('network_stage').notNull().default(0),
+  /** The people of this group are asked before the rest of the company's network. */
+  networkGroup: text('network_group'),
+  /** What the company really paid: the price at creation, or the one for its own people, both known then. */
+  charged: minor('charged'),
+  /** Set once the recipient's name, phone and code have been wiped by the retention job. */
+  personalDataRemovedAt: instant('personal_data_removed_at'),
   recipientNotifiedAt: instant('recipient_notified_at'),
   deliveredAt: instant('delivered_at'),
   settledAt: instant('settled_at'),
@@ -160,6 +170,8 @@ export const incidents = pgTable('incidents', {
   shipmentId: text('shipment_id').references(() => shipments.id),
   companyId: text('company_id').references(() => companies.id),
   reportedBy: text('reported_by').references(() => users.id),
+  /** The phone's own key for this report, so sending it again finds the same record. */
+  clientKey: text('client_key'),
   kind: text('kind', { enum: ['unsafe_contents', 'seal_broken', 'lost', 'damaged', 'personal_safety', 'no_show', 'risk_flag', 'other'] }).notNull(),
   severity: text('severity', { enum: ['low', 'medium', 'high'] }).notNull().default('medium'),
   details: text('details'),
@@ -168,7 +180,7 @@ export const incidents = pgTable('incidents', {
   resolution: text('resolution'),
   createdAt: createdAt(),
   resolvedAt: instant('resolved_at'),
-}, (t) => [index('incidents_status_idx').on(t.status, t.createdAt), index('incidents_shipment_idx').on(t.shipmentId)]);
+}, (t) => [uniqueIndex('incidents_client_key_unique').on(t.shipmentId, t.clientKey), index('incidents_status_idx').on(t.status, t.createdAt), index('incidents_shipment_idx').on(t.shipmentId)]);
 
 export const claims = pgTable('claims', {
   id: id(),

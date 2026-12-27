@@ -3,6 +3,7 @@ import type { Database, Tx } from '@/db/client';
 import { apiKeys, commuters, companies, companyMembers, partnerShops, users } from '@/db/schema';
 import { sha256 } from './crypto';
 import { AppError } from './errors';
+import { requirePlan } from './plans';
 
 export type UserActor = {
   kind: 'user'; userId: string; staff: 'support' | 'finance' | 'admin' | null; commuterId: string | null;
@@ -26,6 +27,8 @@ export async function loadUserActor(db: Db, userId: string): Promise<UserActor> 
 export async function loadKeyActor(db: Database, raw: string): Promise<Actor> {
   const [found] = await db.select().from(apiKeys).where(and(eq(apiKeys.keyHash, sha256(raw)), isNull(apiKeys.revokedAt)));
   if (!found) throw new AppError('unauthenticated');
+  // Test keys work on every plan, so a connection can be built first.
+  if (!found.testMode) await requirePlan(db, found.companyId, 'api');
   await db.update(apiKeys).set({ lastUsedAt: new Date() }).where(eq(apiKeys.id, found.id));
   return { kind: 'api_key', keyId: found.id, companyId: found.companyId, testMode: found.testMode };
 }
