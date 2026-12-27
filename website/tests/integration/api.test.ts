@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { apiKeys, commuters, otpCodes, trips, tripInstances, users, verifications } from '@/db/schema';
 import { endpoints, handle, openApiDocument } from '@/server/api';
@@ -69,6 +69,24 @@ describe('accounts', () => {
     expect(row!.staffRole).toBeNull();
     expect((await call('GET', '/offers', { headers: { cookie: u.cookie } })).status).toBe(403);
     expect((await call('POST', '/cash/deposits', { headers: { cookie: u.cookie, origin: 'https://evil.test', 'idempotency-key': 'x' }, body: { shipmentIds: ['a'] } })).body.error?.code).toBe('forbidden');
+  });
+  it('changes a forgotten password once, tells nobody who has an account, and signs other devices out', async () => {
+    const u = await signUp('lost@example.test'), said: string[] = [], spy = vi.spyOn(console, 'info').mockImplementation((x: string) => { said.push(x); });
+    try {
+      const known = await post('request-password-reset', { email: 'lost@example.test' }), unknown = await post('request-password-reset', { email: 'nobody@example.test' });
+      expect([known.status, await known.text()]).toEqual([unknown.status, await unknown.text()]);
+      await vi.waitFor(() => expect(said).toHaveLength(1));
+      const token = /\/ar\/sign-in\?reset=(\S+)/.exec(said[0]!)![1];
+      expect((await post('reset-password', { newPassword: 'short', token })).status).toBe(400);
+      expect((await post('reset-password', { newPassword: 'another-long-password', token })).status).toBe(200);
+      expect((await post('reset-password', { newPassword: 'a-third-long-password', token })).status).toBe(400);
+      expect((await call('GET', '/me', { headers: { cookie: u.cookie } })).status).toBe(401);
+      expect((await post('sign-in/email', { email: 'lost@example.test', password: 'a-long-password' })).status).toBe(401);
+      expect((await post('sign-in/email', { email: 'lost@example.test', password: 'another-long-password' })).status).toBe(200);
+      for (let i = 0; i < 6; i++) await post('request-password-reset', { email: 'lost@example.test' });
+      await new Promise((done) => setTimeout(done, 300));
+      expect(said.length).toBeLessThanOrEqual(4);
+    } finally { spy.mockRestore(); }
   });
   it('lets only the owner see, pause and delete a trip', async () => {
     const [a, b] = [await signUp('a@example.test'), await signUp('b@example.test')];

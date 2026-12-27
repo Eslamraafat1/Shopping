@@ -3,6 +3,8 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTheme } from 'next-themes';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { allStops } from '@/config/nav';
+import { articles } from '@/content/blog';
+import { helpPages } from '@/content/help';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { calm, setMotion } from '@/lib/motion';
 import { useT } from '@/lib/t';
@@ -24,7 +26,7 @@ export default function Palette({ onClose }: { onClose: () => void }) {
       { icon: calm() ? 'play' : 'pause', text: calm() ? t('شغّل الحركة', 'Turn motion on') : t('وقّف الحركة', 'Turn motion off'), words: 'motion animation', run: () => setMotion(calm()) },
       { icon: 'globe', text: l === 'ar' ? 'English' : 'العربية', words: 'language لغة', run: leave(`/${l === 'ar' ? 'en' : 'ar'}${path === '/' ? '' : path}`) },
     ];
-    return [...acts, ...allStops.map((s) => ({ icon: 'network' as IconName, text: s[l], words: `${s.ar} ${s.en} ${more[s.path] ?? ''}`, run: () => router.push(s.path) }))];
+    return [...acts, ...allStops.map((s) => ({ icon: 'network' as IconName, text: s[l], words: `${s.ar} ${s.en} ${more[s.path] ?? ''}`, run: () => router.push(s.path) })), ...helpPages.map((h) => ({ icon: 'info' as IconName, text: h[l].title, words: h.words, run: () => router.push(`/help/${h.slug}`) })), ...articles.map((a) => ({ icon: 'order' as IconName, text: a[l].title, words: `${a.ar.title} ${a.en.title} ${a.en.description}`, run: () => router.push(`/blog/${a.slug}`) }))];
   }, [l, t, router, path, resolvedTheme, setTheme]);
   const code = q.trim().replace(/\s/g, ''), isCode = /^[2-9A-Za-z]{12}$/.test(code), n = plain(q.trim());
   const found = [...(isCode ? [{ icon: 'pin' as IconName, text: t(`تتبّع ${code}`, `Track ${code}`), words: '', run: () => router.push(`/track/${code}`) }] : []), ...all.filter((x) => !n || plain(`${x.text} ${x.words}`).includes(n))].slice(0, 9), pick = Math.min(at, found.length - 1);
@@ -35,7 +37,7 @@ export default function Palette({ onClose }: { onClose: () => void }) {
         <input autoFocus value={q} onChange={(e) => { setQ(e.target.value); setAt(0); }} role="combobox" aria-expanded aria-controls={id} aria-activedescendant={found.length ? `${id}-${pick}` : undefined} aria-label={t('اسم صفحة أو رقم طرد', 'A page, or a parcel code')} placeholder={t('اسم صفحة أو رقم طرد', 'A page, or a parcel code')} className="min-h-16 w-full bg-transparent text-xl outline-none placeholder:text-ink-muted"
           onKeyDown={(e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); setAt((pick + (e.key === 'ArrowDown' ? 1 : found.length - 1)) % Math.max(1, found.length)); } else if (e.key === 'Enter') { e.preventDefault(); choose(pick); } }} /></div>
       <ul id={id} role="listbox" aria-label={t('النتايج', 'Results')} className="max-h-[55vh] overflow-y-auto p-2">
-        {found.map((x, i) => <li key={x.text} id={`${id}-${i}`} role="option" aria-selected={i === pick} onMouseMove={() => setAt(i)} onClick={() => choose(i)} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-sm px-3 text-lg ${i === pick ? 'bg-mango text-on-line' : ''}`}><Icon name={x.icon} dot={i === pick ? 'currentColor' : 'var(--mango)'} />{x.text}</li>)}
+        {found.map((x, i) => <li key={`${x.icon}${x.text}`} id={`${id}-${i}`} role="option" aria-selected={i === pick} onMouseMove={() => setAt(i)} onClick={() => choose(i)} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-sm px-3 text-lg ${i === pick ? 'bg-mango text-on-line' : ''}`}><Icon name={x.icon} dot={i === pick ? 'currentColor' : 'var(--mango)'} />{x.text}</li>)}
         {found.length === 0 ? <li className="px-3 py-6 text-ink-muted">{t('مفيش محطة بالاسم ده.', 'No stop by that name.')}</li> : null}
       </ul>
     </dialog>

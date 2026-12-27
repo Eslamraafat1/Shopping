@@ -19,7 +19,7 @@ function bag(xray) {
   const body = P.blend(0.05, P.block([0, 0.52, 0], [0.78, 0.98, 0.36], 0.16));
   if (!xray) {
     add(P.bump(body, (x, y) => 0.004 * Math.sin(y * 24 + Math.sin(x * 9) * 1.5)), C.aubergine);
-    add(P.bump(P.block([0, 0.32, 0.2], [0.6, 0.44, 0.13], 0.06), (x, y) => 0.003 * Math.sin(x * 30)), '#7c2560');
+    add(P.bump(P.block([0, 0.32, 0.2], [0.6, 0.44, 0.13], 0.06), (x) => 0.003 * Math.sin(x * 30)), '#7c2560');
     P.clay(s, P.blend(0.004, P.limb([-0.24, 0.5, 0.262], [0.24, 0.5, 0.262], 0.012)), mat(C.mango, 'enamel'), 0.006); P.clay(s, P.limb([0.24, 0.5, 0.265], [0.25, 0.42, 0.28], 0.016), mat(C.mango, 'enamel'), 0.006);
     const zip = Array.from({ length: 19 }, (_, i) => { const a = (i / 18) * Math.PI; return [Math.cos(a) * 0.33, 0.66 + Math.sin(a) * 0.26, 0.165]; }); P.clay(s, P.blend(0.004, ...zip.slice(1).map((q, i) => P.limb(zip[i], q, 0.011))), mat(C.mango, 'enamel'), 0.007);
     P.clay(s, P.ring([0, 1.04, -0.02], 0.09, 0.024, 'z'), mat('#4d123b', 'cloth'), 0.008); for (const x of [-1, 1]) P.clay(s, P.blend(0.02, P.limb([x * 0.3, 0.9, -0.1], [x * 0.47, 0.72, -0.06], 0.035), P.limb([x * 0.47, 0.72, -0.06], [x * 0.45, 0.24, -0.1], 0.033), P.limb([x * 0.45, 0.24, -0.1], [x * 0.34, 0.12, -0.1], 0.03)), mat('#4d123b', 'cloth'), 0.01);

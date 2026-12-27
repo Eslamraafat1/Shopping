@@ -36,7 +36,7 @@ export function parcel(parent, { w = 0.3, h = 0.22, d = 0.24, p = [0, 0, 0], ry 
 }
 export function pouch(parent, { p = [0, 0, 0], ry = 0, rx = 0, color = C.white, s = 1, seal = C.aubergine } = {}) {
   const g = group(parent, p, ry); g.rotation.x = rx; g.scale.setScalar(s);
-  clay(g, bump(blend(0.05, block([0, 0.17, 0], [0.27, 0.33, 0.07], 0.034), egg([0, 0.15, 0], [0.12, 0.14, 0.055])), (x, y, z) => 0.0035 * Math.sin(x * 46 + y * 22) * Math.cos(y * 40 + x * 9)), mat(color, 'plain', { roughness: 0.4, clearcoat: 0.3 }), 0.009);
+  clay(g, bump(blend(0.05, block([0, 0.17, 0], [0.27, 0.33, 0.07], 0.034), egg([0, 0.15, 0], [0.12, 0.14, 0.055])), (x, y) => 0.0035 * Math.sin(x * 46 + y * 22) * Math.cos(y * 40 + x * 9)), mat(color, 'plain', { roughness: 0.4, clearcoat: 0.3 }), 0.009);
   clay(g, blend(0.01, block([0, 0.338, 0], [0.262, 0.04, 0.02], 0.006)), mat(color, 'plain', { roughness: 0.4 }), 0.008); add(g, new THREE.CylinderGeometry(0.034, 0.034, 0.012, 28), mat(seal, 'enamel'), [0, 0.18, 0.06], [Math.PI / 2, 0, 0]); return g;
 }
 /** An enamel plate with four screws and a line running through it; stations have no words here. */

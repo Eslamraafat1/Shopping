@@ -8,6 +8,7 @@ import * as schema from '@/db/schema';
 import { toE164 } from '@/engines/phone';
 import { authSecret, fingerprint } from './crypto';
 import { sendOtp, verifyOtp } from './otp';
+import { sendResetLink } from './reset';
 
 const origin = (): string => process.env.APP_URL ?? 'http://localhost:4310';
 /** Phone-only accounts need a unique address; the domain is reserved and can never receive mail. */
@@ -21,7 +22,12 @@ export function createAuth(db: Database) {
     secret: authSecret(),
     database: drizzleAdapter(db, { provider: 'pg', schema, usePlural: true }),
     trustedOrigins: [origin(), `${brand.appScheme}://`, ...(process.env.NODE_ENV === 'production' ? [] : ['exp://', 'exp://**'])],
-    emailAndPassword: { enabled: true, minPasswordLength: 10, maxPasswordLength: 128 },
+    emailAndPassword: {
+      enabled: true, minPasswordLength: 10, maxPasswordLength: 128,
+      resetPasswordTokenExpiresIn: 60 * 30, revokeSessionsOnPasswordReset: true,
+      // Not awaited: the answer takes the same time whether or not the address has an account.
+      sendResetPassword: async ({ user, token }) => { void sendResetLink(db, user, token, origin()).catch((e: unknown) => console.error('[reset] the email was not sent', e instanceof Error ? e.message : e)); },
+    },
     session: { expiresIn: 60 * 60 * 24 * 30, updateAge: 60 * 60 * 24 },
     rateLimit: { enabled: process.env.NODE_ENV === 'production', window: 60, max: 60 },
     user: {
