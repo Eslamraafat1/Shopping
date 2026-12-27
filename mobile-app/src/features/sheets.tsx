@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api } from '@/lib/api';
-import { errorLabel, failLabel } from '@/lib/labels';
+import { explainError, failLabel } from '@/lib/labels';
 import { toMinor } from '@/lib/rtl';
 import { useT } from '@/lib/t';
 import { useAction, useMe } from '@/lib/query';
@@ -10,6 +10,8 @@ import { Sheet } from '@/ui/sheet';
 import { Tx } from '@/ui/text';
 import { toast } from '@/ui/toast';
 
+/** The number did not match, and nothing was recorded yet: the person may have misread it. */
+export const canCorrectSeal = (error: string | undefined, details: unknown): boolean => error === 'seal_mismatch' && (details as { retry?: boolean } | undefined)?.retry === true;
 /** Written on the phone first, so a report made underground is not lost. */
 export function useStep(): (s: { shipmentId: string; kind: 'handover' | 'fail' | 'report' | 'seal'; title: string; body: Record<string, unknown>; photo?: string }, sent: string) => Promise<'sent' | 'saved' | string> {
   const who = useMe().data?.userId, { l, t } = useT();
@@ -17,7 +19,7 @@ export function useStep(): (s: { shipmentId: string; kind: 'handover' | 'fail' |
     if (!who) { toast(t('لسه بنفتح حسابك. جرّب تاني.', 'Still opening your account. Try again.'), true); return 'busy'; }
     const id = newId(), body = s.kind === 'handover' ? { ...s.body, clientKey: id, occurredAt: new Date().toISOString() } : s.body, r = await steps.add({ ...s, id, userId: who, body });
     // Refused while the person is still here: say why and let them try again, rather than leave it in the list.
-    if (r.kind === 'refused') { await steps.drop(id); toast(errorLabel(r.error, l), true); return r.error; }
+    if (r.kind === 'refused') { await steps.drop(id); toast(explainError(r.error, r.details, l), true); return canCorrectSeal(r.error, r.details) ? 'seal_differs' : r.error; }
     // A step kept on the phone is said by the strip on top of every page.
     if (r.kind === 'sent') toast(sent);
     return r.kind;

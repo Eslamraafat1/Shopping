@@ -11,7 +11,7 @@ import { prefs } from './prefs';
 export function noticePath(kind: string, data: Record<string, unknown>): string {
   if (kind === 'message' && typeof data.conversationId === 'string') return `/chat/${data.conversationId}`;
   if (kind.startsWith('verification')) return '/verify';
-  if (kind.startsWith('appeal')) return '/trust';
+  if (kind.startsWith('appeal') || kind === 'trust_lowered') return '/trust';
   if (kind === 'offer') return '/today';
   return '/notifications';
 }

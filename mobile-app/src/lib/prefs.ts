@@ -9,10 +9,8 @@ export type Prefs = {
   companyId: string | null; pointId: string | null;
   /** Codes tracked on this phone, newest first. */
   tracked: string[];
-  /** The API does not list blocks, so the names needed to undo one are kept here. */
-  blocked: { id: string; name: string }[];
 };
-const start: Prefs = { locale: 'ar', theme: 'system', onboarded: false, role: 'recipient', companyId: null, pointId: null, tracked: [], blocked: [] };
+const start: Prefs = { locale: 'ar', theme: 'system', onboarded: false, role: 'recipient', companyId: null, pointId: null, tracked: [] };
 const KEY = 'belmarra.prefs';
 let now: Prefs = start;
 const listeners = new Set<() => void>();

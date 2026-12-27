@@ -20,8 +20,8 @@ async function send(step: Step, save: (c: Pick<Step, 'body' | 'photo'>) => Promi
     discardPhoto(step.photo);
   }
   try { await api('POST', `/shipments/${step.shipmentId}/${paths[step.kind]}`, body, step.id); } catch (e) {
-    // The person said the seal was broken. The server opened a report, which is what was asked.
-    if (!(e instanceof ApiError && e.code === 'seal_broken' && body.sealIntact === false)) throw e;
+    // The person said the seal was broken, or that its number really is another one. The server opened a report, which is what was asked.
+    if (!(e instanceof ApiError && ((e.code === 'seal_broken' && body.sealIntact === false) || (e.code === 'seal_mismatch' && body.sealDiffers === true)))) throw e;
   }
   void queries.invalidateQueries();
 }

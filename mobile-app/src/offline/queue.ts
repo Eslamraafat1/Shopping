@@ -21,9 +21,11 @@ export type Step = {
   tries: number;
   status: 'waiting' | 'sending' | 'refused';
   error?: string;
+  /** What the server said with a refusal, so the person can be told what to do about it. */
+  details?: unknown;
 };
-export type NewStep = Omit<Step, 'tries' | 'status' | 'error' | 'at'> & { at?: string };
-export type Outcome = { kind: 'sent' } | { kind: 'saved' } | { kind: 'refused'; error: string };
+export type NewStep = Omit<Step, 'tries' | 'status' | 'error' | 'details' | 'at'> & { at?: string };
+export type Outcome = { kind: 'sent' } | { kind: 'saved' } | { kind: 'refused'; error: string; details?: unknown };
 export type Refusal = { code: string; status: number; details?: unknown };
 export type Halt = 'offline' | 'busy' | 'signed_out' | null;
 type Deps = {
@@ -86,9 +88,10 @@ export class StepQueue {
     await this.flush();
     if (this.find(step.id)?.status === 'waiting' && this.halt === null) await this.flush();
     const left = this.find(step.id);
-    return !left ? { kind: 'sent' } : left.status === 'refused' ? { kind: 'refused', error: left.error ?? 'internal' } : { kind: 'saved' };
+    return !left ? { kind: 'sent' } : left.status === 'refused' ? { kind: 'refused', error: left.error ?? 'internal', details: left.details } : { kind: 'saved' };
   }
-  async retry(id: string): Promise<void> { await this.patch(id, { status: 'waiting' }); this.retryAt = 0; await this.flush(); }
+  /** Sends a refused step again, corrected when the person changed something in it. */
+  async retry(id: string, change: Record<string, unknown> = {}): Promise<void> { const s = this.find(id); if (!s) return; await this.patch(id, { status: 'waiting', body: { ...s.body, ...change }, error: undefined, details: undefined }); this.retryAt = 0; await this.flush(); }
   async drop(id: string): Promise<void> { await this.change(this.items.filter((s) => s.id !== id)); await this.flush(); }
   async clear(userId: string): Promise<void> { await this.change(this.items.filter((s) => s.userId !== userId)); }
 
@@ -121,7 +124,7 @@ export class StepQueue {
           await this.patch(id, { status: 'waiting', tries });
           return;
         }
-        await this.patch(id, { status: 'refused', tries, error: r.code });
+        await this.patch(id, { status: 'refused', tries, error: r.code, details: r.details });
       }
     }
   }

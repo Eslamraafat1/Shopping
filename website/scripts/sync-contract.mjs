@@ -15,7 +15,7 @@ const read = (path) => readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
 const wanted = new Map();
 const mirror = (from, to = from.replace(/^src\//, '')) => wanted.set(to, banner(from) + read(join(website, from)));
 for (const f of readdirSync(join(website, 'src/contract')).filter((x) => x.endsWith('.ts'))) mirror(`src/contract/${f}`);
-for (const f of ['src/config/brand.ts', 'src/lib/labels.ts', 'src/lib/format.ts', 'src/engines/phone.ts']) mirror(f);
+for (const f of ['src/config/brand.ts', 'src/lib/labels.ts', 'src/lib/format.ts', 'src/engines/phone.ts', 'src/engines/network-order.ts']) mirror(f);
 wanted.set('config/tokens.ts', tokens());
 wanted.set('config/icon-paths.ts', icons());
 

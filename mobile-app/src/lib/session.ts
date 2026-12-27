@@ -21,7 +21,7 @@ export async function leave(userId: string | undefined, dropSteps: boolean): Pro
   if (dropSteps && userId) await steps.clear(userId);
   steps.setUser(null);
   await forget();
-  await setPrefs({ role: 'recipient', companyId: null, pointId: null, blocked: [] });
+  await setPrefs({ role: 'recipient', companyId: null, pointId: null });
   if (router.canDismiss()) router.dismissAll();
   router.replace('/welcome');
 }

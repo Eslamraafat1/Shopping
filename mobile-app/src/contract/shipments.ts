@@ -20,6 +20,10 @@ export const createShipmentSchema = z.object({
   destinationPointId: z.string().min(1),
   recipientFirstName: z.string().trim().min(1).max(40),
   recipientPhone: z.string().min(6).max(25),
+  /** The language of the message and tracking page the recipient gets. */
+  recipientLocale: z.enum(['ar', 'en']).default('ar'),
+  /** A group of the company's private network that is asked before the rest. */
+  networkGroup: z.string().trim().min(1).max(40).optional(),
   readyAt: z.iso.datetime({ offset: true }).optional(),
   deadline: z.iso.datetime({ offset: true }),
 }).refine((s) => s.originPointId !== s.destinationPointId, { path: ['destinationPointId'], message: 'same_point' });
@@ -35,6 +39,8 @@ export const handoverSchema = z.object({
   to: z.enum(['commuter', 'point', 'recipient', 'company']),
   sealNumber: z.string().trim().min(4).max(24),
   sealIntact: z.boolean(),
+  /** The person has read the number again and it really is another seal. Without this, a wrong number is only sent back to be corrected. */
+  sealDiffers: z.boolean().optional(),
   code: z.string().regex(/^\d{6}$/),
   occurredAt: z.iso.datetime({ offset: true }),
   clientKey: z.string().min(8).max(80),

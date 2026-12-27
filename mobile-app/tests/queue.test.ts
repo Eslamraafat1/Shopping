@@ -76,7 +76,14 @@ describe('offline queue', () => {
   });
   it('does not hide a real conflict on the first try', async () => {
     const w = world(() => refusal('wrong_state', 409, { state: 'handover_failed' }));
-    expect(await w.q.add(step('f', 'p1', { kind: 'fail', body: {} }))).toEqual({ kind: 'refused', error: 'wrong_state' });
+    expect(await w.q.add(step('f', 'p1', { kind: 'fail', body: {} }))).toMatchObject({ kind: 'refused', error: 'wrong_state' });
+  });
+  it('keeps why a step was refused, and sends it again with the correction under the same key', async () => {
+    const w = world((s) => (s.body.sealNumber === 'BM-1002' ? undefined : refusal('seal_mismatch', 409, { retry: true })));
+    expect(await w.q.add(step('a', 'p1', { body: { to: 'commuter', sealIntact: true, sealNumber: 'BM-1020' } }))).toEqual({ kind: 'refused', error: 'seal_mismatch', details: { retry: true } });
+    expect(w.q.snapshot()[0]).toMatchObject({ status: 'refused', details: { retry: true } });
+    await w.q.retry('a', { sealNumber: 'BM-1002' });
+    expect(w.sent).toEqual(['a', 'a']); expect(w.q.snapshot()).toHaveLength(0);
   });
   it("never sends another person's steps", async () => {
     const w = world(offline);
@@ -109,5 +116,6 @@ describe('what the screen shows before the server answers', () => {
   it('finishes after an unsent delivery', () => expect(withSteps(carry, [saved({ to: 'commuter' }), saved({ to: 'recipient' })])).toMatchObject({ state: 'delivered', finished: true }));
   it('stays put when the server refused', () => expect(withSteps(carry, [saved({ to: 'commuter' }, { status: 'refused', error: 'wrong_code' })])).toMatchObject({ status: 'accepted', stuck: 'wrong_code' }));
   it('stops everything on a broken seal', () => expect(withSteps(carry, [saved({ to: 'commuter', sealIntact: false })])).toMatchObject({ state: 'incident' }));
+  it('stops everything when the seal shows another number', () => expect(withSteps(carry, [saved({ to: 'commuter', sealIntact: true, sealDiffers: true })])).toMatchObject({ state: 'incident' }));
   it("ignores other parcels' steps", () => expect(withSteps(carry, [saved({ to: 'commuter' }, { shipmentId: 'p2' })])).toMatchObject({ state: 'sealed', unsent: false }));
 });

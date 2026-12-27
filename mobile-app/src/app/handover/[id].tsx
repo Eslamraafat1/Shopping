@@ -44,24 +44,25 @@ export default function Handover() {
     </Screen>
   );
 }
-function Entry({ q, other, gives, onEnd }: { q: { id: string; to: To; title?: string; cash?: string; seal?: string }; other: string; gives: boolean; onEnd: (e: End) => void }) {
-  const { l, t } = useT(), send = useStep(), cash = Number(q.cash ?? 0), [seal, setSeal] = useState(q.seal ?? ''), [code, setCode] = useState(''), [paid, setPaid] = useState(false), [busy, setBusy] = useState<'ok' | 'bad' | null>(null), [scan, setScan] = useState(false), [broken, setBroken] = useState(false);
+function Entry({ q, other: giver, gives, onEnd }: { q: { id: string; to: To; title?: string; cash?: string; seal?: string }; other: string; gives: boolean; onEnd: (e: End) => void }) {
+  const { l, t } = useT(), send = useStep(), cash = Number(q.cash ?? 0), [seal, setSeal] = useState(q.seal ?? ''), [code, setCode] = useState(''), [paid, setPaid] = useState(false), [busy, setBusy] = useState<'ok' | 'bad' | null>(null), [scan, setScan] = useState(false), [broken, setBroken] = useState(false), [differs, setDiffers] = useState(false);
   const ready = seal.trim().length >= 4 && code.length === 6;
-  const go = async (ok: boolean): Promise<void> => {
-    setBusy(ok ? 'ok' : 'bad');
-    const r = await send({ shipmentId: q.id, kind: 'handover', title: q.title ?? '', body: { to: q.to, sealNumber: seal.trim().toUpperCase(), sealIntact: ok, code, ...(ok && cash ? { cashReceived: cash } : {}) } }, ok ? t('تمام، اتسجّلت', 'Recorded') : t('وصلنا البلاغ', 'We have the report'));
-    setBusy(null); setBroken(false);
-    if (r === 'sent' || r === 'saved') { buzz('bite'); onEnd(r === 'saved' ? 'saved' : ok ? 'sent' : 'reported'); } else if (r === 'wrong_code') setCode('');
+  const go = async (ok: boolean, other = false): Promise<void> => {
+    setBusy(ok && !other ? 'ok' : 'bad');
+    const r = await send({ shipmentId: q.id, kind: 'handover', title: q.title ?? '', body: { to: q.to, sealNumber: seal.trim().toUpperCase(), sealIntact: ok, ...(other ? { sealDiffers: true } : {}), code, ...(ok && cash ? { cashReceived: cash } : {}) } }, ok && !other ? t('تمام، اتسجّلت', 'Recorded') : t('وصلنا البلاغ', 'We have the report'));
+    setBusy(null); setBroken(false); setDiffers(r === 'seal_differs');
+    if (r === 'sent' || r === 'saved') { buzz('bite'); onEnd(r === 'saved' ? 'saved' : ok && !other ? 'sent' : 'reported'); } else if (r === 'wrong_code') setCode('');
   };
   return (
     <View style={{ gap: 20 }}>
-      <Tx size={17}>{q.to === 'recipient' ? t('المستلم معاه الكود في رسالته. ماتسلّمش من غيره.', 'The buyer has the code in their message. Do not hand it over without it.') : t(`بص على الختم: سليم؟ اكتب رقمه، والكود اللي هيقولهولك ${other}.`, `Look at the seal. Intact? Type its number and the code ${other} tells you.`)}</Tx>
+      <Tx size={17}>{q.to === 'recipient' ? t('المستلم معاه الكود في رسالته. ماتسلّمش من غيره.', 'The buyer has the code in their message. Do not hand it over without it.') : t(`بص على الختم: سليم؟ اكتب رقمه، والكود اللي هيقولهولك ${giver}.`, `Look at the seal. Intact? Type its number and the code ${giver} tells you.`)}</Tx>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}><View style={{ flex: 1 }}><Field label={t('رقم الختم', 'Seal number')} code autoCapitalize="characters" autoCorrect={false} autoComplete="off" placeholder="BM-100001" value={seal} onChangeText={setSeal} maxLength={24} /></View><IconButton name="scan" label={t('امسح الختم بالكاميرا', 'Scan the seal')} onPress={() => setScan(true)} style={{ width: 58, height: 58 }} /></View>
-      <Field label={t(`الكود من ${other}`, `The code from ${other}`)} big keyboardType="number-pad" autoComplete="off" value={code} onChangeText={(v) => setCode(digits(v, 6))} placeholder="······" style={{ letterSpacing: 10, writingDirection: 'ltr' }} />
+      <Field label={t(`الكود من ${giver}`, `The code from ${giver}`)} big keyboardType="number-pad" autoComplete="off" value={code} onChangeText={(v) => setCode(digits(v, 6))} placeholder="······" style={{ letterSpacing: 10, writingDirection: 'ltr' }} />
       {cash ? <Check value={paid} onChange={setPaid} label={t(`استلمت ${money(cash, l)} كاش`, `I received ${money(cash, l)} in cash`)} /> : null}
       <Button icon="check" busy={busy === 'ok'} disabled={!ready || busy !== null || (cash > 0 && !paid)} onPress={() => void go(true)}>{gives ? t('الختم سليم، سلّمته', 'Seal intact, handed over') : t('الختم سليم، استلمت', 'Seal intact, I have it')}</Button>
       <Button tone="line" icon="alert" disabled={!ready || busy !== null} onPress={() => setBroken(true)}>{t('الختم مكسور', 'The seal is broken')}</Button>
       <Sheet open={scan} onClose={() => setScan(false)} title={t('امسح الختم', 'Scan the seal')}><Scanner label={t('أو اكتب رقمه', 'Or type its number')} onValue={(v) => { setSeal(v); setScan(false); }} /></Sheet>
+      <Sheet open={differs} onClose={() => setDiffers(false)} title={t('الرقم مش مطابق', 'The number does not match')}><Tx>{t('اقراه تاني من على الختم وصلّحه. لو مكتوب عليه فعلًا رقم تاني، ماتكمّلش وبلّغنا: الطرد هيقف مكانه لحد ما الدعم يراجعه.', 'Read it from the seal again and correct it. If the seal really shows another number, stop and tell us: the parcel stays where it is until support reviews it.')}</Tx><Button onPress={() => setDiffers(false)}>{t('أصلّح الرقم', 'Correct the number')}</Button><Button tone="bad" busy={busy === 'bad'} onPress={() => void go(true, true)}>{t('الرقم على الختم فعلًا مختلف', 'The seal really shows another number')}</Button></Sheet>
       <Sheet open={broken} onClose={() => setBroken(false)} title={t('الختم مكسور؟', 'Is the seal broken?')}><Tx>{t('هنسجّل بلاغ والطرد هيقف مكانه لحد ما الدعم يراجعه. ماتفتحوش.', 'We open a report and the parcel stays where it is until support reviews it. Do not open it.')}</Tx><Button tone="bad" busy={busy === 'bad'} onPress={() => void go(false)}>{t('أيوه، سجّل البلاغ', 'Yes, open the report')}</Button></Sheet>
     </View>
   );
