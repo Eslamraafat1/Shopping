@@ -3,7 +3,7 @@
  * the dot flies to the seat of the section in view and then sits on it exactly, wherever the scene moves it.
  */
 export function ride(): () => void {
-  const el = document.createElement('div'); el.className = 'rider'; el.setAttribute('aria-hidden', 'true'); document.body.append(el);
+  const el = document.createElement('div'); el.className = 'rider'; el.setAttribute('aria-hidden', 'true'); document.body.append(el); document.documentElement.dataset.riding = '';
   let id = 0, seat: HTMLElement | null = null, x = 0, y = 0, s = 0, ox = 0, oy = 0, os = 0, from = 0, still = 0;
   const pick = (): HTMLElement | null => { const line = innerHeight * 0.5; for (const sec of document.querySelectorAll<HTMLElement>('[data-station]')) { const r = sec.getBoundingClientRect(); if (r.top <= line && r.bottom > line) return [...sec.querySelectorAll<HTMLElement>('[data-dot]')].find((d) => d.offsetWidth > 0) ?? null; } return null; };
   const frame = (now: number) => {
@@ -19,5 +19,5 @@ export function ride(): () => void {
   };
   const wake = () => { still = 0; if (!id) id = requestAnimationFrame(frame); };
   const on = ['scroll', 'resize', 'pointermove', 'pointerdown', 'keydown', 'belmarra:dot'] as const; for (const e of on) window.addEventListener(e, wake, { passive: true }); wake();
-  return () => { cancelAnimationFrame(id); for (const e of on) window.removeEventListener(e, wake); el.remove(); };
+  return () => { cancelAnimationFrame(id); for (const e of on) window.removeEventListener(e, wake); el.remove(); delete document.documentElement.dataset.riding; };
 }

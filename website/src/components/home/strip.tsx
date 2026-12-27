@@ -1,7 +1,7 @@
 'use client';
 import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
-import { calm, onMotionChange } from '@/lib/motion';
+import { calm, onFirstMove, onMotionChange } from '@/lib/motion';
 import { useT } from '@/lib/t';
 import { ride } from './rider';
 import { moods, stations } from './stations';
@@ -19,8 +19,8 @@ export function Strip() {
     const read = () => { id = 0; const y = scrollY + 1; let i = tops.findLastIndex((x) => y >= x - innerHeight * 0.35); i = Math.max(0, i); const a = Math.max(0, (tops[i] ?? 0) - innerHeight * 0.35), b = i + 1 < tops.length ? tops[i + 1]! - innerHeight * 0.35 : end, f = Math.min(1, Math.max(0, (y - a) / Math.max(1, b - a))), p = i >= tops.length - 1 ? (tops.length - 1 + f) / tops.length : (i + f) / tops.length; el.style.setProperty('--p', String(p)); setPc(y >= end - 2 ? 100 : Math.min(99, Math.round(p * 100))); };
     const ask = () => { if (!id) id = requestAnimationFrame(read); };
     measure(); const size = new ResizeObserver(measure); size.observe(document.body); window.addEventListener('scroll', ask, { passive: true });
-    let stop = calm() ? undefined : ride(); const off = onMotionChange(() => { stop?.(); stop = calm() ? undefined : ride(); measure(); });
-    return () => { size.disconnect(); window.removeEventListener('scroll', ask); cancelAnimationFrame(id); off(); stop?.(); };
+    let stop: (() => void) | undefined; const go = () => { stop?.(); stop = calm() ? undefined : ride(); }, wait = onFirstMove(go), off = onMotionChange(() => { go(); measure(); });
+    return () => { size.disconnect(); window.removeEventListener('scroll', ask); cancelAnimationFrame(id); wait(); off(); stop?.(); };
   }, []);
   const mood = moods.findLast((m) => pc >= m[0]) ?? moods[0], shown = String(pc).padStart(3, ' ');
   return (

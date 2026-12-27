@@ -65,13 +65,15 @@ for (const l of ['ar', 'en'] as L[]) test(`contact form, ${l}`, async ({ page })
 
 test('the theme is right before the first paint and is remembered', async ({ page }) => {
   await calm(page);
-  await page.addInitScript(() => { new MutationObserver((_, o) => { if (document.body) { (window as never as { first: string | null }).first = document.documentElement.getAttribute('data-theme') ?? 'none'; if (document.body.childElementCount > 1) o.disconnect(); } }).observe(document, { childList: true, subtree: true }); });
+  await page.addInitScript(() => { new MutationObserver((_, o) => { if (document.documentElement?.dataset.theme) { (window as never as { set: number }).set = performance.now(); o.disconnect(); } }).observe(document, { attributes: true, childList: true, subtree: true }); });
   await page.goto('/ar/pricing');
   await page.getByRole('button', { name: 'انزل تحت الأرض: الوضع الليلي' }).first().click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.reload();
-  expect(await page.evaluate(() => (window as never as { first: string }).first)).toBe('dark');
-  await expect(page.getByRole('button', { name: 'شغّل نور النهار' }).first()).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  const early = await page.evaluate(() => new Promise<number>((done) => { new PerformanceObserver((l) => done(l.getEntries()[0]!.startTime - (window as never as { set: number }).set)).observe({ type: 'paint', buffered: true }); }));
+  expect(early, 'milliseconds between choosing the theme and the first paint').toBeGreaterThan(0);
+  await expect(page.getByRole('button', { name: 'اطلع لنور النهار' }).first()).toBeVisible();
 });
 
 test('the language switch keeps the page, its query and its anchor', async ({ page }) => {

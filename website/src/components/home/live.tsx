@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import { calm, onMotionChange } from '@/lib/motion';
+import { calm, onFirstMove, onMotionChange } from '@/lib/motion';
 import type { Locale } from '@/config/brand';
 import { useT } from '@/lib/t';
 
@@ -16,12 +16,12 @@ export function Live({ scene, near = '90%' }: { scene: keyof typeof scenes; near
   const ref = useRef<HTMLSpanElement>(null), { l, t } = useT();
   useEffect(() => {
     const section = ref.current?.closest('section'); if (!section) return;
-    let end: (() => void) | undefined, dead = false, started = false;
+    let end: (() => void) | undefined, wait: (() => void) | undefined, dead = false, started = false;
     const start = () => { if (started || calm()) return; started = true; void scenes[scene]().then(async (m) => { if (dead || calm()) return; const stop = await m.default(section, { l, rtl: l === 'ar', t }); if (dead) stop(); else end = stop; }); };
-    const see = new IntersectionObserver(([e]) => { if (e?.isIntersecting) { see.disconnect(); start(); } }, { rootMargin: `${near} 0px` });
+    const see = new IntersectionObserver(([e]) => { if (e?.isIntersecting) { see.disconnect(); wait = onFirstMove(start); } }, { rootMargin: `${near} 0px` });
     see.observe(section);
     const off = onMotionChange(() => { if (calm()) { end?.(); end = undefined; started = false; } else start(); });
-    return () => { dead = true; see.disconnect(); off(); end?.(); };
+    return () => { dead = true; see.disconnect(); wait?.(); off(); end?.(); };
   }, [scene, near, l, t]);
   return <span ref={ref} hidden />;
 }

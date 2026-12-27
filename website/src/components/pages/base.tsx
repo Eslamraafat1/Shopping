@@ -49,3 +49,5 @@ export function Direct({ l, path }: { l: Locale; path: string }) {
   const x = answers.find((a) => a.path === path)!, i = l === 'ar' ? 0 : 1;
   return <section className="border-y-[8px] border-ink bg-surface"><div className={`${pad} grid gap-x-14 gap-y-4 py-10 md:py-14 lg:grid-cols-[1fr_1.9fr]`}><h2 className="font-display text-3xl font-extrabold leading-snug md:text-4xl md:leading-snug">{x.q[i]}</h2><p className="text-xl leading-loose md:text-2xl md:leading-[1.8]">{x.a[i]}</p></div></section>;
 }
+/** For pages that belong to someone else: our header and footer step aside. A `body:has()` rule would do it too, but it makes the browser restyle every page whenever anything is added to the body. */
+export const ShopOnly = () => <style>{'body > :is(header, footer), .site-header { display: none; }'}</style>;

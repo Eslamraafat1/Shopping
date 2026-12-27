@@ -15,7 +15,7 @@ export function Pic({ img, l, alt, sizes = '(min-width: 1024px) 50vw, 100vw', cl
       {tall && <source type="image/avif" media="(max-width: 767px)" srcSet={sources(tall, sizes, 'avif')} sizes="100vw" />}
       {tall && <source type="image/webp" media="(max-width: 767px)" srcSet={sources(tall, sizes, 'webp')} sizes="100vw" />}
       <source type="image/avif" srcSet={sources(img, sizes, 'avif')} sizes={sizes} />
-      <img {...props} srcSet={sources(img, sizes, 'webp')} src={`/images/${img.name}-${img.widths[Math.min(1, img.widths.length - 1)]}.webp`} alt={alt ?? img.alt[l]} className={className} style={{ ...props.style, ...style }} />
+      <img {...props} {...(priority ? { fetchPriority: 'high' as const, loading: 'eager' as const } : {})} srcSet={sources(img, sizes, 'webp')} src={`/images/${img.name}-${img.widths[Math.min(1, img.widths.length - 1)]}.webp`} alt={alt ?? img.alt[l]} className={className} style={{ ...props.style, ...style }} />
     </picture>
   );
 }

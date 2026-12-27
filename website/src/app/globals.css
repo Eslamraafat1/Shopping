@@ -135,9 +135,11 @@
 /* ---------- home: pins, seats, the strip ---------- */
 .stage { position: relative; overflow-x: clip; }
 [data-motion='on'] .pinned { height: calc(var(--pin) * 100svh); }
+/* A pinned section has a height of its own, so the browser may leave the far ones undrawn without moving anything. */
+[data-motion='on'] [data-station].pinned { content-visibility: auto; }
 [data-motion='on'] .pinned > .stage { position: sticky; top: var(--head); height: calc(100svh - var(--head) - var(--dock, 0px)); overflow: hidden; }
 .seat { display: inline-block; border-radius: 50%; background: var(--mango); aspect-ratio: 1; box-shadow: inset 0 0 0 4px var(--on-line); }
-[data-motion='on'] .seat { visibility: hidden; }
+[data-riding] .seat { visibility: hidden; }
 .rider { position: fixed; top: -50px; left: -50px; width: 100px; height: 100px; border-radius: 50%; background: var(--mango); box-shadow: inset 0 0 0 11px var(--ink); z-index: 25; pointer-events: none; opacity: 0; will-change: transform; }
 
 .strip { position: fixed; z-index: 35; inset: auto 0 0 0; height: 4.25rem; display: grid; grid-template-columns: auto 1fr; align-items: center; background: var(--surface); border-top: 2px solid var(--grout); color: var(--ink); }
@@ -265,7 +267,6 @@ section { --p: 1; }
 [data-live] .gates-arm { transform: rotate(calc(var(--flow, 1) * 100deg * clamp(0, (var(--p) * 4 - var(--k) + .34) * 3, 1))); }
 [data-live] .gates-walk { transform: translateY(calc(max(sin(var(--p) * 120), -1 * sin(var(--p) * 120)) * -12px)) rotate(calc(sin(var(--p) * 120) * 2deg)); }
 /* A shop's tracking page stands alone: no Belmarra header or footer around someone else's name. */
-body:has([data-branded]) > :is(header, footer), body:has([data-branded]) .site-header { display: none; }
 [data-motion='on'] .track-char { animation: flap .25s ease-out; }
 /* Developers: the request leaves, turns at our side, and comes back. */
 .travel-box { position: absolute; width: 4rem; height: 4rem; top: calc(50% - 2rem); left: .5rem; transition: translate .7s var(--ease-out, ease-out); } .travel[data-go='out'] .travel-box { translate: calc(13rem - 5rem) 0; } .travel[data-go='back'] .travel-box { translate: 0 0; }
