@@ -278,11 +278,12 @@ npm run staff -- you@your-domain.com admin
 - الموقع: 204 اختبار نجحوا، منهم 118 على قاعدة بيانات، ونفس الـ 118 نجحوا كمان على PostgreSQL 17 حقيقي.
 - المتصفح: 23 رحلة نجحت، بالعربي والإنجليزي: من أول الشحنة لحد التحويل، والتسليم على مرحلتين، والمرتجع، والبلاغ اللي بيوقف الفلوس، وكل صفحات الموقع واللوحات (أخطاء، لينكات، عرض 360، وسهولة الوصول).
 - التطبيق: 50 اختبار نجحوا، وفحص Expo من غير ملاحظات (20 من 20)، وتصدير أندرويد وآيفون نجح.
+- التطبيق المبني على محاكي أندرويد 14 (على GitHub، بيتعاد بعد كل بناء): نسخة التجربة فتحت 10 من 10 من غير بيانات سابقة، والدخول وكل تابات الكمشوار والشركة ونقطة الاستلام اشتغلوا، والحساب بيفضل مفتوح بعد القفل، ورسالة «مفيش نت» بتظهر. نسخة المتجر فتحت 3 من 3، واشتغلت بحساب الكمشوار. الصور في ملفات `phone-check-*.zip` على صفحة نسخ التجربة.
 - يوم محاكاة كامل: 48 طرد، والحسابات متوازنة في الآخر.
 
 **اللي ما اتجربش هنا:**
 
-- فتح التطبيق المبني: الـ APK والـ AAB اتبنوا على GitHub واتفحصوا، بس ما اتفتحوش على موبايل. نسخة آيفون (IPA) ما اتبنتش لأنها محتاجة Mac أو حساب Expo و Apple.
+- نسخة آيفون (IPA): ما اتبنتش لأنها محتاجة Mac أو حساب Expo و Apple.
 - التطبيق على موبايل حقيقي: الكاميرا، الاهتزاز، الإشعارات، قارئ الشاشة، والسرعة.
 - صورة Docker.
 - أي دفع أو رسالة حقيقية.
@@ -565,11 +566,12 @@ These are the Arabic pages, from a server on the same computer. Hosting will cha
 - Website: 204 tests passed. 118 of them use a database, and the same 118 also passed on a real PostgreSQL 17.
 - Browser: 23 journeys passed, in Arabic and English: from shipment to payout, a two-stage relay, a return, a report that holds the money, and every public and portal page (errors, links, 360 px width and accessibility).
 - App: 50 tests passed, Expo's own check has no remarks (20 of 20), and the Android and iPhone exports succeeded.
+- The built app on an Android 14 emulator (on GitHub, repeated after every build): the trial build opened 10 times out of 10 with no earlier data. Sign-in and every tab worked for the commuter, the company and the pickup point, the account stayed signed in after closing, and the "no signal" message appeared. The store build opened 3 times out of 3 and worked with the commuter account. The pictures are in the `phone-check-*.zip` files on the trial release page.
 - One full simulated day: 48 parcels, with the books balanced at the end.
 
 **Not tried here:**
 
-- Opening the built app: the APK and AAB were built on GitHub and checked, but not opened on a phone. The iPhone build (IPA) was not made; it needs a Mac or Expo and Apple accounts.
+- The iPhone build (IPA): not made; it needs a Mac or Expo and Apple accounts.
 - The app on a real phone: camera, vibration, notifications, screen reader and speed.
 - The Docker image.
 - Any real payment or message.
