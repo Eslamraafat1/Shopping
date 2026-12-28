@@ -1,0 +1,54 @@
+# Builds the Android test app, connected to the demo site. The file is under Actions > the run > Artifacts.
+# It is signed with a debug key, so it cannot go to Google Play. The store bundle is built with `npm run build:android -- aab`.
+name: Android test app
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['mobile-app/**', '.github/workflows/android-test.yml']
+permissions:
+  contents: read
+concurrency:
+  group: android-test
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile-app/package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+          cache-dependency-path: mobile-app/package-lock.json
+      - name: Build
+        working-directory: mobile-app
+        env:
+          BUILD_DIR: ${{ runner.temp }}/bm
+          OUT_DIR: ${{ runner.temp }}/out
+        run: |
+          set -o pipefail
+          node scripts/build-android.mjs apk https://belmarra.vercel.app 2>&1 | tee "$RUNNER_TEMP/build.log"
+      - name: Say what went wrong
+        if: failure()
+        run: |
+          grep -nE "FAILED|went wrong|rror:|> Could not|failed" -A4 "$RUNNER_TEMP/build.log" | head -40 | cut -c1-300 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g;s/^/::error::/'
+      - name: Check the file
+        run: |
+          apk="$RUNNER_TEMP/out/belmarra-test.apk"; tools="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$tools/apksigner" verify "$apk"
+          info=$("$tools/aapt2" dump badging "$apk" | grep -E "^(package|minSdk|sdkVersion|targetSdkVersion|application-label:|native-code|uses-permission)" | cut -c1-200)
+          site=$(unzip -p "$apk" assets/index.android.bundle | grep -c "belmarra.vercel.app" || true)
+          printf '%s\nsize %s\nsha256 %s\nsite address found: %s\n' "$info" "$(du -h "$apk" | cut -f1)" "$(sha256sum "$apk" | cut -d' ' -f1)" "$site" | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g;s/^/::notice::/'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: belmarra-test-apk
+          path: ${{ runner.temp }}/out/belmarra-test.apk
+          retention-days: 30
