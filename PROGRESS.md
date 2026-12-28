@@ -242,43 +242,43 @@
 - [x] `npm run simulate` plays a full commuting day through the API
 
 ## 12. Mobile app
-- [ ] App: tokens, fonts, RTL restart, icons, splash
-- [ ] App: API client, SecureStore, persisted cache
-- [ ] App: onboarding
-- [ ] App: guest tracking
-- [ ] App: sign up and OTP
-- [ ] App: role interchange
-- [ ] App: notifications inbox with quiet hours
-- [ ] App: support chat
-- [ ] App: reporting and blocking
-- [ ] App: profile, language, theme, legal
-- [ ] App: account deletion
-- [ ] App commuter: add trip by drawing the line
-- [ ] App commuter: weekly timetable
-- [ ] App commuter: matches and offer detail with ticket punch
-- [ ] App commuter: work modes and mix rules
-- [ ] App commuter: seal photo and scan
-- [ ] App commuter: carry screen
-- [ ] App commuter: handover, relay and failed handover
-- [ ] App commuter: cash, earnings, payouts
-- [ ] App commuter: trust level
-- [ ] App commuter: safety centre
-- [ ] App commuter: verification capture
-- [ ] App commuter: weekly map
+- [x] App: tokens, fonts, RTL restart, icons, splash
+- [x] App: API client, SecureStore, persisted cache
+- [x] App: onboarding
+- [x] App: guest tracking
+- [x] App: sign up and OTP
+- [x] App: role interchange
+- [x] App: notifications inbox with quiet hours
+- [x] App: support chat
+- [x] App: reporting and blocking
+- [x] App: profile, language, theme, legal
+- [x] App: account deletion
+- [x] App commuter: add trip by drawing the line
+- [x] App commuter: weekly timetable
+- [x] App commuter: matches and offer detail with ticket punch
+- [x] App commuter: work modes and mix rules
+- [x] App commuter: seal photo and scan
+- [x] App commuter: carry screen
+- [x] App commuter: handover, relay and failed handover
+- [x] App commuter: cash, earnings, payouts
+- [x] App commuter: trust level
+- [x] App commuter: safety centre
+- [x] App commuter: verification capture
+- [x] App commuter: weekly map
 - [x] App: offline queue with idempotency and visible state
-- [ ] App: two-phone handover line
-- [ ] App company: new shipment
-- [ ] App company: shipments and live status
-- [ ] App company: my network
-- [ ] App company: COD wallet, scan, alerts
-- [ ] App point: receive, shelf, hand over
-- [ ] App recipient: track, choose, code, confirm, report
+- [x] App: two-phone handover line
+- [x] App company: new shipment
+- [x] App company: shipments and live status
+- [x] App company: my network
+- [x] App company: COD wallet, scan, alerts
+- [x] App point: receive, shelf, hand over
+- [x] App recipient: track, choose, code, confirm, report
 - [x] App: app.config.ts and eas.json
 - [x] App: store texts, privacy answers, review notes
-- [ ] App: store screenshots and feature graphic
+- [x] App: store screenshots and feature graphic
 - [ ] App: expo-doctor, type check, tests, export both platforms, prebuild in a copy
-- [ ] App: Android APK and AAB build
-- [ ] App: iOS build
+- [~] App: Android APK and AAB build (no JDK or Android SDK on this machine and no signed-in Expo account; exact commands in HANDOVER.md)
+- [~] App: iOS build (needs macOS or a signed-in EAS account; exact commands in HANDOVER.md)
 
 ## 13. SEO, GEO, speed
 - [x] Metadata, canonical and hreflang on every page
@@ -313,7 +313,7 @@
 - [x] No console errors or hydration warnings on any route
 - [ ] Screenshot review: marketing, 4 widths, 2 languages, 2 themes
 - [x] Screenshot review: portals
-- [ ] Screenshot review: app screens
+- [x] Screenshot review: app screens
 - [x] Security pass
 
 ## 15. Finish
@@ -325,7 +325,7 @@
 - [ ] Temporary files removed and no secrets committed
 
 ## Gaps found while writing the help pages
-- [ ] A commuter can back out of an accepted parcel from the web and the app
+- [x] A commuter can back out of an accepted parcel from the web and the app
 - [ ] The web trip form sets room and weight
 - [x] Negative trust events are written and every trust reason has a label
 - [x] Reporting an unsafe parcel earns trust only after review
@@ -335,7 +335,7 @@
 - [x] Capacity answers use the asked day, whatever its distance
 - [x] Private network priority, groups and fixed pay do what the screen says
 - [ ] A shop order that needs attention says why
-- [ ] A mistyped seal digit can be corrected before a report opens
+- [x] A mistyped seal digit can be corrected before a report opens
 - [ ] Account deletion: small balances, company-only users on the web, records and recipient data kept only for a set time
 - [x] FAQ and app copy match the code (pay timing, photos, ID retention)
 - [x] Plan features and expiry are enforced
@@ -348,4 +348,4 @@
 - [x] Offer reasons are written in hours and days, never "2,001 minutes"
 - [ ] Web commuter portal: leave the parcel with the shop on the last leg
 - [ ] App-link files under /.well-known, filled from settings
-- [ ] App page shows the final app screens in the right language
+- [x] App page shows the final app screens in the right language

@@ -156,3 +156,5 @@ export function Failed({ error, retry }: { error: unknown; retry?: () => void })
   return <Empty title={errorText(error, l)} who={offline ? 'sitC' : 'sitB'} action={retry ? <Button tone="line" onPress={retry} style={{ marginTop: 8, alignSelf: 'stretch' }}>{t('جرّب تاني', 'Try again')}</Button> : undefined}>{offline ? t('الحاجات اللي فتحتها قبل كده لسه موجودة، وخطواتك بتتحفظ على الموبايل.', 'What you opened before is still here, and your steps are kept on the phone.') : undefined!}</Empty>;
 }
 export const hair = StyleSheet.hairlineWidth;
+/** A long amount gets smaller letters, so it is never cut on a small phone. */
+export const plateSize = (text: string, most: number): number => Math.min(most, Math.floor(490 / text.length));
