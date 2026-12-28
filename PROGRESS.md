@@ -321,7 +321,7 @@
 - [x] .env.example files with every variable explained
 - [x] HANDOVER.md, Arabic then English
 - [x] Fresh clone works from HANDOVER.md alone
-- [ ] Final audit of the brief, repeated until nothing is added
+- [x] Final audit of the brief, repeated until nothing is added
 - [ ] Temporary files removed and no secrets committed
 
 ## Gaps found while writing the help pages
@@ -357,5 +357,5 @@
 - [x] A finished shipment can be rated from the web
 - [x] Optional commuter photo: shown to the company carrying with them, only if they agree
 - [x] Testimonials added in admin appear on the site, and nothing shows without them
-- [ ] Sign-in, tracking and offline pages are part of the automatic page check
+- [x] Sign-in, tracking and offline pages are part of the automatic page check
 - [x] Changing the name in brand.ts changes it everywhere, proved by building with another name

@@ -262,16 +262,16 @@ npm run staff -- you@your-domain.com admin
 
 | الصفحة | الأداء | سهولة الوصول | أفضل الممارسات | SEO | LCP | CLS | TBT |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| الرئيسية | 98 | 100 | 100 | 100 | 2.19 ث | 0 | 52 مللي |
-| البراندات | 100 | 100 | 100 | 100 | 1.21 ث | 0 | 47 مللي |
-| الأسعار | 100 | 100 | 100 | 100 | 1.21 ث | 0 | 57 مللي |
-| مقال | 99 | 100 | 100 | 100 | 1.44 ث | 0 | 120 مللي |
+| الرئيسية | 98 | 100 | 100 | 100 | 2.19 ث | 0 | 96 مللي |
+| البراندات | 99 | 100 | 100 | 100 | 1.22 ث | 0 | 122 مللي |
+| الأسعار | 99 | 100 | 100 | 100 | 1.22 ث | 0 | 105 مللي |
+| مقال | 99 | 100 | 100 | 100 | 1.44 ث | 0 | 132 مللي |
 
 الأرقام دي للنسخة العربي، ومن سيرفر على نفس الجهاز. على الإنترنت هتفرق حسب الاستضافة، فقيس تاني بعد النشر.
 
 - JavaScript أول تحميل: كل صفحات الموقع العام (114) تحت 200 كيلوبايت مضغوطة، والبناء بيقف لو صفحة عدّت الحد.
 - مشاهد الرئيسية وقت النزول: حوالي 57 إطار في الثانية على الكمبيوتر ومقاس الموبايل، و37 لـ 44 لما نبطّأ المعالج 4 مرات.
-- الموقع: 201 اختبار نجحوا، منهم 118 على قاعدة بيانات، ونفس الـ 118 نجحوا كمان على PostgreSQL 17 حقيقي.
+- الموقع: 204 اختبار نجحوا، منهم 118 على قاعدة بيانات، ونفس الـ 118 نجحوا كمان على PostgreSQL 17 حقيقي.
 - المتصفح: 23 رحلة نجحت، بالعربي والإنجليزي: من أول الشحنة لحد التحويل، والتسليم على مرحلتين، والمرتجع، والبلاغ اللي بيوقف الفلوس، وكل صفحات الموقع واللوحات (أخطاء، لينكات، عرض 360، وسهولة الوصول).
 - التطبيق: 50 اختبار نجحوا، وفحص Expo من غير ملاحظات (20 من 20)، وتصدير أندرويد وآيفون نجح.
 - يوم محاكاة كامل: 48 طرد، والحسابات متوازنة في الآخر.
@@ -545,16 +545,16 @@ Measured on 28 December 2026 on a production build, on the development computer,
 
 | Page | Performance | Accessibility | Best practices | SEO | LCP | CLS | TBT |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Home | 98 | 100 | 100 | 100 | 2.19 s | 0 | 52 ms |
-| Brands | 100 | 100 | 100 | 100 | 1.21 s | 0 | 47 ms |
-| Pricing | 100 | 100 | 100 | 100 | 1.21 s | 0 | 57 ms |
-| An article | 99 | 100 | 100 | 100 | 1.44 s | 0 | 120 ms |
+| Home | 98 | 100 | 100 | 100 | 2.19 s | 0 | 96 ms |
+| Brands | 99 | 100 | 100 | 100 | 1.22 s | 0 | 122 ms |
+| Pricing | 99 | 100 | 100 | 100 | 1.22 s | 0 | 105 ms |
+| An article | 99 | 100 | 100 | 100 | 1.44 s | 0 | 132 ms |
 
 These are the Arabic pages, from a server on the same computer. Hosting will change them, so measure again after you deploy.
 
 - First-load JavaScript: all 114 public pages are under 200 KB compressed, and the build stops if one passes that.
 - Home scenes while scrolling: about 57 frames a second at desktop and phone size, and 37 to 44 with the processor slowed four times.
-- Website: 201 tests passed. 118 of them use a database, and the same 118 also passed on a real PostgreSQL 17.
+- Website: 204 tests passed. 118 of them use a database, and the same 118 also passed on a real PostgreSQL 17.
 - Browser: 23 journeys passed, in Arabic and English: from shipment to payout, a two-stage relay, a return, a report that holds the money, and every public and portal page (errors, links, 360 px width and accessibility).
 - App: 50 tests passed, Expo's own check has no remarks (20 of 20), and the Android and iPhone exports succeeded.
 - One full simulated day: 48 parcels, with the books balanced at the end.
