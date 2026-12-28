@@ -107,6 +107,8 @@ npx tsx ../mobile-app/scripts/local-server.mts
 
 ### الطريقة أ: Vercel مع Postgres مُدار
 
+**نسخة العرض الحالية:** https://belmarra.vercel.app، على باقات Vercel و Neon المجانية، وببيانات تجريبية. أي رفع على فرع `main` في GitHub بينشرها من جديد. كلمة سر الحسابات التجريبية منشورة، فماتحطش فيها بيانات حقيقية. قبل الإطلاق اعمل قاعدة بيانات جديدة بـ `--no-demo`، وشيل المتغير `NOINDEX`. رفع الصور والمستندات مش شغال فيها لحد ما تضيف مخزن S3.
+
 1. اعمل قاعدة بيانات Postgres عند أي مزوّد، وخد لينك الاتصال.
 2. اعمل مخزن ملفات خاص متوافق مع S3 (Cloudflare R2 مثلًا)، وحط `STORAGE_DRIVER=s3` وقيم `S3_*`. Vercel مابيحفظش ملفات على القرص.
 3. ارفع الكود على مستودع خاص، واربطه بمشروع Vercel، وخلي Root Directory هو `website`.
@@ -119,7 +121,7 @@ npx tsx ../mobile-app/scripts/local-server.mts
    ```
 
    كرّر الأمر ده بعد أي تحديث فيه ملفات جديدة في `drizzle`.
-6. انشر. المهام الدورية (المطابقة، الإشعارات، الفواتير) مواعيدها في `website/vercel.crons.json`، ومنها مهام كل دقيقة محتاجة باقة Vercel Pro. لو معاك الباقة، انقل `crons` لملف `vercel.json`. لو لأ، خلي أي خدمة مواعيد تنادي نفس العناوين بـ `Authorization: Bearer CRON_SECRET`. من غير المهام دي الموقع بيفتح، بس المطابقة التلقائية والإشعارات بتقف.
+6. انشر. المهام الدورية (المطابقة، الإشعارات، الفواتير) مواعيدها في `website/vercel.crons.json`، ومنها مهام كل دقيقة محتاجة باقة Vercel Pro. لو معاك الباقة، حط `crons` بتاعته مكان اللي في `vercel.json`. لو لأ، خلي أي خدمة مواعيد تنادي نفس العناوين بـ `Authorization: Bearer CRON_SECRET`. `vercel.json` فيه المهام اليومية بس، ودي شغالة على الباقة المجانية. من غير مهام كل دقيقة الموقع بيفتح، بس المطابقة التلقائية والإشعارات بتقف.
 
 ### الطريقة ب: سيرفر خاص بـ Docker
 
@@ -394,6 +396,8 @@ Every variable is explained in `website/.env.example`. Four are required in prod
 
 ### Option A: Vercel with managed Postgres
 
+**The current demo:** https://belmarra.vercel.app, on the free Vercel and Neon plans, with demo data. Every push to `main` on GitHub publishes it again. The demo password is public, so put no real data in it. Before launch, create a new database with `--no-demo` and remove the `NOINDEX` variable. Photo and document uploads do not work there until you add S3 storage.
+
 1. Create a Postgres database with any provider and copy its connection string.
 2. Create a private S3-compatible bucket (Cloudflare R2, for example) and set `STORAGE_DRIVER=s3` and the `S3_*` values. Vercel does not keep files on disk.
 3. Put the code in a private repository, connect it to a Vercel project, and set Root Directory to `website`.
@@ -406,7 +410,7 @@ Every variable is explained in `website/.env.example`. Four are required in prod
    ```
 
    Repeat this after any update that adds files to `drizzle`.
-6. Deploy. The timed jobs (matching, notifications, invoices) are listed in `website/vercel.crons.json`. Some run every minute, which needs Vercel Pro. If you have it, move `crons` into `vercel.json`. If not, let any scheduler call the same addresses with `Authorization: Bearer CRON_SECRET`. Without them the site opens, but automatic matching and notifications stop.
+6. Deploy. The timed jobs (matching, notifications, invoices) are listed in `website/vercel.crons.json`. Some run every minute, which needs Vercel Pro. If you have it, use its `crons` in place of those in `vercel.json`. If not, let any scheduler call the same addresses with `Authorization: Bearer CRON_SECRET`. `vercel.json` holds only the daily jobs, which the free plan allows. Without the every-minute jobs the site opens, but automatic matching and notifications stop.
 
 ### Option B: your own server with Docker
 
