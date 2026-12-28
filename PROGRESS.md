@@ -277,7 +277,7 @@
 - [x] App: store texts, privacy answers, review notes
 - [x] App: store screenshots and feature graphic
 - [x] App: expo-doctor, type check, tests, export both platforms, prebuild in a copy
-- [~] App: Android APK and AAB build (test APK built and checked on GitHub Actions, 28 Dec 2026; not opened on a phone; the signed AAB waits for the real domain, command `npm run build:android -- aab <address>`)
+- [x] App: Android APK and AAB build (built on GitHub Actions and checked with aapt2 and bundletool; the bundle was signed here; neither was opened on a phone)
 - [~] App: iOS build (needs macOS or a signed-in EAS account; exact commands in HANDOVER.md)
 
 ## 13. SEO, GEO, speed

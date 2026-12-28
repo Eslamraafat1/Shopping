@@ -195,6 +195,8 @@ npm run staff -- you@your-domain.com admin
 
 ## 8. رفع التطبيق على المتاجر
 
+**من غير حساب Expo:** GitHub بيبني أندرويد لوحده. من صفحة Actions شغّل «Android test app» لنسخة التجربة، أو «Android store bundle» لنسخة المتجر واكتب عنوان موقعك. نسخة المتجر بتطلع من غير توقيع، فنزّلها ووقّعها على جهازك من `mobile-app`: `npm run sign:android -- المسار.aab` (محتاج `JAVA_HOME` و `KEYSTORE_PROPERTIES`). مفتاح التوقيع وكلمة سره في `D:\belmarra-release`، ومش مرفوعين. احتفظ بنسخة منهم في مكان آمن. ملفات التجربة على https://github.com/Eslamraafat1/Shopping/releases/tag/android-test. قبل كل رفع جديد على المتجر زوّد `android.versionCode` في `app.config.ts`.
+
 الأوامر كلها من فولدر `mobile-app`. محتاج: حساب Expo، حساب Apple Developer، حساب Google Play Console، مشروع Firebase.
 
 1. غيّر `EXPO_PUBLIC_API_URL` و `EXPO_PUBLIC_SITE_URL` في `eas.json` لعنوانك.
@@ -280,9 +282,9 @@ npm run staff -- you@your-domain.com admin
 
 **اللي ما اتجربش هنا:**
 
-- بناء APK و AAB و IPA: مفيش Android SDK ولا Mac. تصدير كود المنصتين نجح.
+- فتح التطبيق المبني: الـ APK والـ AAB اتبنوا على GitHub واتفحصوا، بس ما اتفتحوش على موبايل. نسخة آيفون (IPA) ما اتبنتش لأنها محتاجة Mac أو حساب Expo و Apple.
 - التطبيق على موبايل حقيقي: الكاميرا، الاهتزاز، الإشعارات، قارئ الشاشة، والسرعة.
-- صورة Docker، والنشر على Vercel.
+- صورة Docker.
 - أي دفع أو رسالة حقيقية.
 
 تعيد الفحوص بنفسك من `website`: `npm run check` للكود والاختبارات، و`npm run build` وبعده `npm run e2e` للمتصفح (محتاج Chrome).
@@ -480,6 +482,8 @@ In production, any service still set to its trial mode refuses to run instead of
 
 ## 8. Submit the app to the stores
 
+**Without an Expo account:** GitHub builds Android by itself. On the Actions page run "Android test app" for a trial, or "Android store bundle" for Google Play and type your site address. The store bundle comes out unsigned, so download it and sign it on your computer from `mobile-app`: `npm run sign:android -- path.aab` (needs `JAVA_HOME` and `KEYSTORE_PROPERTIES`). The upload key and its password are in `D:\belmarra-release` and were never uploaded. Keep a safe copy of both. Trial files are at https://github.com/Eslamraafat1/Shopping/releases/tag/android-test. Before each new store upload, raise `android.versionCode` in `app.config.ts`.
+
 Run every command in `mobile-app`. You need an Expo account, an Apple Developer account, a Google Play Console account and a Firebase project.
 
 1. In `eas.json`, change `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_SITE_URL` to your address.
@@ -565,9 +569,9 @@ These are the Arabic pages, from a server on the same computer. Hosting will cha
 
 **Not tried here:**
 
-- APK, AAB and IPA builds: there is no Android SDK or Mac. Exporting the code for both platforms succeeded.
+- Opening the built app: the APK and AAB were built on GitHub and checked, but not opened on a phone. The iPhone build (IPA) was not made; it needs a Mac or Expo and Apple accounts.
 - The app on a real phone: camera, vibration, notifications, screen reader and speed.
-- The Docker image, and a Vercel deployment.
+- The Docker image.
 - Any real payment or message.
 
 To repeat the checks, in `website`: `npm run check` for code and tests, then `npm run build` and `npm run e2e` for the browser (needs Chrome).

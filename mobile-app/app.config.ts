@@ -57,6 +57,8 @@ const config: ExpoConfig = {
   },
   android: {
     package: id,
+    // Google Play refuses a number it has seen. Raise it before each upload.
+    versionCode: 1,
     adaptiveIcon: { foregroundImage: './assets/adaptive-front.png', monochromeImage: './assets/adaptive-mono.png', backgroundColor: '#6a1b52' },
     predictiveBackGestureEnabled: true,
     softwareKeyboardLayoutMode: 'resize',
