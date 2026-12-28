@@ -27,7 +27,8 @@ export function SignIn() {
   useEffect(() => { if (token) api<Draft>('GET', `/drafts/${token}`).then((d) => { setDraft(d); setMode('up'); setJoin(d.kind === 'trip' ? 'commuter' : 'company'); }).catch(() => undefined); }, [token]);
   useEffect(() => { // Already signed in: go where they belong, or finish choosing a role.
     if (reset) { window.history.replaceState(null, '', window.location.pathname); return; } // The link works once; keep it out of the history.
-    api<Me>('GET', '/me').then((m) => { const to = home(m); if (!wanted && !token && to) leave(safeNext(q.get('next')) ?? `/${l}/${to}`); else setMode('role'); }).catch(() => undefined);
+    // Asking for the session answers "nobody" quietly; asking who I am would be an error in the console.
+    fetch('/api/auth/get-session').then((r) => r.json() as Promise<object | null>).then(async (s) => { if (!s) return; const m = await api<Me>('GET', '/me'), to = home(m); if (!wanted && !token && to) leave(safeNext(q.get('next')) ?? `/${l}/${to}`); else setMode('role'); }).catch(() => undefined);
   }, [l, q, reset, token, wanted]);
 
   const arrive = async (): Promise<void> => {

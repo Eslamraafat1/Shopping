@@ -37,7 +37,9 @@ for (let part = 0; part < PARTS; part++) test(`public pages ${part + 1}/${PARTS}
   expect(all.length).toBeGreaterThan(100);
   const context = await browser.newContext(phone), links = new Map<string, string>(), wrong: string[] = [];
   await context.addInitScript(() => localStorage.setItem('consent', '{"measure":false}'));
-  for (const path of all.filter((_, i) => i % PARTS === part)) wrong.push(...await look(context, path, links));
+  // Not in the sitemap, and still seen by visitors.
+  for (const p of ['sign-in', 'sign-in?join=company', 'sign-in?reset=x', 'offline', 'track']) all.push(`/ar/${p}`, `/en/${p}`);
+  for (const path of [...new Set(all)].filter((_, i) => i % PARTS === part)) wrong.push(...await look(context, path, links));
   for (const [url, from] of links) { const r = await request.get(url, { maxRedirects: 5 }); if (r.status() >= 400) wrong.push(`${from}: dead link ${url} (${r.status()})`); }
   expect(wrong, wrong.join('\n')).toEqual([]);
 });
