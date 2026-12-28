@@ -22,7 +22,7 @@ export function Voices() {
           <ul className={`mt-10 grid gap-x-12 gap-y-12 ${items.length > 1 ? 'md:grid-cols-2' : ''}`}>{items.map((v, i) => { const own = l === 'ar' ? v.quoteAr : v.quoteEn, lang = own ? l : l === 'ar' ? 'en' : 'ar'; return (
             <li key={v.id} className="relative ps-10">
               <span aria-hidden className="absolute inset-y-0 start-0 w-3 rounded-full" style={{ background: lines[i % lines.length] }} /><span aria-hidden className="absolute -start-1.5 bottom-1 size-6 rounded-full border-4 border-ink bg-surface" />
-              <figure><blockquote lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} className="font-display text-2xl font-semibold leading-relaxed md:text-3xl">{own ?? v.quoteAr ?? v.quoteEn}</blockquote><figcaption className="mt-4 text-lg"><b>{v.name}</b><span className="text-ink-muted">{t('، ', ', ')}{v.role}</span></figcaption></figure>
+              <figure><blockquote lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} className="font-display text-2xl font-semibold leading-relaxed md:text-3xl">{own ?? v.quoteAr ?? v.quoteEn}</blockquote><figcaption className="mt-4 text-lg"><b><bdi>{v.name}</bdi></b><span className="text-ink-muted">{t('، ', ', ')}<bdi>{v.role}</bdi></span></figcaption></figure>
             </li>); })}</ul>
         </section>) : null}
     </div>

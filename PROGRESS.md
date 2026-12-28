@@ -320,7 +320,7 @@
 - [x] Dockerfile and compose file (the standalone server was run here on real Postgres 17; the image itself was not built, no Docker on this machine)
 - [x] .env.example files with every variable explained
 - [x] HANDOVER.md, Arabic then English
-- [ ] Fresh clone works from HANDOVER.md alone
+- [x] Fresh clone works from HANDOVER.md alone
 - [ ] Final audit of the brief, repeated until nothing is added
 - [ ] Temporary files removed and no secrets committed
 
@@ -356,6 +356,6 @@
 - [x] Web portals have a notifications inbox
 - [x] A finished shipment can be rated from the web
 - [x] Optional commuter photo: shown to the company carrying with them, only if they agree
-- [ ] Testimonials added in admin appear on the site, and nothing shows without them
+- [x] Testimonials added in admin appear on the site, and nothing shows without them
 - [ ] Sign-in, tracking and offline pages are part of the automatic page check
-- [ ] Changing the name in brand.ts changes it everywhere, proved by building with another name
+- [x] Changing the name in brand.ts changes it everywhere, proved by building with another name
