@@ -1,5 +1,5 @@
 import type { ExpoConfig } from 'expo/config';
-import { withInfoPlist } from 'expo/config-plugins';
+import { withInfoPlist, withMainApplication } from 'expo/config-plugins';
 import { brand } from './src/config/brand.ts';
 
 /** `development` can sit beside the store app on one phone. `preview` and `production` are the same app. */
@@ -18,6 +18,20 @@ const why = {
 
 /** The development launcher asks for the local network. The store app never uses it, so it must not ask. */
 const withoutDevelopmentAsks = (c: ExpoConfig): ExpoConfig => withInfoPlist(c, (x) => { if (!dev) for (const k of ['NSLocalNetworkUsageDescription', 'NSBonjourServices']) delete x.modResults[k]; return x; });
+
+/**
+ * The app opens in Arabic. Without this, Android draws the first start left to right and the app has to restart itself
+ * before showing anything. Later starts keep whatever the chosen language saved (src/lib/direction.ts).
+ */
+const startsRightToLeft = (c: ExpoConfig): ExpoConfig => withMainApplication(c, (x) => {
+  const line = '    super.onCreate()\n', add = `${line}    if (!getSharedPreferences("com.facebook.react.modules.i18nmanager.I18nUtil", MODE_PRIVATE).contains("RCTI18nUtil_forceRTL")) {
+      com.facebook.react.modules.i18nmanager.I18nUtil.instance.allowRTL(this, true)
+      com.facebook.react.modules.i18nmanager.I18nUtil.instance.forceRTL(this, true)
+    }\n`;
+  if (!x.modResults.contents.includes(line)) throw new Error('MainApplication has changed; update startsRightToLeft in app.config.ts.');
+  x.modResults.contents = x.modResults.contents.replace(line, () => add);
+  return x;
+});
 
 const config: ExpoConfig = {
   name: dev ? `${brand.name.en} dev` : brand.name.en,
@@ -90,4 +104,4 @@ const config: ExpoConfig = {
   extra: { ...(projectId ? { eas: { projectId } } : {}) },
   ...(process.env.EXPO_OWNER ? { owner: process.env.EXPO_OWNER } : {}),
 };
-export default withoutDevelopmentAsks(config);
+export default startsRightToLeft(withoutDevelopmentAsks(config));

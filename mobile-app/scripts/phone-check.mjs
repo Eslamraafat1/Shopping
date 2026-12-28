@@ -30,7 +30,7 @@ async function tap(want, seconds) {
 const alive = () => text('shell', 'pidof', pkg).trim() !== '';
 async function step(name, run) {
   try { await run(); if (!alive()) throw new Error('the app closed'); shot(name); say(`ok    ${name}`); return true; }
-  catch (e) { bad++; shot(`FAILED-${name}`); say(`FAIL  ${name}: ${e.message}`); say(`      seen: ${nodes().map((v) => v.text || v.desc).filter(Boolean).slice(0, 25).join(' | ')}`); return false; }
+  catch (e) { bad++; shot(`FAILED-${name}`); writeFileSync(join(out, `FAILED-${name}.log`), text('logcat', '-d', '-t', '4000', '-v', 'time')); say(`FAIL  ${name}: ${e.message}`); say(`      process: ${text('shell', 'pidof', pkg).trim() || 'none'}`); say(`      seen: ${nodes().map((v) => v.text || v.desc).filter(Boolean).slice(0, 25).join(' | ')}`); return false; }
 }
 const open = () => adb('shell', 'monkey', '-p', pkg, '-c', 'android.intent.category.LAUNCHER', '1');
 async function type(label, value) { await tap((v) => v.kind.includes('EditText') && (v.desc.startsWith(label) || v.text.startsWith(label))); adb('shell', 'input', 'text', value); await wait(1); }
@@ -43,7 +43,7 @@ const accounts = [
 adb('logcat', '-c');
 for (const [who, tabs] of accounts) {
   adb('shell', 'pm', 'clear', pkg); open(); const from = Date.now();
-  if (!(await step(`${who}-first-open`, async () => { if (!(await find('عدّي', 90))) throw new Error('the first screen did not appear'); say(`      first screen after ${((Date.now() - from) / 1000).toFixed(1)}s, with the restart for right-to-left`); }))) continue;
+  if (!(await step(`${who}-first-open`, async () => { if (!(await find('عدّي', 90))) throw new Error('the first screen did not appear'); say(`      first screen after ${((Date.now() - from) / 1000).toFixed(1)}s`); }))) continue;
   if (who === 'commuter') for (const k of [2, 3]) await step(`onboarding-${k}`, () => tap('اللي بعده'));
   await step(`${who}-welcome`, async () => { await tap('عدّي'); if (!(await find('عندي حساب'))) throw new Error('no welcome'); });
   if (!(await step(`${who}-signed-in`, async () => {

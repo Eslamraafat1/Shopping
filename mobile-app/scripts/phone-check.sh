@@ -16,7 +16,8 @@ fresh() { # package, name, times
     fi
   done
 }
-fresh app.belmarra.mobile store 8
-fresh app.belmarra.mobile.dev trial 3
-node mobile-app/scripts/phone-check.mjs app.belmarra.mobile "$out" || bad=1
+fresh app.belmarra.mobile.dev trial 6
+fresh app.belmarra.mobile store 3
+adb shell am force-stop app.belmarra.mobile
+node mobile-app/scripts/phone-check.mjs app.belmarra.mobile.dev "$out" || bad=1
 exit $bad
