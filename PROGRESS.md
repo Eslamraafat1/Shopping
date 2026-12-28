@@ -70,8 +70,8 @@
 - [x] API: admin
 - [x] OpenAPI document at /api/docs
 - [x] Live updates: SSE with polling fallback, LISTEN/NOTIFY on Postgres
-- [ ] Job endpoints with secret and local runner
-- [ ] Security headers, CSP, rate limits, private uploads, audit log
+- [x] Job endpoints with secret and local runner
+- [x] Security headers, CSP, rate limits, private uploads, audit log
 - [x] Adapter: Paymob
 - [x] Adapter: Tap
 - [x] Adapter: payouts
@@ -118,7 +118,7 @@
 - [ ] Toasts, skeletons, empty and error states
 - [x] Motion toggle and designed reduced-motion versions
 - [x] Station sound toggle, off by default
-- [ ] PWA manifest, service worker, offline page
+- [x] PWA manifest, service worker, offline page
 - [ ] Lenis on first wheel event, synced to GSAP
 
 ## 6. Home, 15 stations
@@ -180,7 +180,7 @@
 - [x] Page: claims
 - [x] Page: delete-account
 - [ ] Page: 404, error and offline
-- [ ] Page: sign-in and sign-up, with drafts carried over
+- [x] Page: sign-in and sign-up, with drafts carried over
 - [ ] Printable parcel label
 
 ## 8. Company portal
@@ -294,7 +294,7 @@
 - [ ] Scroll scene frame rate, normal and 4x throttled
 
 ## 14. Quality gates
-- [ ] Type check, lint and production build: website
+- [x] Type check, lint and production build: website
 - [x] Type check and lint: mobile
 - [x] Unit tests: all engines, DST, state machine, ledger
 - [x] Integration tests: tenancy, roles, race, idempotency, OTP limits, trip privacy, refused parcel
@@ -303,21 +303,21 @@
 - [x] E2E: two-leg relay
 - [x] E2E: failed handover and return
 - [x] E2E: incident holds money
-- [ ] E2E: branded tracking page
-- [ ] E2E: trip draft into sign-up
-- [ ] E2E: contact form, theme, language, keyboard navigation
-- [ ] axe: no serious issues
-- [ ] No broken internal links
+- [x] E2E: branded tracking page
+- [x] E2E: trip draft into sign-up
+- [x] E2E: contact form, theme, language, keyboard navigation
+- [x] axe: no serious issues
+- [x] No broken internal links
 - [x] No missing translation keys
-- [ ] No horizontal overflow at 360px
-- [ ] No console errors or hydration warnings on any route
+- [x] No horizontal overflow at 360px
+- [x] No console errors or hydration warnings on any route
 - [ ] Screenshot review: marketing, 4 widths, 2 languages, 2 themes
 - [x] Screenshot review: portals
 - [ ] Screenshot review: app screens
-- [ ] Security pass
+- [x] Security pass
 
 ## 15. Finish
-- [ ] Dockerfile and compose file
+- [x] Dockerfile and compose file (the standalone server was run here on real Postgres 17; the image itself was not built, no Docker on this machine)
 - [x] .env.example files with every variable explained
 - [ ] HANDOVER.md, Arabic then English
 - [ ] Fresh clone works from HANDOVER.md alone
@@ -327,25 +327,25 @@
 ## Gaps found while writing the help pages
 - [ ] A commuter can back out of an accepted parcel from the web and the app
 - [ ] The web trip form sets room and weight
-- [ ] Negative trust events are written and every trust reason has a label
-- [ ] Reporting an unsafe parcel earns trust only after review
-- [ ] The recipient gets the link when the order is confirmed, in the right language
-- [ ] A wallet that cannot cover a shipment stops the confirmation
-- [ ] New companies can request seals without writing to support
-- [ ] Capacity answers use the asked day, whatever its distance
-- [ ] Private network priority, groups and fixed pay do what the screen says
+- [x] Negative trust events are written and every trust reason has a label
+- [x] Reporting an unsafe parcel earns trust only after review
+- [x] The recipient gets the link when the order is confirmed, in the right language
+- [x] A wallet that cannot cover a shipment stops the confirmation
+- [x] New companies can request seals without writing to support
+- [x] Capacity answers use the asked day, whatever its distance
+- [x] Private network priority, groups and fixed pay do what the screen says
 - [ ] A shop order that needs attention says why
 - [ ] A mistyped seal digit can be corrected before a report opens
 - [ ] Account deletion: small balances, company-only users on the web, records and recipient data kept only for a set time
-- [ ] FAQ and app copy match the code (pay timing, photos, ID retention)
-- [ ] Plan features and expiry are enforced
+- [x] FAQ and app copy match the code (pay timing, photos, ID retention)
+- [x] Plan features and expiry are enforced
 
 ## Gaps reported by the app build
-- [ ] Reporting an incident and recording a failed handover are safe to retry (one record per key)
-- [ ] Offers carry the company and the point names, so a company can be blocked before accepting
-- [ ] GET for blocked companies, used by the app
-- [ ] Notification preferences for everyone, not only commuters
-- [ ] Offer reasons are written in hours and days, never "2,001 minutes"
+- [x] Reporting an incident and recording a failed handover are safe to retry (one record per key)
+- [x] Offers carry the company and the point names, so a company can be blocked before accepting
+- [x] GET for blocked companies, used by the app
+- [x] Notification preferences for everyone, not only commuters
+- [x] Offer reasons are written in hours and days, never "2,001 minutes"
 - [ ] Web commuter portal: leave the parcel with the shop on the last leg
 - [ ] App-link files under /.well-known, filled from settings
 - [ ] App page shows the final app screens in the right language
