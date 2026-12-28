@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import sharp from 'sharp';
 import { count, eq, inArray } from 'drizzle-orm';
 import { brand } from '@/config/brand';
 import { accounts, balanced } from '@/engines/ledger';
@@ -5,6 +7,7 @@ import { fromWall, HOUR, toWall } from '@/engines/time';
 import { defaultPricing } from '@/engines/pricing';
 import { defaultTrustPolicy } from '@/engines/trust';
 import { loadUserActor, type UserActor } from '@/server/actor';
+import { store } from '@/server/adapters/storage';
 import { createAuth } from '@/server/auth';
 import { unseal } from '@/server/crypto';
 import { post } from '@/server/ledger';
@@ -110,6 +113,8 @@ export async function seedDemo(db: Database, now = Date.now(), log: (m: string) 
 
 /** Demo companies hold a balance and the plans their screens show. Safe to repeat, so an older demo gets them too. */
 async function equipDemoCompanies(db: Database): Promise<void> {
+  // The photo every demo parcel shows: one of our own rendered pictures.
+  await store().put('demo/parcel', await sharp(readFileSync('public/images/read-packing-1200.webp')).jpeg({ quality: 80 }).toBuffer());
   const demo = (await db.select({ id: t.companies.id }).from(t.companies).where(eq(t.companies.isDemo, true))).map((c) => c.id);
   for (const id of demo) await db.transaction((tx) => post(tx, balanced({ key: `demo-topup:${id}`, kind: 'payment_top_up', currency: 'EGP', lines: [{ account: accounts.bank, amount: 500_000 }, { account: accounts.companyPayable(id), amount: -500_000 }] })));
   const paid = new Set((await db.select({ id: t.subscriptions.companyId }).from(t.subscriptions)).map((s) => s.id));

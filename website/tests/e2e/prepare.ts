@@ -31,7 +31,8 @@ async function main(): Promise<void> {
     await db.insert(t.companyBranding).values({ companyId: `co-${w.id}`, displayName: `Shop ${w.id}`, color: '#1FA9D6' });
     // A parcel with no cash to collect is paid from the wallet; `ar` and `en` start empty and pay from their own cash.
     if (w.id !== 'ar' && w.id !== 'en') await db.transaction((tx) => post(tx, balanced({ key: `e2e-topup:${w.id}`, kind: 'payment_top_up', currency: 'EGP', lines: [{ account: accounts.bank, amount: 100_000 }, { account: accounts.companyPayable(`co-${w.id}`), amount: -100_000 }] })));
-    if (w.carrier) await db.insert(t.subscriptions).values({ companyId: `co-${w.id}`, planId: 'capacity', status: 'active' });
+    // Own network, and the shop's own colours on the tracking page, are paid features.
+    if (w.carrier || w.id === 'page') await db.insert(t.subscriptions).values({ companyId: `co-${w.id}`, planId: w.carrier ? 'capacity' : 'network', status: 'active' });
     if (w.carrier) await db.insert(t.carrierCompanies).values({ companyId: `co-${w.id}`, serviceAreaIds: [w.id] });
     await db.insert(t.seals).values(Array.from({ length: 20 }, (_, n) => ({ number: `E${i}-${1000 + n}`, companyId: `co-${w.id}` })));
     for (const r of w.riders) {
