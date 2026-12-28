@@ -1,4 +1,3 @@
-import { PGlite } from '@electric-sql/pglite';
 import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { and, eq } from 'drizzle-orm';
@@ -136,10 +135,10 @@ describe('live updates', () => {
     expect(wantsFor(admin)(m)).toBe(true);
     expect(wantsFor(null, 's1')(m)).toBe(true);
     expect(wantsFor(null, 's2')(m)).toBe(false);
-    const client = (h.db as unknown as { $client: PGlite }).$client, heard: string[] = [];
-    await client.listen('belmarra_live', (p) => heard.push(p));
+    const heard: string[] = [];
+    await h.listen((p) => heard.push(p));
     const point = (await h.db.select().from(points).where(eq(points.areaId, 'b')))[0]!.id;
     await createShipment(h.db, shop, 'shop', { ...parcel(0, 3), destinationPointId: point }, 'live', now);
-    expect(heard.some((p) => (JSON.parse(p) as { c?: string }).c === 'shop')).toBe(true);
+    await expect.poll(() => heard.some((p) => (JSON.parse(p) as { c?: string }).c === 'shop')).toBe(true);
   });
 });

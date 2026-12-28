@@ -1,10 +1,6 @@
 import { getAuth } from '@/server/auth';
-import { callerIp } from '@/server/caller';
+import { asProxySaw } from '@/server/caller';
 
-/** The library reads the first address in the header, which a caller can invent. It gets the one our proxy saw. */
-const serve = async (request: Request): Promise<Response> => {
-  const headers = new Headers(request.headers);
-  if (headers.has('x-forwarded-for')) headers.set('x-forwarded-for', callerIp(headers));
-  return (await getAuth()).handler(new Request(request, { headers }));
-};
+/** The library trusts the first address in the header, which a caller can invent. */
+const serve = async (request: Request): Promise<Response> => (await getAuth()).handler(asProxySaw(request));
 export { serve as GET, serve as POST };
