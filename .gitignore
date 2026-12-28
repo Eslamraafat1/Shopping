@@ -19,4 +19,5 @@ playwright-report/
 qa/
 website/.data-e2e/
 website/.data-sim/
+website/.data-app/
 website/.masters/

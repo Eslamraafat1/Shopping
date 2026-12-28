@@ -13,7 +13,7 @@ import { pathToFileURL } from 'node:url';
 const website = process.cwd(), port = Number(process.env.PORT ?? 4320);
 if (!existsSync(join(website, 'src/server/api/index.ts'))) throw new Error('Run this from the website folder.');
 if (process.env.NODE_ENV === 'production') throw new Error('This server is for tests only.');
-process.env.BELMARRA_DATA_DIR ??= resolve(website, '../../belmarra-cache/app-data');
+process.env.BELMARRA_DATA_DIR ??= join(website, '.data-app');
 process.env.UPLOAD_DIR ??= join(process.env.BELMARRA_DATA_DIR, 'uploads');
 process.env.APP_URL ??= `http://localhost:${port}`;
 process.env.APP_SECRET ??= 'app-tests-app-tests-app-tests-app-tests';
