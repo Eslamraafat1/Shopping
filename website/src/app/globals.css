@@ -284,3 +284,8 @@ section { --p: 1; }
 .phone { transform-origin: 50% 0; } [data-motion='on'] .phone { animation: sway 5s calc(var(--k) * -.7s) ease-in-out infinite alternate; } @keyframes sway { from { rotate: -2.2deg; } to { rotate: 2.2deg; } }
 /* Once the lid is on, nothing shows above it. */
 .pack-drop { opacity: 0; transition: transform .7s cubic-bezier(.5, 0, .3, 1.15), opacity .12s .38s; } [data-live] .pack:has(.pack-lid:not([data-past])) .pack-drop { opacity: 1; transition: transform .7s cubic-bezier(.5, 0, .3, 1.15); }
+
+/* The loader waits a moment, so a quick answer never flashes it. */
+.logo-loader { display: block; animation: loader-in .2s .35s backwards; } @keyframes loader-in { from { opacity: 0; } }
+[data-motion='on'] .logo-loader [data-logo-dot] { animation: land 1.9s .35s cubic-bezier(.5, 0, .3, 1) infinite; }
+@keyframes land { 0% { transform: translate(-24px, -46px); } 14% { transform: translate(-24px, -31px); } 26% { transform: translate(-13px, -17px); } 44% { transform: translate(13px, -17px); } 56% { transform: translate(24px, -31px); } 66% { transform: translate(24px, -46px); } 67% { transform: translate(0, -46px); opacity: 0; } 68% { transform: translate(0, -34px); opacity: 1; } 82%, 100% { transform: none; } }

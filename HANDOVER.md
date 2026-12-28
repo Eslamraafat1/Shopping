@@ -131,7 +131,7 @@ npx tsx ../mobile-app/scripts/local-server.mts
    ```
 
    ده بيشغّل القاعدة، ويجهّز الجداول، ويشغّل الموقع والمهام الدورية.
-4. حط قدامه Caddy أو Nginx بشهادة HTTPS على بورت 4310.
+4. حط قدامه Caddy أو Nginx بشهادة HTTPS على بورت 4310. Caddy بيظبط العناوين لوحده. مع Nginx زوّد `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;` عشان حدود المحاولات تتحسب لكل زائر لوحده. لو قدامه كمان Cloudflare خلّي `TRUSTED_PROXIES=2`.
 
 Docker مش متركّب على الجهاز اللي اتبنى عليه المشروع، فالصورة نفسها ما اتجربتش. جرّبها على سيرفر تجريبي الأول.
 
@@ -400,7 +400,7 @@ Every variable is explained in `website/.env.example`. Four are required in prod
    ```
 
    This starts the database, prepares the tables, and runs the site and the timed jobs.
-4. Put Caddy or Nginx with an HTTPS certificate in front of port 4310.
+4. Put Caddy or Nginx with an HTTPS certificate in front of port 4310. Caddy passes addresses on by itself. With Nginx add `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`, so attempt limits are counted per visitor. With Cloudflare in front as well, set `TRUSTED_PROXIES=2`.
 
 Docker is not installed on the machine this was built on, so the image itself has not been tried. Try it on a test server first.
 

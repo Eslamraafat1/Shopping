@@ -1,4 +1,5 @@
 'use client';
+import { LogoLoader } from '@/components/brand/logo';
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from 'react';
 import { ApiError } from '@/lib/api';
 import { explainError } from '@/lib/labels';
@@ -41,7 +42,7 @@ export function Tag({ children, tone = 'plain' }: { children: ReactNode; tone?: 
 }
 export const Code = ({ children }: { children: ReactNode }) => <bdi dir="ltr" className="font-mono text-[0.95em]">{children}</bdi>;
 export const Skeleton = ({ className = 'h-24' }: { className?: string }) => <div className={`tiles animate-pulse rounded-md bg-surface motion-reduce:animate-none ${className}`} aria-hidden />;
-export function Loading({ rows = 3 }: { rows?: number }) { const { t } = useT(); return <div role="status" aria-busy="true" className="grid gap-3"><span className="sr-only">{t('بنحمّل', 'Loading')}</span>{Array.from({ length: rows }, (_, i) => <Skeleton key={i} />)}</div>; }
+export function Loading({ rows = 3 }: { rows?: number }) { const { t } = useT(); return <div role="status" aria-busy="true" className="grid gap-3"><span className="sr-only">{t('بنحمّل', 'Loading')}</span><LogoLoader className="mx-auto size-14" />{Array.from({ length: rows }, (_, i) => <Skeleton key={i} />)}</div>; }
 /** An empty station: the line is there, the dot has not come yet. */
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (

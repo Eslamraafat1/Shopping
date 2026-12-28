@@ -1,3 +1,4 @@
+import { callerIp, readText } from '@/server/caller';
 import { z } from 'zod';
 import { brand } from '@/config/brand';
 import type { Database } from '@/db/client';
@@ -48,14 +49,13 @@ export async function handle(request: Request, deps: { db: Database; auth: Auth;
     const actor = await identify(deps.db, deps.auth, request);
     if (e.access !== 'public' && !actor) throw new AppError('unauthenticated');
     if (e.access === 'user' && actor?.kind !== 'user') throw new AppError('forbidden');
-    const text = e.body ? await request.text() : '';
-    if (text.length > (PHOTO_PATHS.test(path) ? MAX_PHOTO_BODY : MAX_BODY)) throw new AppError('invalid', { reason: 'too_large' });
+    const text = e.body ? await readText(request, PHOTO_PATHS.test(path) ? MAX_PHOTO_BODY : MAX_BODY) : '';
     let raw: unknown;
     try { raw = text ? JSON.parse(text) : undefined; } catch { throw new AppError('invalid', { reason: 'not_json' }); }
     const input = { params: e.params?.parse(found.params) ?? {}, query: e.query?.parse(Object.fromEntries(url.searchParams)) ?? {}, body: e.body?.parse(raw) };
     const key = request.headers.get('idempotency-key')?.slice(0, 100);
     if (e.idempotent && !key) throw new AppError('invalid', { header: 'Idempotency-Key' });
-    const ctx = { db: deps.db, actor: actor ?? { kind: 'system' as const }, now: deps.now ?? Date.now(), ip: request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local' };
+    const ctx = { db: deps.db, actor: actor ?? { kind: 'system' as const }, now: deps.now ?? Date.now(), ip: callerIp(request.headers) };
     const run = () => e.handler(ctx as never, { ...input, ...(key ? { idempotencyKey: key } : {}) } as never);
     const who = actor?.kind === 'user' ? actor.userId : actor?.kind === 'api_key' ? actor.companyId : 'public';
     const answer = json((e.idempotent ? await once(deps.db, `${who}:${e.method} ${path}`, key!, text, run) : await run()) ?? null);

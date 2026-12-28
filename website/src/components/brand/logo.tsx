@@ -10,6 +10,8 @@ export function LogoMark({ className, title }: { className?: string; title?: str
     </svg>
   );
 }
+/** While something loads: the dot rides the line from end to end, then drops under the curve and it is the logo again. */
+export const LogoLoader = ({ className = '' }: { className?: string }) => <span aria-hidden className={`logo-loader ${className}`}><LogoMark className="size-full" /></span>;
 
 export function Logo({ locale, className = '' }: { locale: Locale; className?: string }) {
   return (
