@@ -107,7 +107,8 @@
 [dir='rtl'] { --flow: -1; }
 
 /* Carriage doors between pages */
-::view-transition { background: linear-gradient(90deg, transparent calc(50% - 3px), #2b0f25 0 calc(50% + 3px), transparent 0), linear-gradient(#6a1b52, #6a1b52); }
+/* React shrinks this layer to nothing, and Chrome then clips the doors away with it, so its size is set back. It starts under the header. */
+:root[data-motion='on']::view-transition { width: 100vw !important; height: 100vh !important; background: linear-gradient(90deg, transparent calc(50% - 3px), #2b0f25 0 calc(50% + 3px), transparent 0), linear-gradient(#6a1b52, #6a1b52); background-position: 0 4.5rem; background-repeat: no-repeat; }
 ::view-transition-group(root) { animation: none; }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 ::view-transition-old(root) { display: none; }
@@ -116,7 +117,6 @@
 @keyframes doors-shut { from { clip-path: inset(0); } to { clip-path: inset(0 50%); } }
 @keyframes doors-open { from { clip-path: inset(0 50%); } to { clip-path: inset(0); } }
 :root:not([data-motion='on'])::view-transition-old(.doors), :root:not([data-motion='on'])::view-transition-new(.doors) { animation: none; }
-:root:not([data-motion='on'])::view-transition { background: none; }
 
 [data-motion='on'] .paint-in { animation: paint 1s cubic-bezier(.4, 0, .2, 1); }
 @keyframes paint { from { clip-path: inset(-20% 0 -20% 100%); } to { clip-path: inset(-20% 0); } }
@@ -287,5 +287,6 @@ section { --p: 1; }
 
 /* The loader waits a moment, so a quick answer never flashes it. */
 .logo-loader { display: block; animation: loader-in .2s .35s backwards; } @keyframes loader-in { from { opacity: 0; } }
-[data-motion='on'] .logo-loader [data-logo-dot] { animation: land 1.9s .35s cubic-bezier(.5, 0, .3, 1) infinite; }
+/* Portals follow the device; the site also follows the visitor's own switch. */
+@media (prefers-reduced-motion: no-preference) { :root:not([data-motion='off']) .logo-loader [data-logo-dot] { animation: land 1.9s .35s cubic-bezier(.5, 0, .3, 1) infinite; } }
 @keyframes land { 0% { transform: translate(-24px, -46px); } 14% { transform: translate(-24px, -31px); } 26% { transform: translate(-13px, -17px); } 44% { transform: translate(13px, -17px); } 56% { transform: translate(24px, -31px); } 66% { transform: translate(24px, -46px); } 67% { transform: translate(0, -46px); opacity: 0; } 68% { transform: translate(0, -34px); opacity: 1; } 82%, 100% { transform: none; } }

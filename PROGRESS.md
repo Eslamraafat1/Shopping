@@ -276,7 +276,7 @@
 - [x] App: app.config.ts and eas.json
 - [x] App: store texts, privacy answers, review notes
 - [x] App: store screenshots and feature graphic
-- [ ] App: expo-doctor, type check, tests, export both platforms, prebuild in a copy
+- [x] App: expo-doctor, type check, tests, export both platforms, prebuild in a copy
 - [~] App: Android APK and AAB build (no JDK or Android SDK on this machine and no signed-in Expo account; exact commands in HANDOVER.md)
 - [~] App: iOS build (needs macOS or a signed-in EAS account; exact commands in HANDOVER.md)
 
