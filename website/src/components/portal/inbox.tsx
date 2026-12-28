@@ -35,7 +35,7 @@ export function Inbox() {
   const now = talks.data.items.find((c) => c.id === open);
   return (
     <>
-      <PageHead title={t('الرسايل والإشعارات', 'Messages and notices')}>{q.data.items.some((n) => !n.readAt) ? <Button tone="line" icon="check" busy={read.isPending} onClick={() => read.mutate()}>{t('شفتها كلها', 'I have seen them all')}</Button> : null}</PageHead>
+      <PageHead title={t('رسايل وإشعارات', 'Messages and notices')}>{q.data.items.some((n) => !n.readAt) ? <Button tone="line" icon="check" busy={read.isPending} onClick={() => read.mutate()}>{t('شفتها كلها', 'I have seen them all')}</Button> : null}</PageHead>
       <div className="grid items-start gap-6 xl:grid-cols-2">
         <Panel title={t('الإشعارات', 'Notices')} line="mango">
           {q.data.items.length === 0 ? <Empty title={t('كله هادي', 'All quiet')}>{t('أي حاجة تهمك هتلاقيها هنا.', 'Anything that matters will be here.')}</Empty> : <ul className="divide-y divide-grout">{q.data.items.map((n) => { const [title, body] = noticeWords[n.kind]?.[l] ?? [t('تحديث جديد', 'An update'), '']; return (

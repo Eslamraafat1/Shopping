@@ -229,6 +229,7 @@ async function requireMember(db: Database, actor: Actor, id: string): Promise<Us
 export async function readConversation(db: Database, actor: Actor, id: string) {
   const me = await requireMember(db, actor, id);
   await db.update(conversationMembers).set({ readAt: new Date() }).where(and(eq(conversationMembers.conversationId, id), eq(conversationMembers.userId, me.userId)));
+  await db.update(notifications).set({ readAt: new Date() }).where(and(eq(notifications.userId, me.userId), eq(notifications.kind, 'message'), isNull(notifications.readAt), sql`${notifications.data}->>'conversationId' = ${id}`));
   const rows = await db.select().from(messages).where(eq(messages.conversationId, id)).orderBy(asc(messages.createdAt)).limit(500);
   return { items: rows.map((m) => ({ id: m.id, mine: m.senderId === me.userId, body: m.body, at: m.createdAt })) };
 }

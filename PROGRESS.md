@@ -353,6 +353,6 @@
 - [x] Web commuter portal: leave the parcel with the shop on the last leg
 - [x] App-link files under /.well-known, filled from settings
 - [x] App page shows the final app screens in the right language
-- [ ] Web portals have a notifications inbox
-- [ ] A finished shipment can be rated from the web
-- [ ] Optional commuter photo: shown to the company carrying with them, only if they agree
+- [x] Web portals have a notifications inbox
+- [x] A finished shipment can be rated from the web
+- [x] Optional commuter photo: shown to the company carrying with them, only if they agree

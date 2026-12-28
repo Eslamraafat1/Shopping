@@ -66,6 +66,7 @@ describe('what we said we would tell people', () => {
     expect((await inbox(h.db, shop))[0]).toMatchObject({ kind: 'message', data: { conversationId: id } });
     expect((await listConversations(h.db, shop))[0]).toMatchObject({ id, about: 'Two cotton shirts', last: 'At the gate' });
     expect((await readConversation(h.db, shop, id)).items).toHaveLength(2);
+    expect((await inbox(h.db, shop))[0]).toMatchObject({ kind: 'message', readAt: expect.any(Date) as Date });
     expect(await code(readConversation(h.db, rival, id))).toBe('not_found');
   });
 });

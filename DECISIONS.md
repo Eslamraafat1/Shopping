@@ -64,3 +64,13 @@
 ## Running it
 - Docker is not installed here, so the image was not built. The standalone server inside it was built and started by hand.
 - `npm run setup` writes a `.env.local` with one random secret for the timed jobs on a developer's machine. It never overwrites a file.
+
+## Final audit additions
+- A company is verified the first time only after it has uploaded a commercial register or its owner's ID. Papers are encrypted, each view is logged, and they are deleted after 90 days; reopening a suspended company does not need them again.
+- A pickup address is optional and set on the website. Commuters collect at public points unless they agree to addresses, and one who has not agreed is never offered such a parcel (nor any leg of its relay). The address opens to the first carrier from sealing until pickup, and cannot be removed while someone may be on the way.
+- A commuter's photo is optional and separate from the verification photo. Adding it is the consent. Only the company whose parcel they have sees it; the buyer does not, because the tracking page needs no login.
+- Notices are sent for what the screens promise: a parcel accepted, sealed, arrived at the shop, not received, a new time, a return, a verified company. A company has one unread notice of a kind at a time. The words are shared by the web inbox, the app and the push.
+- Numbers in Arabic are written with Arabic digits by our own formatter, so server, browser and phone always print the same characters.
+- The caller's address is read from proxy headers only for the number of proxies in `TRUSTED_PROXIES`.
+- On the home page the trust level tables change with a short timed wipe, not with the scroll, so none is ever caught half drawn.
+- Tests run on PGlite and, with `TEST_DATABASE_URL`, on a real Postgres.

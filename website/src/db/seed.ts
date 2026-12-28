@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import sharp from 'sharp';
-import { count, eq, inArray } from 'drizzle-orm';
+import { count, eq, inArray, sql } from 'drizzle-orm';
 import { brand } from '@/config/brand';
 import { accounts, balanced } from '@/engines/ledger';
 import { fromWall, HOUR, toWall } from '@/engines/time';
@@ -187,5 +187,7 @@ async function moveParcels(db: Database, now: number, log: (m: string) => void):
     if (stop === 'settled' && s.state === 'delivered') [s] = (await S.depositCash(db, finance, [s.id], clock)) as [typeof s];
     finish();
   }
+  // Notices about parcels that have already moved on were seen at the time.
+  await db.execute(sql`update notifications set read_at = now() where read_at is null and data->>'shipmentId' in (select id from shipments where state not in ('matching', 'matched', 'sealed', 'handover_failed'))`);
   log(`Parcels by state: ${Object.entries(tally).map(([k, v]) => `${k} ${v}`).join(', ')}`);
 }

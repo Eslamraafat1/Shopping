@@ -1,7 +1,7 @@
 import type { NavItem } from '../shell';
 export const carrierNav: NavItem[] = [
   { href: '/carrier', ar: 'المناطق والعجز', en: 'Areas and gaps', icon: 'map' },
-  { href: '/carrier/inbox', ar: 'الرسايل والإشعارات', en: 'Messages and notices', icon: 'bell' },
+  { href: '/carrier/inbox', ar: 'رسايل وإشعارات', en: 'Messages and notices', icon: 'bell' },
   { href: '/carrier/capacity', ar: 'اطلب طاقة', en: 'Request capacity', icon: 'add' },
   { href: '/carrier/people', ar: 'اللي بيوصّلولك', en: 'Assigned commuters', icon: 'team' },
   { href: '/carrier/shipments', ar: 'شحناتك', en: 'Your shipments', icon: 'parcel', group: { ar: 'الشحن', en: 'Shipping' } },
