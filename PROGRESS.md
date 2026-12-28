@@ -13,7 +13,7 @@
 - [x] Fonts: Changa, Vazirmatn, Rakkas self-hosted, Arabic coverage and licence checked
 - [x] Logo SVG, Arabic and Latin wordmarks, legible at 16px
 - [x] Favicons and web app icons
-- [ ] Animated logo loader
+- [x] Animated logo loader
 - [x] Custom SVG icon set (line and dot)
 - [x] Initial JS budget check in the build
 - [x] next-intl /ar and /en routing with missing-key check
@@ -110,16 +110,16 @@
 - [x] Theme switch: passing train
 - [x] Language switch keeps the page
 - [x] Ctrl/Cmd+K palette
-- [ ] Page transitions: sliding doors
+- [x] Page transitions: sliding doors
 - [x] Contextual cursor on fine pointers
-- [ ] WhatsApp button
+- [x] WhatsApp button
 - [x] Cookie preferences
 - [x] Newsletter
-- [ ] Toasts, skeletons, empty and error states
+- [x] Toasts, skeletons, empty and error states
 - [x] Motion toggle and designed reduced-motion versions
 - [x] Station sound toggle, off by default
 - [x] PWA manifest, service worker, offline page
-- [ ] Lenis on first wheel event, synced to GSAP
+- [x] Lenis on first wheel event, synced to GSAP
 
 ## 6. Home, 15 stations
 - [x] Home 1: the crowd
@@ -138,7 +138,7 @@
 - [x] Home 14: pass it forward
 - [x] Home 15: the last station, with map saved as an image
 - [x] Home critique pass one
-- [ ] Home critique pass two
+- [x] Home critique pass two
 
 ## 7. Other pages
 - [x] Page: how-it-works
@@ -181,7 +181,7 @@
 - [x] Page: delete-account
 - [ ] Page: 404, error and offline
 - [x] Page: sign-in and sign-up, with drafts carried over
-- [ ] Printable parcel label
+- [x] Printable parcel label
 
 ## 8. Company portal
 - [x] Company: overview
@@ -291,7 +291,7 @@
 - [ ] Lighthouse mobile: Pricing
 - [ ] Lighthouse mobile: article
 - [x] Initial marketing JS at or below 200KB gzipped
-- [ ] Scroll scene frame rate, normal and 4x throttled
+- [x] Scroll scene frame rate, normal and 4x throttled
 
 ## 14. Quality gates
 - [x] Type check, lint and production build: website
@@ -326,7 +326,7 @@
 
 ## Gaps found while writing the help pages
 - [x] A commuter can back out of an accepted parcel from the web and the app
-- [ ] The web trip form sets room and weight
+- [x] The web trip form sets room and weight
 - [x] Negative trust events are written and every trust reason has a label
 - [x] Reporting an unsafe parcel earns trust only after review
 - [x] The recipient gets the link when the order is confirmed, in the right language
@@ -347,5 +347,5 @@
 - [x] Notification preferences for everyone, not only commuters
 - [x] Offer reasons are written in hours and days, never "2,001 minutes"
 - [ ] Web commuter portal: leave the parcel with the shop on the last leg
-- [ ] App-link files under /.well-known, filled from settings
+- [x] App-link files under /.well-known, filled from settings
 - [x] App page shows the final app screens in the right language
