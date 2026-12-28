@@ -274,7 +274,9 @@ export async function workPolicies(db: Db): Promise<WorkPolicies> {
 }
 const toTrustEvent = (e: typeof trustEvents.$inferSelect): TrustEvent => ({ reason: e.reason as TrustEvent['reason'], at: e.createdAt.getTime(), reversed: e.reversed });
 
-async function relayPoints(db: Db, now: number): Promise<RelayPoint[]> {
+/** Trips are planned two weeks ahead, so no later opening hours matter. */
+const MAX_RELAY_DAYS = 14;
+async function relayPoints(db: Db, now: number, until: number): Promise<RelayPoint[]> {
   const rows = await db.select({ p: points, capacity: partnerShops.shelfCapacity }).from(partnerShops)
     .innerJoin(points, eq(points.id, partnerShops.pointId)).where(and(eq(partnerShops.status, 'active'), eq(points.active, true)));
   const held = await db.select({ id: shipmentLegs.toPointId, n: sql<string>`count(*)` }).from(shipmentLegs)
@@ -282,11 +284,8 @@ async function relayPoints(db: Db, now: number): Promise<RelayPoint[]> {
   const today = toWall(now, TZ).date;
   const clock = (m: number): string => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
   const at = (date: string, m: number): number => (m >= 1440 ? fromWall(addDays(date, 1), '00:00', TZ) : fromWall(date, clock(m), TZ));
-  // Today, or tomorrow once the shop has closed.
-  return rows.map(({ p, capacity }) => {
-    const date = at(today, p.closesMin) > now ? today : addDays(today, 1);
-    return { pointId: p.id, lat: p.lat, lng: p.lng, opensAt: at(date, p.opensMin), closesAt: at(date, p.closesMin), freeShelf: capacity - Number(held.find((h) => h.id === p.id)?.n ?? 0) };
-  });
+  const days = [today]; while (days.length < MAX_RELAY_DAYS && fromWall(addDays(days.at(-1)!, 1), '00:00', TZ) < until) days.push(addDays(days.at(-1)!, 1));
+  return rows.map(({ p, capacity }) => ({ pointId: p.id, lat: p.lat, lng: p.lng, open: days.map((d) => ({ from: at(d, p.opensMin), to: at(d, p.closesMin) })), freeShelf: capacity - Number(held.find((h) => h.id === p.id)?.n ?? 0) }));
 }
 
 type Draft = Pick<Shipment, 'id' | 'companyId' | 'originPointId' | 'destinationPointId' | 'readyAt' | 'deadline' | 'size' | 'weightG' | 'declaredValue' | 'cod' | 'mode'>;
@@ -304,7 +303,7 @@ async function toMatch(db: Db, s: Draft, now: number): Promise<MatchShipment> {
 /** What the product may promise for this parcel right now. */
 export async function quotePromise(db: Database, s: Omit<Draft, 'id'>, now = Date.now()): Promise<ServicePromise> {
   const draft = { ...s, id: 'quote' };
-  const [m, trips_, pts] = await Promise.all([toMatch(db, draft, now), matcherTrips(db, now, s.deadline.getTime(), draft, now), relayPoints(db, now)]);
+  const [m, trips_, pts] = await Promise.all([toMatch(db, draft, now), matcherTrips(db, now, s.deadline.getTime(), draft, now), relayPoints(db, now, s.deadline.getTime())]);
   return servicePromise(now, TZ, trips_, pts, m);
 }
 /** Same-day pairs right now, with the last moment each can still be handed in. */
@@ -314,7 +313,7 @@ export async function sameDayBoard(db: Database, now = Date.now()) {
   const byArea = [...new Map([...pts].sort((a, b) => Number(b.p.kind === 'partner_shop') - Number(a.p.kind === 'partner_shop')).reverse().map((x) => [x.p.areaId, x])).values()].filter((x) => x.live);
   const endOfDay = fromWall(addDays(toWall(now, TZ).date, 1), '00:00', TZ) - 1;
   const base = { id: 'board', companyId: 'public', mode: 'route' as const, originPointId: '', destinationPointId: '' };
-  const [candidates, hubs] = await Promise.all([matcherTrips(db, now, endOfDay, base, now), relayPoints(db, now)]);
+  const [candidates, hubs] = await Promise.all([matcherTrips(db, now, endOfDay, base, now), relayPoints(db, now, endOfDay)]);
   const rows = [];
   for (const a of byArea) for (const b of byArea) {
     if (a === b) continue;
@@ -339,7 +338,7 @@ export async function dispatch(db: Database, id: string, now = Date.now()): Prom
     const underWay = UNDER_WAY.includes(s.state);
     if ((s.state !== 'matching' && !underWay) || s.testMode) return 0;
     const ownOnly = s.overflowedAt === null && await waitsForOwnNetwork(tx, s, now);
-    const [target, candidates, hubs] = await Promise.all([toMatch(tx, s, now), matcherTrips(tx, now, s.deadline.getTime(), s, now, ownOnly), relayPoints(tx, now)]);
+    const [target, candidates, hubs] = await Promise.all([toMatch(tx, s, now), matcherTrips(tx, now, s.deadline.getTime(), s, now, ownOnly), relayPoints(tx, now, s.deadline.getTime())]);
     const promise = servicePromise(now, TZ, candidates, hubs, target);
     await tx.update(shipments).set({ promise: promise.kind, promisedAt: promise.kind === 'none' ? null : new Date(promise.arrivesBy) }).where(eq(shipments.id, id));
 
@@ -878,10 +877,12 @@ export async function depositCash(db: Database, actor: Actor, shipmentIds: strin
 
 // ---------- reads ----------
 
+/** What the company pays is for the company and our own team, not for the people who carry. */
+export const seesPrice = (actor: Actor, s: Shipment): boolean => belongsTo(actor, s.companyId) || isStaff(actor, 'support', 'finance');
 export async function getShipment(db: Database, actor: Actor, id: string): Promise<Shipment> {
   const [s] = await db.select().from(shipments).where(eq(shipments.id, id));
   if (!s) throw new AppError('not_found');
-  if (belongsTo(actor, s.companyId) || isStaff(actor, 'support', 'finance')) return s;
+  if (seesPrice(actor, s)) return s;
   if (actor.kind === 'user') {
     const legs = await legsOf(db, id);
     if (legs.some((l) => (l.commuterId !== null && l.commuterId === actor.commuterId) || actor.pointIds.includes(l.toPointId))) return s;

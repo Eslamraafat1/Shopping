@@ -52,7 +52,9 @@ describe('api', () => {
     }
     expect(seen.sort()).toEqual([...made].sort());
     expect((await call('GET', '/companies/rival/shipments', { headers: key })).status).toBe(404);
-    expect(JSON.stringify((await call('GET', `/shipments/${made[0]}`, { headers: key })).body)).not.toMatch(/cipher|hash|snapshot/i);
+    const one = (await call('GET', `/shipments/${made[0]}`, { headers: key })).body as unknown as { price: number };
+    expect(one.price).toBeGreaterThan(0);
+    expect(JSON.stringify(one)).not.toMatch(/cipher|hash|snapshot/i);
   });
   it('documents every endpoint it serves', () => {
     const doc = openApiDocument();

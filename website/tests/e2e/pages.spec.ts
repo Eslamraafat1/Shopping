@@ -17,8 +17,9 @@ async function look(context: BrowserContext, path: string, links?: Map<string, s
     await page.waitForFunction(() => !document.querySelector('[aria-busy="true"]'), undefined, { timeout: 15_000 }).catch(() => say('still loading'));
     const got = await page.evaluate(async () => {
       for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight) { scrollTo(0, y); await new Promise((d) => setTimeout(d, 25)); }
-      return { over: document.documentElement.scrollWidth - document.documentElement.clientWidth, h1: document.querySelectorAll('h1').length, main: document.querySelectorAll('main').length, links: [...document.querySelectorAll('a[href]')].map((a) => (a as HTMLAnchorElement).href) };
+      return { odd: /.{0,30}(?:\bNaN\b|\bundefined\b|\[object |Invalid Date).{0,30}/.exec(document.body.innerText)?.[0], over: document.documentElement.scrollWidth - document.documentElement.clientWidth, h1: document.querySelectorAll('h1').length, main: document.querySelectorAll('main').length, links: [...document.querySelectorAll('a[href]')].map((a) => (a as HTMLAnchorElement).href) };
     });
+    if (got.odd) say(`shows "${got.odd}"`);
     if (got.over > 0) say(`overflows by ${got.over}px`);
     if (got.h1 !== 1) say(`${got.h1} h1`);
     if (got.main !== 1) say(`${got.main} main`);
@@ -54,6 +55,8 @@ for (const [who, home] of roles) test(`portal screens, ${who}`, async ({ browser
   const screens = await page.evaluate((h) => [...new Set([...document.querySelectorAll('a[href]')].map((a) => new URL((a as HTMLAnchorElement).href).pathname).filter((p) => p.startsWith(`/ar/${h}`)))], home);
   expect(screens.length).toBeGreaterThan(2);
   await page.close();
+  // One parcel of each state a list shows, so the detail screens are seen as well.
+  for (const list of screens.filter((s) => s.endsWith('/shipments'))) { const p = await context.newPage(); await p.goto(list); await p.waitForFunction(() => !document.querySelector('[aria-busy="true"]')); screens.push(...await p.evaluate((h) => { const seen = new Set<string>(); return [...document.querySelectorAll<HTMLAnchorElement>('main a[href]')].filter((a) => new URL(a.href).pathname.startsWith(`${h}/`) && !seen.has(a.closest('tr,li')?.textContent?.replace(/[\d٠-٩]/g, '').slice(-20) ?? a.href) && seen.add(a.closest('tr,li')?.textContent?.replace(/[\d٠-٩]/g, '').slice(-20) ?? a.href)).slice(0, 5).map((a) => new URL(a.href).pathname); }, list)); await p.close(); }
   for (const s of screens) for (const path of [s, s.replace('/ar', '/en')]) wrong.push(...await look(context, path));
   expect(wrong, wrong.join('\n')).toEqual([]);
 });

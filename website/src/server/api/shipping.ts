@@ -34,7 +34,7 @@ export const shippingApi = [
       return { items: page.map(companyShipmentView), nextCursor: rows.length > i.query.limit && last ? Buffer.from(`${last.createdAt.toISOString()}|${last.id}`).toString('base64url') : null };
     } }),
   endpoint({ method: 'GET', path: '/shipments/{id}', tag: 'Shipments', summary: 'Read one shipment', access: 'user_or_key', params: idParams,
-    handler: async (c, i) => shipmentView(await S.getShipment(c.db, c.actor, i.params.id)) }),
+    handler: async (c, i) => { const s = await S.getShipment(c.db, c.actor, i.params.id); return S.seesPrice(c.actor, s) ? companyShipmentView(s) : shipmentView(s); } }),
   endpoint({ method: 'POST', path: '/shipments/{id}/confirm', tag: 'Shipments', summary: 'Confirm a draft and look for a carrier', access: 'user_or_key', params: idParams,
     handler: async (c, i) => companyShipmentView(await S.confirmShipment(c.db, c.actor, i.params.id, c.now)) }),
   endpoint({ method: 'POST', path: '/shipments/{id}/cancel', tag: 'Shipments', summary: 'Cancel before pickup', access: 'user_or_key', params: idParams,

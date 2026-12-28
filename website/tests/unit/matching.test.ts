@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeReason, matchOne, matchTrips } from '@/engines/matching';
+import { describeReason, matchOne, matchTrips, type MatchTrip } from '@/engines/matching';
 import { planRelay, type RelayPoint } from '@/engines/relay';
 import { servicePromise } from '@/engines/promise';
 import { defaultTrustPolicy } from '@/engines/trust';
@@ -50,7 +50,7 @@ describe('matching', () => {
     expect(early(2880, 'en')).toContain('2 days');
   });
 });
-const hub = (n: number, extra: Partial<RelayPoint> = {}): RelayPoint => ({ ...P(n), opensAt: at('08:00'), closesAt: at('22:00'), freeShelf: 5, ...extra });
+const hub = (n: number, extra: Partial<RelayPoint> = {}): RelayPoint => ({ ...P(n), open: [{ from: at('08:00'), to: at('22:00') }], freeShelf: 5, ...extra });
 describe('relay', () => {
   it('joins two legs with a buffer', () => {
     const r = planRelay([trip('a', 0, 4, '08:00'), trip('b', 4, 8, '10:00')], shipment(0, 8), [hub(4)]);
@@ -61,7 +61,15 @@ describe('relay', () => {
     const a = trip('a', 0, 4, '08:00');
     expect(planRelay([a, trip('b', 4, 8, '08:25')], shipment(0, 8), [hub(4)]).plan).toBeNull();
     expect(planRelay([a, trip('b', 4, 8, '10:00')], shipment(0, 8), [hub(4, { freeShelf: 0 })]).plan).toBeNull();
-    expect(planRelay([a, trip('b', 4, 8, '10:00')], shipment(0, 8), [hub(4, { opensAt: at('09:00') })]).plan).toBeNull();
+    expect(planRelay([a, trip('b', 4, 8, '10:00')], shipment(0, 8), [hub(4, { open: [{ from: at('09:00'), to: at('22:00') }] })]).plan).toBeNull();
+  });
+  it('uses the shop on any day before the deadline, and keeps a parcel on the shelf overnight', () => {
+    const day = 24 * 60 * 60_000, late = { ...shipment(0, 8), deadline: at('22:00') + 2 * day }, week = [0, 1, 2].map((d) => ({ from: at('08:00') + d * day, to: at('22:00') + d * day }));
+    const next = (t: MatchTrip): MatchTrip => ({ ...t, stops: t.stops.map((x) => ({ ...x, at: x.at + day })) });
+    expect(planRelay([next(trip('a', 0, 4, '08:00')), next(trip('b', 4, 8, '10:00'))], late, [hub(4, { open: week })]).plan?.legs).toHaveLength(2);
+    expect(planRelay([trip('a', 0, 4, '08:00'), next(trip('b', 4, 8, '10:00'))], late, [hub(4, { open: week })]).plan?.legs).toHaveLength(2);
+    // Nobody can collect before the shop opens.
+    expect(planRelay([trip('a', 0, 4, '08:00'), next(trip('b', 4, 8, '06:00'))], late, [hub(4, { open: week })]).plan).toBeNull();
   });
   it('says so when confidence is low', () => {
     const r = planRelay([trip('a', 0, 4, '08:00', { reliability: 0.6 }), trip('b', 4, 8, '10:00', { reliability: 0.6 })], shipment(0, 8), [hub(4)]);
