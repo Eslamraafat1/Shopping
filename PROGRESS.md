@@ -179,7 +179,7 @@
 - [x] Page: prohibited
 - [x] Page: claims
 - [x] Page: delete-account
-- [ ] Page: 404, error and offline
+- [x] Page: 404, error and offline
 - [x] Page: sign-in and sign-up, with drafts carried over
 - [x] Printable parcel label
 
@@ -311,7 +311,7 @@
 - [x] No missing translation keys
 - [x] No horizontal overflow at 360px
 - [x] No console errors or hydration warnings on any route
-- [ ] Screenshot review: marketing, 4 widths, 2 languages, 2 themes
+- [x] Screenshot review: marketing, 4 widths, 2 languages, 2 themes
 - [x] Screenshot review: portals
 - [x] Screenshot review: app screens
 - [x] Security pass
@@ -334,9 +334,9 @@
 - [x] New companies can request seals without writing to support
 - [x] Capacity answers use the asked day, whatever its distance
 - [x] Private network priority, groups and fixed pay do what the screen says
-- [ ] A shop order that needs attention says why
+- [x] A shop order that needs attention says why
 - [x] A mistyped seal digit can be corrected before a report opens
-- [ ] Account deletion: small balances, company-only users on the web, records and recipient data kept only for a set time
+- [x] Account deletion: small balances, company-only users on the web, records and recipient data kept only for a set time
 - [x] FAQ and app copy match the code (pay timing, photos, ID retention)
 - [x] Plan features and expiry are enforced
 
@@ -346,6 +346,6 @@
 - [x] GET for blocked companies, used by the app
 - [x] Notification preferences for everyone, not only commuters
 - [x] Offer reasons are written in hours and days, never "2,001 minutes"
-- [ ] Web commuter portal: leave the parcel with the shop on the last leg
+- [x] Web commuter portal: leave the parcel with the shop on the last leg
 - [x] App-link files under /.well-known, filled from settings
 - [x] App page shows the final app screens in the right language

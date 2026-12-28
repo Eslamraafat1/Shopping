@@ -20,7 +20,7 @@ export default function LineMap({ line, points, colour = '#ffa91f', className = 
       g.setWorkerUrl('/vendor/map-worker.mjs');
       const m = new g.Map({ container: el, style: `https://tiles.openfreemap.org/styles/${dark ? 'dark' : 'positron'}`, center: [31.24, 30.05], zoom: 10.2, attributionControl: { compact: true }, cooperativeGestures: true, dragRotate: false, pitchWithRotate: false, touchPitch: false, locale: l === 'ar' ? { 'CooperativeGesturesHandler.WindowsHelpText': 'دوس Ctrl مع عجلة الماوس عشان تكبّر الخريطة', 'CooperativeGesturesHandler.MacHelpText': 'دوس ⌘ مع التمرير عشان تكبّر الخريطة', 'CooperativeGesturesHandler.MobileHelpText': 'حرّك الخريطة بصباعين' } : {} }); map.current = m;
       if (g.getRTLTextPluginStatus() === 'unavailable') void g.setRTLTextPlugin('/vendor/rtl-text.js', true).catch(() => undefined);
-      m.on('styleimagemissing', (e) => { if (!m.hasImage(e.id)) m.addImage(e.id, { width: 1, height: 1, data: new Uint8Array(4) }); });
+      m.setMissingStyleImageResolver((id) => { if (!m.hasImage(id)) m.addImage(id, { width: 1, height: 1, data: new Uint8Array(4) }); });
       draw.current = () => {
         if (!m.isStyleLoaded()) return; const { line: pts, points: ps, colour: c, onPick: pick } = data.current, co = pts.map((p) => [p.lng, p.lat] as [number, number]);
         const shape = (n: number): Feature => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: co.length < 2 ? [] : part(co, n) } });
