@@ -1,0 +1,1 @@
+ALTER TABLE "commuters" ADD COLUMN "photo_key" text;

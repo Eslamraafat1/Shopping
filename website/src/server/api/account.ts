@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import * as P from '../people';
 import { setPublicPointsOnly } from '../papers';
+import { saveFace } from '../photos';
 import { endpoint, idParams } from './kit';
 
 const ok = { ok: true };
@@ -13,6 +14,7 @@ export const accountApi = [
   endpoint({ method: 'POST', path: '/me/commuter', tag: 'Commuter', summary: 'Apply to carry parcels; 18 and over', access: 'user', body: z.object({ firstName: z.string().trim().min(2).max(30), birthDate: z.iso.date() }), handler: (c, i) => P.applyAsCommuter(c.db, c.actor, i.body, c.now) }),
   endpoint({ method: 'GET', path: '/me/commuter', tag: 'Commuter', summary: 'Parcels in hand, trust, earnings and work settings', access: 'user', handler: (c) => P.commuterHome(c.db, c.actor) }),
   endpoint({ method: 'PUT', path: '/me/commuter/documents', tag: 'Commuter', summary: 'Upload an identity document; stored encrypted', access: 'user', body: z.object({ kind: z.enum(['national_id_front', 'national_id_back', 'passport', 'selfie', 'student_card']), image }), handler: (c, i) => P.uploadIdentity(c.db, c.actor, i.body.kind, i.body.image, c.now) }),
+  endpoint({ method: 'PUT', path: '/me/commuter/photo', tag: 'Commuter', summary: 'Add, change or remove the photo a company sees while I carry its parcel', access: 'user', body: z.object({ image: image.nullable() }), handler: (c, i) => saveFace(c.db, c.actor, i.body.image) }),
   endpoint({ method: 'PUT', path: '/me/commuter/pickups', tag: 'Safety', summary: 'Collect only at public points, or from company addresses as well', access: 'user', body: z.object({ publicPointsOnly: z.boolean() }), handler: async (c, i) => { await setPublicPointsOnly(c.db, c.actor, i.body.publicPointsOnly); return ok; } }),
   endpoint({ method: 'PUT', path: '/me/commuter/work', tag: 'Commuter', summary: 'Work modes, days off, quiet hours', access: 'user',
     body: z.object({ rules: z.array(z.object({ mode: z.enum(['route', 'on_demand', 'full_time']), days: z.array(z.int().min(0).max(6)).min(1).max(7), startMin: minute, endMin: minute, maxParcels: z.int().min(1).max(15) })).max(20), daysOff: z.array(z.iso.date()).max(60).default([]), paused: z.boolean().default(false), quietStartMin: minute.optional(), quietEndMin: minute.optional(), dailyNotificationLimit: z.int().min(0).max(20).optional() }),

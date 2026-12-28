@@ -14,7 +14,7 @@ import { Custody, Events, PrivatePhoto } from '../journey';
 import type { JourneyData, ShipmentRow } from './types';
 
 export function Detail({ id }: { id: string }) {
-  const { l, t } = useT(), c = useCompany(), [open, setOpen] = useState<'seal' | 'claim' | 'report' | 'message' | null>(null);
+  const { l, t } = useT(), c = useCompany(), [open, setOpen] = useState<'seal' | 'claim' | 'report' | 'message' | 'rate' | null>(null);
   const s = useApi<ShipmentRow>(`/shipments/${id}`), j = useApi<JourneyData>(`/shipments/${id}/journey`), code = useApi<{ step: { code: string; for: string } | null }>(`/shipments/${id}/code`);
   const run = useAction((path: string) => api('POST', `/shipments/${id}/${path}`, path === 'reschedule' ? { deadline: new Date(Date.now() + 26 * 3_600_000).toISOString() } : undefined), t('تمام', 'Done'));
   if (s.error || j.error) return <Failed error={s.error ?? j.error} />;
@@ -32,7 +32,7 @@ export function Detail({ id }: { id: string }) {
         <div className="grid gap-6">
           <Next p={p} j={x} code={code.data?.step ?? null} busy={busy} act={(a) => run.mutate(a)} open={setOpen} />
           <Panel title={t('مين شايلها ومين سلّم مين', 'Who holds it, and every handover')}><Custody j={x} /></Panel>
-          {x.legs.length > 0 ? <Panel title={x.legs.length > 1 ? t('الرحلة على مراحل', 'The relay') : t('المشوار', 'The trip')}><ul className="divide-y-2 divide-grout">{x.legs.map((g) => <li key={g.position} className="flex flex-wrap items-center justify-between gap-2 py-3"><span><b>{g.from?.[l]}</b> {t('إلى', 'to')} <b>{g.to?.[l]}</b><span className="block text-sm text-ink-muted">{g.name ?? t('لسه بندوّر', 'Still looking')}{g.plannedDropoffAt ? ` · ${t('يوصل', 'arrives')} ${when(g.plannedDropoffAt, l)}` : ''}</span></span><Tag tone={g.status === 'done' ? 'ok' : g.status === 'failed' ? 'bad' : 'plain'}>{statusLabel(g.status, l)}</Tag></li>)}</ul></Panel> : null}
+          {x.legs.length > 0 ? <Panel title={x.legs.length > 1 ? t('الرحلة على مراحل', 'The relay') : t('المشوار', 'The trip')}><ul className="divide-y-2 divide-grout">{x.legs.map((g) => <li key={g.position} className="flex flex-wrap items-center justify-between gap-2 py-3">{g.photo ? <span className="w-16 shrink-0"><PrivatePhoto src={`/api/photo/${id}/carrier-${g.position}`} alt={t(`صورة ${g.name}`, `Photo of ${g.name}`)} /></span> : null}<span className="flex-1"><b>{g.from?.[l]}</b> {t('إلى', 'to')} <b>{g.to?.[l]}</b><span className="block text-sm text-ink-muted">{g.name ?? t('لسه بندوّر', 'Still looking')}{g.plannedDropoffAt ? ` · ${t('يوصل', 'arrives')} ${when(g.plannedDropoffAt, l)}` : ''}</span></span><Tag tone={g.status === 'done' ? 'ok' : g.status === 'failed' ? 'bad' : 'plain'}>{statusLabel(g.status, l)}</Tag></li>)}</ul></Panel> : null}
         </div>
         <div className="grid gap-6">
           <Panel title={t('التفاصيل', 'Details')}>
@@ -44,9 +44,10 @@ export function Detail({ id }: { id: string }) {
           {x.seal?.photo ? <Panel title={t('صورة قبل الختم', 'Photo before sealing')}><PrivatePhoto src={`/api/photo/${id}/seal`} alt={t('محتوى الطرد قبل الختم', 'The contents before sealing')} /></Panel> : null}
           {x.incidents.length > 0 ? <Panel title={t('البلاغات', 'Reports')} line="bad"><ul className="grid gap-2">{x.incidents.map((i) => <li key={i.id} className="flex justify-between gap-3"><span>{incidentLabel(i.kind, l)}</span><Tag tone={i.status === 'resolved' ? 'ok' : 'warn'}>{statusLabel(i.status, l)}</Tag></li>)}</ul></Panel> : null}
           <Panel title={t('السجل', 'History')}><Events j={x} /></Panel>
-          <div className="flex flex-wrap gap-2"><Button tone="quiet" icon="message" onClick={() => setOpen('message')}>{t('كلّم اللي شايلها', 'Message the carrier')}</Button><Button tone="quiet" icon="alert" onClick={() => setOpen('report')}>{t('بلّغ عن مشكلة', 'Report a problem')}</Button>{['delivered', 'settled', 'returned', 'incident'].includes(p.state) ? <Button tone="quiet" icon="refund" onClick={() => setOpen('claim')}>{t('اطلب تعويض', 'Make a claim')}</Button> : null}</div>
+          <div className="flex flex-wrap gap-2"><Button tone="quiet" icon="message" onClick={() => setOpen('message')}>{t('كلّم اللي شايلها', 'Message the carrier')}</Button>{['delivered', 'settled', 'returned'].includes(p.state) && x.legs.some((g) => g.name) ? <Button tone="quiet" icon="star" onClick={() => setOpen('rate')}>{t('قيّم التوصيلة', 'Rate the delivery')}</Button> : null}<Button tone="quiet" icon="alert" onClick={() => setOpen('report')}>{t('بلّغ عن مشكلة', 'Report a problem')}</Button>{['delivered', 'settled', 'returned', 'incident'].includes(p.state) ? <Button tone="quiet" icon="refund" onClick={() => setOpen('claim')}>{t('اطلب تعويض', 'Make a claim')}</Button> : null}</div>
         </div>
       </div>
+      <RateDialog id={id} open={open === 'rate'} close={() => setOpen(null)} />
       <SealDialog id={id} open={open === 'seal'} close={() => setOpen(null)} />
       <TextDialog open={open === 'report'} close={() => setOpen(null)} title={t('إيه المشكلة؟', 'What is wrong?')} send={(text) => api('POST', `/shipments/${id}/incidents`, { kind: 'other', details: text })} done={t('البلاغ وصل. الفلوس متوقفة لحد ما يتحل.', 'Reported. The money is held until it is resolved.')} />
       <TextDialog open={open === 'message'} close={() => setOpen(null)} title={t('رسالة للي شايل الطرد', 'A message to the carrier')} send={(text) => api('POST', '/conversations', { kind: 'shipment', shipmentId: id, body: text })} done={t('اتبعتت', 'Sent')} />
@@ -74,6 +75,11 @@ function ReceiveBack({ id, seal }: { id: string; seal: string }) {
   const { t } = useT(), [code, setCode] = useState(''), [key] = useState(() => crypto.randomUUID());
   const run = useAction((ok: boolean) => api('POST', `/shipments/${id}/handover`, { to: 'company', sealNumber: seal, sealIntact: ok, code, occurredAt: new Date().toISOString(), clientKey: key }), t('استلمتها', 'Received'));
   return <><label className="grid gap-1"><span className="font-semibold">{t('الكود', 'Code')}</span><input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" dir="ltr" className="min-h-11 w-40 rounded-md border-2 border-on-line bg-white px-3 text-center font-mono text-2xl text-[#2b0f25]" /></label><Button className="self-end border-0! bg-on-line! text-white!" busy={run.isPending} disabled={code.length !== 6} onClick={() => run.mutate(true)}>{t('الختم سليم، استلمت', 'Seal intact, received')}</Button><Button tone="line" className="self-end border-on-line! text-on-line!" disabled={code.length !== 6 || run.isPending} onClick={() => run.mutate(false)}>{t('الختم مكسور', 'Seal is broken')}</Button></>;
+}
+function RateDialog({ id, open, close }: { id: string; open: boolean; close: () => void }) {
+  const { t } = useT(), [stars, setStars] = useState(5), run = useAction(() => api('POST', `/shipments/${id}/rating`, { stars }), t('شكرًا، وصل تقييمك', 'Thank you, we have your rating'), close);
+  const words = [t('وحشة', 'Bad'), t('مش أوي', 'Poor'), t('عادي', 'Fine'), t('حلوة', 'Good'), t('ممتازة', 'Great')];
+  return <Dialog open={open} onClose={close} title={t('كانت عاملة إزاي؟', 'How was it?')}><form onSubmit={(e) => { e.preventDefault(); run.mutate(); }} className="grid gap-5"><fieldset className="flex flex-wrap gap-2"><legend className="sr-only">{t('التقييم', 'Rating')}</legend>{words.map((w, i) => <label key={w} className="flex min-h-11 cursor-pointer items-center rounded-md border-2 border-grout px-4 font-semibold has-checked:border-ink has-checked:bg-ink has-checked:text-bg has-focus-visible:outline-3 has-focus-visible:outline-aubergine"><input type="radio" name="stars" checked={stars === i + 1} onChange={() => setStars(i + 1)} className="sr-only" />{w}</label>)}</fieldset><Button type="submit" className="justify-self-start" busy={run.isPending}>{t('ابعت', 'Send')}</Button></form></Dialog>;
 }
 function SealDialog({ id, open, close }: { id: string; open: boolean; close: () => void }) {
   const { t } = useT(), c = useCompany(), stock = useApi<{ next: string[]; remaining: number }>(open ? `/companies/${c.id}/seals` : null);

@@ -6,8 +6,10 @@ import { Logo } from '@/components/brand/logo';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { LanguageLink, ThemeButton } from '@/components/ui/switches';
 import { Link, usePathname } from '@/i18n/navigation';
+import { num } from '@/lib/format';
 import { leave } from '@/lib/leave';
 import { useT } from '@/lib/t';
+import { useApi } from '@/lib/use-api';
 import { useLive } from './providers';
 
 export type NavItem = { href: string; ar: string; en: string; icon: IconName; group?: { ar: string; en: string } };
@@ -18,6 +20,7 @@ export function PortalShell({ items, line, who, extra, children }: { items: NavI
   const { l, t } = useT(), path = usePathname(), router = useRouter();
   const [open, setOpen] = useState(false), [palette, setPalette] = useState(false);
   useLive();
+  const mail = useApi<{ items: { readAt: string | null }[] }>(items.some((i) => i.icon === 'bell') ? '/me/notifications' : null), fresh = mail.data?.items.filter((n) => !n.readAt).length ?? 0;
   const root = items[0]!.href;
   const here = [...items].sort((a, b) => b.href.length - a.href.length).find((i) => (i.href === root ? path === root : path.startsWith(i.href))) ?? items[0]!;
   useEffect(() => {
@@ -35,7 +38,7 @@ export function PortalShell({ items, line, who, extra, children }: { items: NavI
               {i.group ? <p className="ms-11 mt-4 mb-1 text-sm text-ink-muted">{i.group[l]}</p> : null}
               <Link ref={on ? (e) => { if (e && e.offsetTop > innerHeight - 160) e.scrollIntoView({ block: 'center' }); } : undefined} href={i.href} onClick={() => setOpen(false)} aria-current={on ? 'page' : undefined} className={`relative flex min-h-11 items-center gap-3 rounded-md pe-3 hover:bg-grout/40 ${on ? 'font-bold' : ''}`}>
                 <span className="relative z-10 ms-2.5 grid size-5 shrink-0 place-items-center rounded-full border-[3px] border-ink bg-surface">{on ? <motion.span layoutId={`dot-${id}`} className="size-2.5 rounded-full bg-mango ring-2 ring-ink" transition={{ type: 'spring', stiffness: 420, damping: 34 }} /> : null}</span>
-                <Icon name={i.icon} className="size-5 text-ink-muted" dot={`var(--${line})`} /><span>{i[l]}</span>
+                <Icon name={i.icon} className="size-5 text-ink-muted" dot={`var(--${line})`} /><span>{i[l]}</span>{i.icon === 'bell' && fresh > 0 ? <span className="ms-auto min-w-7 rounded-full bg-mango px-2 text-center text-sm font-bold text-on-line"><span className="sr-only">{t('جديد: ', 'New: ')}</span>{num(fresh, l)}</span> : null}
               </Link>
             </li>
           );
@@ -58,7 +61,7 @@ export function PortalShell({ items, line, who, extra, children }: { items: NavI
         </aside>
         <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b-8 bg-surface px-4 py-2 lg:hidden print:hidden" style={{ borderColor: `var(--${line})` }}>
           <p className="truncate font-display text-lg font-bold">{here[l]}</p>
-          <button type="button" onClick={() => setOpen(true)} aria-expanded={open} className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 font-semibold hover:bg-grout/60"><Icon name="menu" />{t('المحطات', 'Menu')}</button>
+          <button type="button" onClick={() => setOpen(true)} aria-expanded={open} className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 font-semibold hover:bg-grout/60"><Icon name="menu" />{t('المحطات', 'Menu')}{fresh > 0 ? <span className="min-w-7 rounded-full bg-mango px-2 text-sm font-bold text-on-line"><span className="sr-only">{t('إشعارات جديدة: ', 'New notices: ')}</span>{num(fresh, l)}</span> : null}</button>
         </header>
         <AnimatePresence>{open ? <Sheet key="sheet" onClose={() => setOpen(false)} label={t('المحطات', 'Menu')}><p className="font-display text-lg font-bold">{who.title}</p>{extra}{nav('sheet')}{foot}</Sheet> : null}</AnimatePresence>
         <main id="content" className="min-w-0 px-4 py-6 md:px-8 md:py-8 print:p-0">{children}</main>

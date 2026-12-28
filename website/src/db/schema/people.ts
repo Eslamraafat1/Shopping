@@ -76,7 +76,8 @@ export const commuters = pgTable('commuters', {
   homeAreaId: text('home_area_id'),
   status: text('status', { enum: ['applied', 'in_review', 'verified', 'rejected', 'suspended'] }).notNull().default('applied'),
   verifiedAt: instant('verified_at'),
-  showPhoto: boolean('show_photo').notNull().default(false),
+  /** Set only by the person themself; shown to a company while they carry its parcel. */
+  photoKey: text('photo_key'),
   publicPointsOnly: boolean('public_points_only').notNull().default(true),
   /** Reliability in basis points, recomputed by a job. */
   reliabilityBp: integer('reliability_bp').notNull().default(8000),

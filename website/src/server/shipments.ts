@@ -2,7 +2,7 @@ import { and, asc, desc, eq, gt, inArray, isNull, lte, ne, notInArray, sql, type
 import { alias } from 'drizzle-orm/pg-core';
 import type { Database, Tx } from '@/db/client';
 import {
-  areas, availability, blocks, codCollections, commuters, companies, custodyRecords, incidents, matchOffers, networkMembers, notifications, partnerShops,
+  areas, availability, blocks, codCollections, commuters, companies, companyMembers, custodyRecords, incidents, matchOffers, networkMembers, notifications, partnerShops,
   pickupAddresses, points, pricingRules, privateNetworks, seals, shipmentEvents, shipmentLegs, shipments, settings as platformSettings, tripInstances,
   trustEvents, trustLevels, trips, webhookDeliveries, webhooks, workPreferences,
 } from '@/db/schema';
@@ -62,7 +62,26 @@ async function move(tx: Tx, s: Shipment, to: ShipmentState, actor: Actor, data: 
       webhookId: h.id, companyId: s.companyId, event, payload: { event, shipmentId: s.id, code: s.code, reference: s.reference, state: to, testMode: s.testMode },
     })));
   }
+  if (!s.testMode) await tell(tx, row, actor);
   return row;
+}
+/** Only what someone is waiting for: a parcel to seal, a decision to make, the answer to one. */
+async function tell(tx: Tx, s: Shipment, actor: Actor): Promise<void> {
+  const me = actor.kind === 'user' ? actor.userId : '';
+  if (s.state === 'matched' || s.state === 'handover_failed') {
+    const team = await tx.select({ userId: companyMembers.userId }).from(companyMembers).where(eq(companyMembers.companyId, s.companyId));
+    // One unread notice of a kind is enough: a busy shop is not told a hundred times that parcels wait for a seal.
+    const told = new Set((await tx.select({ userId: notifications.userId }).from(notifications).where(and(eq(notifications.kind, s.state), isNull(notifications.readAt), sql`${notifications.data}->>'companyId' = ${s.companyId}`))).map((n) => n.userId));
+    const to = team.filter((m) => m.userId !== me && !told.has(m.userId));
+    if (to.length > 0) await tx.insert(notifications).values(to.map((m) => ({ userId: m.userId, kind: s.state, data: { companyId: s.companyId, shipmentId: s.id } })));
+    return;
+  }
+  const [kind, status] = s.state === 'sealed' ? ['sealed', 'accepted'] as const : s.state === 'rescheduled' ? ['try_again', 'carrying'] as const : s.state === 'returning' ? ['bring_back', 'carrying'] as const : [null, null];
+  if (kind) await tellCarrier(tx, s.id, status, kind, me);
+}
+async function tellCarrier(tx: Tx, shipmentId: string, status: 'accepted' | 'carrying', kind: string, except = ''): Promise<void> {
+  const [next] = await tx.select({ userId: commuters.userId }).from(shipmentLegs).innerJoin(commuters, eq(commuters.id, shipmentLegs.commuterId)).where(and(eq(shipmentLegs.shipmentId, shipmentId), eq(shipmentLegs.status, status))).orderBy(asc(shipmentLegs.position)).limit(1);
+  if (next && next.userId !== except) await tx.insert(notifications).values({ userId: next.userId, kind, data: { shipmentId } });
 }
 
 async function lock(tx: Tx, id: string): Promise<Shipment> {
@@ -680,6 +699,7 @@ export async function recordHandover(db: Database, actor: Actor, id: string, raw
       return { s: await move(tx, first, 'in_transit', actor, data) };
     }
     if (step.leg) await tx.update(shipmentLegs).set({ status: 'done' }).where(eq(shipmentLegs.id, step.leg.id));
+    if (input.to === 'point') await tellCarrier(tx, id, 'accepted', 'arrived');
     if (input.to === 'point') return { s: await move(tx, s, 'ready_for_handover', actor, data) };
     if (input.to === 'company') {
       await tx.update(seals).set({ status: 'opened' }).where(eq(seals.id, applied.id));
@@ -933,7 +953,7 @@ export async function journey(db: Database, actor: Actor, id: string) {
     legsOf(db, id), db.select().from(seals).where(eq(seals.shipmentId, id)), db.select({ id: points.id, ar: points.nameAr, en: points.nameEn }).from(points),
     owner ? db.select({ id: incidents.id, kind: incidents.kind, status: incidents.status, createdAt: incidents.createdAt }).from(incidents).where(eq(incidents.shipmentId, id)) : []]);
   const carriers = legs.flatMap((l) => (l.commuterId ? [l.commuterId] : []));
-  const names = carriers.length > 0 ? await db.select({ id: commuters.id, name: commuters.firstName }).from(commuters).where(inArray(commuters.id, carriers)) : [];
+  const names = carriers.length > 0 ? await db.select({ id: commuters.id, name: commuters.firstName, photo: sql<boolean>`${commuters.photoKey} is not null` }).from(commuters).where(inArray(commuters.id, carriers)) : [];
   const nameOf = (p: Party): string | null => (p.kind === 'commuter' ? names.find((n) => n.id === p.id)?.name ?? null : p.kind === 'recipient' ? s.recipientFirstName : null);
   const place = (pid: string | null) => { const p = places.find((x) => x.id === pid); return p ? { ar: p.ar, en: p.en } : null; };
   const chain: CustodyRecord[] = records.map((r) => ({ from: { kind: r.fromKind, id: r.fromId }, to: { kind: r.toKind, id: r.toId }, sealNumber: r.sealNumber, at: r.occurredAt.getTime(), pointId: r.pointId, clientKey: r.clientKey }));
@@ -943,7 +963,7 @@ export async function journey(db: Database, actor: Actor, id: string) {
     holder: { kind: now.kind, name: nameOf(now) }, seal: seal_ ? { number: seal_.number, status: seal_.status, photo: seal_.photoKey !== null } : null,
     from: place(s.originPointId), to: place(s.destinationPointId), events,
     custody: chain.map((r) => ({ from: { kind: r.from.kind, name: nameOf(r.from) }, to: { kind: r.to.kind, name: nameOf(r.to) }, at: new Date(r.at), place: place(r.pointId), sealNumber: r.sealNumber })),
-    legs: legs.map((l) => ({ position: l.position, from: place(l.fromPointId), to: place(l.toPointId), status: l.status, name: names.find((n) => n.id === l.commuterId)?.name ?? null, plannedPickupAt: l.plannedPickupAt, plannedDropoffAt: l.plannedDropoffAt })),
+    legs: legs.map((l) => ({ position: l.position, from: place(l.fromPointId), to: place(l.toPointId), status: l.status, name: names.find((n) => n.id === l.commuterId)?.name ?? null, photo: belongsTo(actor, s.companyId) && (l.status === 'accepted' || l.status === 'carrying') && (names.find((n) => n.id === l.commuterId)?.photo ?? false), plannedPickupAt: l.plannedPickupAt, plannedDropoffAt: l.plannedDropoffAt })),
     incidents: problems, ...(owner ? { price: s.priceSnapshot, overflowedAt: s.overflowedAt } : {}),
   };
 }

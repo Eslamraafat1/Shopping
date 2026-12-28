@@ -92,3 +92,23 @@ export function explainError(code: string, details: unknown, l: Locale): string 
   const text = errorLabel(code, l);
   return text === code ? errorLabel('internal', l) : text;
 }
+/** The same words in the web inbox, the app and the push. No names, places or amounts: they show on a locked screen. */
+export const noticeWords: Record<string, { ar: [string, string]; en: [string, string] }> = {
+  offer: { ar: ['فيه طرد على سكتك', 'شوفه براحتك. لو مش مناسب، سيبه.'], en: ['A parcel fits your trip', 'Look when you like. Skip it if it does not suit you.'] },
+  sealed: { ar: ['الطرد اتختم وجاهز', 'هتلاقي المكان والميعاد في «النهارده».'], en: ['Your parcel is sealed and ready', 'The place and time are under Today.'] },
+  arrived: { ar: ['الطرد وصل المحل', 'تقدر تستلمه في ميعادك.'], en: ['The parcel has reached the shop', 'You can collect it at your time.'] },
+  try_again: { ar: ['ميعاد تاني للتسليم', 'المستلم هيستناك في الميعاد الجديد.'], en: ['A new time to hand it over', 'The buyer will meet you at the new time.'] },
+  bring_back: { ar: ['الطرد راجع للراسل', 'افتح وشوف هترجّعه فين.'], en: ['The parcel goes back to the sender', 'Open it to see where to return it.'] },
+  matched: { ar: ['حد وافق يشيل طردك', 'صوّره واختمه قبل ميعاد الاستلام.'], en: ['Someone agreed to carry your parcel', 'Photograph and seal it before pickup.'] },
+  handover_failed: { ar: ['طرد ماحدش استلمه', 'قرّر: نجرّب تاني ولا يرجعلك.'], en: ['Nobody received a parcel', 'Decide: try again, or have it back.'] },
+  company_verified: { ar: ['شركتك اتوثّقت', 'تقدر تبعت أول طرد.'], en: ['Your company is verified', 'You can send your first parcel.'] },
+  message: { ar: ['رسالة جديدة', 'افتحها وردّ لما تفضى.'], en: ['New message', 'Open it and answer when you can.'] },
+  verification_verified: { ar: ['حسابك اتوثّق', 'تقدر تبدأ من مشوارك الجاي.'], en: ['You are verified', 'You can start with your next trip.'] },
+  verification_rejected: { ar: ['محتاجين صورة أوضح', 'شوف المطلوب وصوّرها تاني.'], en: ['We need a clearer photo', 'See what is missing and take it again.'] },
+  appeal_accepted: { ar: ['اعتراضك اتقبل', 'مستواك رجع زي ما كان.'], en: ['Your appeal was accepted', 'Your level is back.'] },
+  appeal_declined: { ar: ['ردّينا على اعتراضك', 'افتح وشوف السبب.'], en: ['We answered your appeal', 'Open it to see why.'] },
+  trust_lowered: { ar: ['نقط الثقة بتاعتك قلّت', 'افتح شوف السبب، واعترض لو مش موافق.'], en: ['Your trust points went down', 'See why, and appeal if you disagree.'] },
+  plan_ended: { ar: ['باقتك خلصت', 'طرودك مكمّلة. جدّد من الموقع عشان ترجع مميزات الباقة.'], en: ['Your plan has ended', 'Your parcels carry on. Renew on the website to get its features back.'] },
+  seals_issued: { ar: ['أختامك اتصرفت', 'هتلاقي أرقامها جاهزة وإنت بتختم.'], en: ['Your seals are issued', 'Their numbers are ready when you seal.'] },
+  seals_declined: { ar: ['طلب الأختام ماتوافقش عليه', 'كلّم الدعم لو محتاج توضيح.'], en: ['Your seal request was declined', 'Ask support if you need the reason.'] },
+};

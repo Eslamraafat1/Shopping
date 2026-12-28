@@ -341,8 +341,8 @@
 - [x] Plan features and expiry are enforced
 
 ## Gaps found in the final audit
-- [ ] A company uploads its papers, encrypted, and support reads them before verifying it
-- [ ] Optional pickup address: encrypted, shown only to the assigned commuter between sealing and pickup
+- [x] A company uploads its papers, encrypted, and support reads them before verifying it
+- [x] Optional pickup address: encrypted, shown only to the assigned commuter between sealing and pickup
 
 ## Gaps reported by the app build
 - [x] Reporting an incident and recording a failed handover are safe to retry (one record per key)
@@ -353,3 +353,6 @@
 - [x] Web commuter portal: leave the parcel with the shop on the last leg
 - [x] App-link files under /.well-known, filled from settings
 - [x] App page shows the final app screens in the right language
+- [ ] Web portals have a notifications inbox
+- [ ] A finished shipment can be rated from the web
+- [ ] Optional commuter photo: shown to the company carrying with them, only if they agree

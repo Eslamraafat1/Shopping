@@ -6,6 +6,7 @@ import { carrierNav } from '@/components/portal/carrier/nav';
 
 type Props = { params: Promise<{ locale: string; slug?: string[] }> };
 const pages = {
+  inbox: dynamic(() => import('@/components/portal/inbox').then((m) => m.Inbox)),
   '': dynamic(() => import('@/components/portal/carrier/screens').then((m) => m.Gaps)),
   capacity: dynamic(() => import('@/components/portal/carrier/screens').then((m) => m.Capacity)),
   people: dynamic(() => import('@/components/portal/carrier/screens').then((m) => m.People)),

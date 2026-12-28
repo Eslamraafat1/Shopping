@@ -11,6 +11,7 @@ The app has no advertising, analytics, crash-reporting or tracking package. **Tr
 | Name | Account; first name shown to the other side of a handover | No | sign-in, `POST /me/commuter` |
 | Email or phone number | Sign in and codes | One of them | sign-in |
 | Recipient's first name and phone, typed by a sender | To hand the parcel over | No, for companies | new shipment |
+| An optional photo to be recognised by | Shown to the company whose parcel the person carries, while they carry it | Optional | account, `PUT /me/commuter/photo` |
 | Date of birth, identity documents, a photo of the person | To confirm someone is 18 and who they say, before carrying | Only for commuters | verify, `PUT /me/commuter/documents` |
 | Trips: line, stations, days, times | To find parcels on the way | Only for commuters | trips, work |
 | Payout wallet or bank handle; earnings and cash records | To pay out, and accounting | Only for commuters | money |

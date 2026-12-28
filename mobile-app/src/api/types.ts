@@ -21,7 +21,7 @@ export type Carry = {
 export type Rule = { mode: Mode; days: number[]; startMin: number; endMin: number; maxParcels: number };
 export type DocKind = 'national_id_front' | 'national_id_back' | 'passport' | 'selfie' | 'student_card';
 export type CommuterHome = {
-  firstName: string; status: 'applied' | 'in_review' | 'verified' | 'rejected' | 'suspended'; documents: { kind: DocKind; status: 'pending' | 'accepted' | 'rejected' }[]; publicPointsOnly: boolean; showPhoto: boolean;
+  firstName: string; status: 'applied' | 'in_review' | 'verified' | 'rejected' | 'suspended'; documents: { kind: DocKind; status: 'pending' | 'accepted' | 'rejected' }[]; publicPointsOnly: boolean; hasPhoto: boolean;
   trust: { score: number; level: TrustLevel; next: { level: TrustLevel; pointsNeeded: number } | null; history: { id: string; reason: string; points: number; at: string; reversed: boolean; appealStatus: string | null }[] };
   preferences: { paused: boolean; daysOff: string[]; quietStartMin: number; quietEndMin: number; dailyNotificationLimit: number; onDemandUntil: string | null; onDemandPointId: string | null } | null;
   rules: Rule[]; carrying: Carry[]; cashHeld: number; earned: number; statement: Entry[];
@@ -36,7 +36,7 @@ type Party = { kind: string; name: string | null };
 export type Journey = {
   holder: Party; seal: { number: string; status: string; photo: boolean } | null; from: Pair | null; to: Pair | null; events: { state: string; at: string; by: string; reason: string | null }[];
   custody: { from: Party; to: Party; at: string; place: Pair | null; sealNumber: string }[];
-  legs: { position: number; from: Pair | null; to: Pair | null; status: string; name: string | null; plannedPickupAt: string | null; plannedDropoffAt: string | null }[];
+  legs: { position: number; from: Pair | null; to: Pair | null; status: string; name: string | null; photo: boolean; plannedPickupAt: string | null; plannedDropoffAt: string | null }[];
   incidents: { id: string; kind: string; status: string; createdAt: string }[]; price?: Price; overflowedAt?: string | null;
 };
 export type StepCode = { step: { code: string; for: 'commuter' | 'point' | 'recipient' | 'company' } | null };

@@ -71,6 +71,20 @@
       "when": 1798451209243,
       "tag": "0009_curly_nehzno",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798451822316,
+      "tag": "0010_glorious_slapstick",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798451825142,
+      "tag": "0011_sweet_randall_flagg",
+      "breakpoints": true
     }
   ]
 }

@@ -6,6 +6,7 @@ import { meNav } from '@/components/portal/me/nav';
 
 type Props = { params: Promise<{ locale: string; slug?: string[] }> };
 const pages = {
+  inbox: dynamic(() => import('@/components/portal/inbox').then((m) => m.Inbox)),
   '': dynamic(() => import('@/components/portal/me/today').then((m) => m.Today)),
   trips: dynamic(() => import('@/components/portal/me/trips').then((m) => m.Trips)),
   work: dynamic(() => import('@/components/portal/me/work').then((m) => m.Work)),

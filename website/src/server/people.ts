@@ -103,7 +103,7 @@ export async function commuterHome(db: Database, actor: Actor) {
   ]);
   const trust = evaluateTrust(me!.status === 'verified', events.map((e) => ({ reason: e.reason as TrustReason, at: e.createdAt.getTime(), reversed: e.reversed })), await trustPolicy(db));
   return {
-    firstName: me!.firstName, status: me!.status, documents: docs, publicPointsOnly: me!.publicPointsOnly, showPhoto: me!.showPhoto,
+    firstName: me!.firstName, status: me!.status, documents: docs, publicPointsOnly: me!.publicPointsOnly, hasPhoto: me!.photoKey !== null,
     trust: { score: trust.score, level: trust.level, next: trust.next, history: events.slice(-30).reverse().map((e) => ({ id: e.id, reason: e.reason, points: trustReasons[e.reason as TrustReason], at: e.createdAt, reversed: e.reversed, appealStatus: e.appealStatus })) },
     preferences: prefs ? { ...prefs, ...quiet } : null, rules, carrying: legs.map(({ addressId, addressCipher, ...x }) => ({ ...x, pickupAddress: addressId && addressCipher ? unseal(addressCipher, `pickup:${addressId}`) : null })), cashHeld: held, earned: -payable, statement: entries.map((e) => ({ ...e, amount: -e.amount })),
   };
@@ -241,7 +241,9 @@ export async function sendMessage(db: Database, actor: Actor, id: string, body: 
 }
 export async function listConversations(db: Database, actor: Actor) {
   const me = requireUser(actor);
-  return db.select({ id: conversations.id, kind: conversations.kind, subject: conversations.subject, shipmentId: conversations.shipmentId, status: conversations.status, createdAt: conversations.createdAt }).from(conversations)
+  return db.select({ id: conversations.id, kind: conversations.kind, subject: conversations.subject,
+    about: sql<string | null>`(select description from shipments where id = ${conversations.shipmentId})`,
+    last: sql<string | null>`(select m.body from messages m where m.conversation_id = ${conversations.id} order by m.created_at desc limit 1)`, shipmentId: conversations.shipmentId, status: conversations.status, createdAt: conversations.createdAt }).from(conversations)
     .innerJoin(conversationMembers, and(eq(conversationMembers.conversationId, conversations.id), eq(conversationMembers.userId, me.userId))).orderBy(desc(conversations.createdAt)).limit(100);
 }
 
@@ -327,13 +329,15 @@ export async function deleteAccount(db: Database, actor: Actor): Promise<void> {
       const cash = await balanceOf(tx, accounts.commuterCash(id)), earned = -(await balanceOf(tx, accounts.commuterPayable(id)));
       if (cash !== 0 || earned !== 0) throw new AppError('conflict', { reason: 'balance_open', of: 'commuter', amount: earned, cash });
       await closeOffers(tx, eq(matchOffers.commuterId, id));
+      const [face] = await tx.select({ key: commuters.photoKey }).from(commuters).where(eq(commuters.id, id));
+      if (face?.key) files.push(face.key);
       files.push(...(await tx.delete(identityDocuments).where(eq(identityDocuments.commuterId, id)).returning()).map((d) => d.storageKey));
       await tx.update(shipmentLegs).set({ tripInstanceId: null }).where(eq(shipmentLegs.commuterId, id));
       await tx.delete(matchOffers).where(eq(matchOffers.commuterId, id));
       await tx.delete(trips).where(eq(trips.commuterId, id));
       await tx.delete(availability).where(eq(availability.commuterId, id));
       await tx.delete(workPreferences).where(eq(workPreferences.commuterId, id));
-      await tx.update(commuters).set({ firstName: '—', birthDate: null, homeAreaId: null, status: 'suspended', payoutMethod: null, showPhoto: false }).where(eq(commuters.id, id));
+      await tx.update(commuters).set({ firstName: '—', birthDate: null, homeAreaId: null, status: 'suspended', payoutMethod: null, photoKey: null }).where(eq(commuters.id, id));
     }
     await tx.delete(sessions).where(eq(sessions.userId, me.userId));
     await tx.delete(authAccounts).where(eq(authAccounts.userId, me.userId));

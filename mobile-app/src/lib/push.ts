@@ -13,6 +13,7 @@ export function noticePath(kind: string, data: Record<string, unknown>): string 
   if (kind.startsWith('verification')) return '/verify';
   if (kind.startsWith('appeal') || kind === 'trust_lowered') return '/trust';
   if (kind === 'offer') return '/today';
+  if (typeof data.shipmentId === 'string') { if (kind === 'matched' || kind === 'handover_failed') return `/shipment/${data.shipmentId}`; if (['sealed', 'arrived', 'try_again', 'bring_back'].includes(kind)) return `/carry/${data.shipmentId}`; }
   return '/notifications';
 }
 export type PushAnswer = 'on' | 'refused' | 'unavailable';

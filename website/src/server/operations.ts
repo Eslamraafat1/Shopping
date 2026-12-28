@@ -1,7 +1,7 @@
 import { and, asc, count, desc, eq, gte, ilike, inArray, isNotNull, lte, ne, or, sql } from 'drizzle-orm';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import type { Database } from '@/db/client';
-import { areas, auditLogs, capacityRequests, carrierCompanies, claims, codCollections, commuters, companies, companyDocuments, countries, custodyRecords, conversations, lines, messages, plans, settings, disputes, identityDocuments, incidents, leads, ledgerAccounts, ledgerEntries, matchOffers, partnerShops, payouts, points, pricingRules, shipmentEvents, shipmentLegs, sealRequests, shipments, testimonials, tripInstances, trips, tripSchedules, trustEvents, trustLevels, users, workPreferences } from '@/db/schema';
+import { areas, auditLogs, capacityRequests, carrierCompanies, claims, codCollections, commuters, companies, companyDocuments, companyMembers, countries, custodyRecords, conversations, lines, messages, plans, settings, disputes, identityDocuments, incidents, leads, ledgerAccounts, ledgerEntries, matchOffers, notifications, partnerShops, payouts, points, pricingRules, shipmentEvents, shipmentLegs, sealRequests, shipments, testimonials, tripInstances, trips, tripSchedules, trustEvents, trustLevels, users, workPreferences } from '@/db/schema';
 import { accounts, reverse } from '@/engines/ledger';
 import { matchOne } from '@/engines/matching';
 import { priceShipment, type PricingRule } from '@/engines/pricing';
@@ -198,6 +198,10 @@ export async function setCompanyStatus(db: Database, actor: Actor, id: string, s
   if (status === 'verified') await db.update(companyDocuments).set({ status: 'accepted' }).where(and(eq(companyDocuments.companyId, id), eq(companyDocuments.status, 'pending')));
   const [c] = await db.update(companies).set({ status, ...(status === 'verified' && !was.verifiedAt ? { verifiedAt: new Date() } : {}) }).where(eq(companies.id, id)).returning();
   if (!c) throw new AppError('not_found');
+  if (status === 'verified' && !was.verifiedAt) {
+    const team = await db.select({ userId: companyMembers.userId }).from(companyMembers).where(eq(companyMembers.companyId, id));
+    if (team.length > 0) await db.insert(notifications).values(team.map((m) => ({ userId: m.userId, kind: 'company_verified', data: { companyId: id } })));
+  }
   await log(db, actor, `company.${status}`, 'company', id);
   return { id: c.id, status: c.status };
 }

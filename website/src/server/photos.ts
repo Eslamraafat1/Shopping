@@ -1,10 +1,11 @@
 import sharp from 'sharp';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, inArray } from 'drizzle-orm';
 import type { Database } from '@/db/client';
-import { companyBranding, custodyRecords, seals } from '@/db/schema';
-import type { Actor } from './actor';
+import { commuters, companyBranding, custodyRecords, seals, shipmentLegs } from '@/db/schema';
+import { requireCommuter, requireCompany, type Actor } from './actor';
 import { store } from './adapters/storage';
 import { requireOwner } from './company';
+import { seal, unsealBytes } from './crypto';
 import { AppError } from './errors';
 import { getShipment } from './shipments';
 import { cleanImage } from './uploads';
@@ -32,6 +33,33 @@ export async function handoverPhoto(db: Database, actor: Actor, shipmentId: stri
   const file = r?.key ? await store().get(r.key) : null;
   if (!file) throw new AppError('not_found');
   return file;
+}
+// ---------- a commuter's own photo ----------
+/** Adding a photo is the consent; taking it away withdraws it. It is not the verification photo, which only reviewers see. */
+export async function saveFace(db: Database, actor: Actor, image: string | null): Promise<{ hasPhoto: boolean }> {
+  const id = requireCommuter(actor), key = image === null ? null : `face/${crypto.randomUUID()}`;
+  if (image !== null && key) await store().put(key, Buffer.from(seal(await cleanImage(image, 600), `face:${key}`)));
+  const [old] = await db.select({ key: commuters.photoKey }).from(commuters).where(eq(commuters.id, id));
+  await db.update(commuters).set({ photoKey: key }).where(eq(commuters.id, id));
+  if (old?.key) await store().remove(old.key);
+  return { hasPhoto: key !== null };
+}
+async function openFace(key: string | null | undefined): Promise<Buffer> {
+  const file = key ? await store().get(key) : null;
+  if (!key || !file) throw new AppError('not_found');
+  return unsealBytes(file.toString(), `face:${key}`);
+}
+export async function myFace(db: Database, actor: Actor): Promise<Buffer> {
+  const [c] = await db.select({ key: commuters.photoKey }).from(commuters).where(eq(commuters.id, requireCommuter(actor)));
+  return openFace(c?.key);
+}
+/** The company sees who is coming for its parcel, and only until they have finished with it. */
+export async function carrierFace(db: Database, actor: Actor, shipmentId: string, position: number): Promise<Buffer> {
+  const s = await getShipment(db, actor, shipmentId);
+  requireCompany(actor, s.companyId);
+  const [c] = await db.select({ key: commuters.photoKey }).from(shipmentLegs).innerJoin(commuters, eq(commuters.id, shipmentLegs.commuterId))
+    .where(and(eq(shipmentLegs.shipmentId, shipmentId), eq(shipmentLegs.position, position), inArray(shipmentLegs.status, ['accepted', 'carrying'])));
+  return openFace(c?.key);
 }
 export async function saveLogo(db: Database, actor: Actor, companyId: string, image: string): Promise<{ ok: true }> {
   requireOwner(actor, companyId);

@@ -1,6 +1,7 @@
 import type { NavItem } from '../shell';
 export const companyNav: NavItem[] = [
   { href: '/company', ar: 'النهارده', en: 'Today', icon: 'home' },
+  { href: '/company/inbox', ar: 'الرسايل والإشعارات', en: 'Messages and notices', icon: 'bell' },
   { href: '/company/new', ar: 'شحنة جديدة', en: 'New shipment', icon: 'add' },
   { href: '/company/shipments', ar: 'الشحنات', en: 'Shipments', icon: 'parcel' },
   { href: '/company/import', ar: 'رفع ملف', en: 'Import', icon: 'upload' },

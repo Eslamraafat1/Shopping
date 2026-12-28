@@ -4,6 +4,7 @@ import { Linking, Platform, View } from 'react-native';
 import type { Notice, Quiet } from '@/api/types';
 import { api } from '@/lib/api';
 import { num, when } from '@/lib/format';
+import { noticeWords } from '@/lib/labels';
 import { enablePush, noticePath, pushIsOn } from '@/lib/push';
 import { useAction, useApi } from '@/lib/query';
 import { fromClock, toClock } from '@/lib/rtl';
@@ -16,13 +17,6 @@ import { Hx, Tx } from '@/ui/text';
 import { useTheme } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
-const words: Record<string, [string, string, string, string]> = {
-  offer: ['فيه طرد على سكتك', 'شوفه براحتك. لو مش مناسب، سيبه.', 'A parcel fits your trip', 'Look when you like. Skip it if it does not suit you.'], message: ['رسالة جديدة', 'افتحها وردّ لما تفضى.', 'New message', 'Open it and answer when you can.'],
-  verification_verified: ['حسابك اتوثّق', 'تقدر تبدأ من مشوارك الجاي.', 'You are verified', 'You can start with your next trip.'], verification_rejected: ['محتاجين صورة أوضح', 'شوف المطلوب وصوّرها تاني.', 'We need a clearer photo', 'See what is missing and take it again.'],
-  appeal_accepted: ['اعتراضك اتقبل', 'مستواك رجع زي ما كان.', 'Your appeal was accepted', 'Your level is back.'], appeal_declined: ['ردّينا على اعتراضك', 'افتح وشوف السبب.', 'We answered your appeal', 'Open it to see why.'],
-  trust_lowered: ['نقط الثقة بتاعتك قلّت', 'افتح شوف السبب، واعترض لو مش موافق.', 'Your trust points went down', 'See why, and appeal if you disagree.'], plan_ended: ['باقتك خلصت', 'ميزاتها وقفت. تقدر تجددها من الموقع.', 'Your plan has ended', 'Its features have stopped. You can renew on the website.'],
-  seals_issued: ['أختامك اتصرفت', 'هتلاقي أرقامها جاهزة وإنت بتختم.', 'Your seals are issued', 'Their numbers are ready when you seal.'], seals_declined: ['طلب الأختام ماتوافقش عليه', 'كلّم الدعم لو محتاج توضيح.', 'Your seal request was declined', 'Ask support if you need the reason.'],
-};
 export default function Notifications() {
   const { l, t } = useT(), { c } = useTheme(), router = useRouter(), q = useApi<{ items: Notice[] }>('/me/notifications', 60_000), quiet = useApi<Quiet>('/me/notification-preferences'), [on, setOn] = useState<boolean | null>(null), [busy, setBusy] = useState(false), unread = q.data?.items.some((x) => !x.readAt) ?? false;
   useEffect(() => { void pushIsOn().then(setOn); }, []);
@@ -32,7 +26,7 @@ export default function Notifications() {
     <Screen title={t('الإشعارات', 'Notifications')} action={unread ? <Button tone="line" busy={read.isPending} onPress={() => read.mutate()}>{t('شفتها كلها', 'I have seen them all')}</Button> : undefined}>
       {Platform.OS !== 'web' && on === false ? <Panel><Hx w="bold" size={21}>{t('نقولك لما يظهر طرد على سكتك؟', 'Shall we tell you when a parcel fits your trip?')}</Hx><Tx>{t('عروض، ورسايل، ونتيجة التوثيق بس. من غير دعاية، ومن غير صوت، والأسامي والمبالغ مابتظهرش على الشاشة المقفولة.', 'Offers, messages and your verification result only. No advertising, no sound, and no names or amounts on the lock screen.')}</Tx><Button icon="bell" busy={busy} onPress={() => void ask()}>{t('أيوه، قولولي', 'Yes, tell me')}</Button></Panel> : null}
       {!q.data ? (q.error ? <Failed error={q.error} retry={() => void q.refetch()} /> : <Loading />) : q.data.items.length === 0 ? <Empty who="sitB" title={t('كله هادي', 'All quiet')}>{t('أي حاجة تهمك هتلاقيها هنا.', 'Anything that matters will be here.')}</Empty>
-        : <View>{q.data.items.map((x, i) => { const w = words[x.kind] ?? ['تحديث جديد', '', 'An update', '']; return <Press key={x.id} onPress={() => router.push(noticePath(x.kind, x.data))} accessibilityLabel={`${x.readAt ? '' : t('جديد. ', 'New. ')}${l === 'ar' ? w[0] : w[2]}`} style={{ flexDirection: 'row', gap: 14, paddingVertical: 14, borderTopWidth: i ? 2 : 0, borderColor: c.grout }}><View style={{ width: 18, height: 18, borderRadius: 9, marginTop: 6, borderWidth: 4, borderColor: x.readAt ? c.grout : c.ink, backgroundColor: x.readAt ? 'transparent' : c.mango }} /><View style={{ flex: 1 }}><Tx w={x.readAt ? 'medium' : 'bold'} size={17}>{l === 'ar' ? w[0] : w[2]}</Tx><Tx size={15} color={c.inkMuted}>{l === 'ar' ? w[1] : w[3]}</Tx><Tx size={13} color={c.inkMuted}>{when(x.createdAt, l)}</Tx></View><View style={{ alignSelf: 'center' }}><Icon name="arrow" size={18} color={c.inkMuted} /></View></Press>; })}</View>}
+        : <View>{q.data.items.map((x, i) => { const w = noticeWords[x.kind]?.[l] ?? [t('تحديث جديد', 'An update'), '']; return <Press key={x.id} onPress={() => router.push(noticePath(x.kind, x.data))} accessibilityLabel={`${x.readAt ? '' : t('جديد. ', 'New. ')}${w[0]}`} style={{ flexDirection: 'row', gap: 14, paddingVertical: 14, borderTopWidth: i ? 2 : 0, borderColor: c.grout }}><View style={{ width: 18, height: 18, borderRadius: 9, marginTop: 6, borderWidth: 4, borderColor: x.readAt ? c.grout : c.ink, backgroundColor: x.readAt ? 'transparent' : c.mango }} /><View style={{ flex: 1 }}><Tx w={x.readAt ? 'medium' : 'bold'} size={17}>{w[0]}</Tx><Tx size={15} color={c.inkMuted}>{w[1]}</Tx><Tx size={13} color={c.inkMuted}>{when(x.createdAt, l)}</Tx></View><View style={{ alignSelf: 'center' }}><Icon name="arrow" size={18} color={c.inkMuted} /></View></Press>; })}</View>}
       {quiet.data ? <QuietHours key={JSON.stringify(quiet.data)} start={quiet.data} /> : quiet.error ? <Failed error={quiet.error} retry={() => void quiet.refetch()} /> : null}
     </Screen>
   );

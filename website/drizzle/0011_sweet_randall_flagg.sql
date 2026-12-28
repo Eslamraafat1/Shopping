@@ -1,0 +1,1 @@
+ALTER TABLE "commuters" DROP COLUMN "show_photo";
