@@ -6,6 +6,8 @@ import { gzipSync } from 'node:zlib';
 const LIMIT = 200 * 1024, root = '.next/server/app', pages = [], size = new Map();
 const walk = (d) => { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) walk(p); else if (/^.*[\\/](ar|en)([\\/].*)?\.html$/.test(p)) pages.push(p); } };
 walk(root);
+// Vercel moves the finished pages before this runs. The limit is checked in every other build.
+if (!pages.length && process.env.VERCEL) { console.log('Page weight is not measured on Vercel.'); process.exit(0); }
 if (!pages.length) throw new Error('No prerendered pages found. Run `npm run build` first.');
 const weigh = (src) => { if (!size.has(src)) size.set(src, gzipSync(readFileSync(join('.next', src.replace('/_next/', '')))).length); return size.get(src); };
 const rows = pages.map((p) => { const html = readFileSync(p, 'utf8'), src = new Set([...html.matchAll(/<script[^>]*\ssrc="(\/_next\/[^"?]+\.js)[^"]*"([^>]*)>/g)].filter((m) => !/nomodule/i.test(m[0])).map((m) => m[1])); return { page: p.slice(root.length + 1).replaceAll('\\', '/'), kb: [...src].reduce((s, x) => s + weigh(x), 0) }; }).sort((a, b) => b.kb - a.kb);
