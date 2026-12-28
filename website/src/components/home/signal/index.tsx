@@ -31,13 +31,13 @@ export function SignalStation({ l }: { l: Locale }) {
             <li key={word} data-who className="grid grid-cols-[8rem_1fr] items-center gap-x-5 border-t-4 border-on-line pt-6 live:invisible live:static live:block live:border-0 live:p-0">
               <div className="live:hidden"><Hand i={i} className="w-full" /></div>
               <div className="live:contents">
-                <p className="overflow-hidden live:absolute live:inset-x-0 live:top-[13%] live:px-4 md:live:top-[17%] md:live:px-8"><span data-word style={i < 2 ? ({ '--wide': wide[i] } as CSSProperties) : undefined} className={`block font-display font-extrabold leading-[1.35] text-4xl ${i < 2 ? 'live:whitespace-nowrap live:text-[length:min(calc((100vw_-_2rem)/var(--wide)),29vw)] live:leading-[1.25] md:live:text-[length:min(calc((100vw_-_10rem)*0.66/var(--wide)),56svh)]' : 'live:text-[clamp(4rem,min(12vw,21svh),14rem)] live:leading-[1.2] md:live:max-w-[75%]'}`}>{word}</span></p>
+                <p className="overflow-hidden live:absolute live:inset-x-0 live:top-[13%] ltr:max-md:live:top-[19%] live:px-4 md:live:top-[17%] md:live:px-8"><span data-word style={i < 2 ? ({ '--wide': wide[i] } as CSSProperties) : undefined} className={`block font-display font-extrabold leading-[1.35] text-4xl ${i < 2 ? 'live:whitespace-nowrap live:text-[length:min(calc((100vw_-_2rem)/var(--wide)),29vw)] live:leading-[1.25] md:live:text-[length:min(calc((100vw_-_10rem)*0.66/var(--wide)),56svh)]' : 'live:text-[clamp(4rem,min(12vw,21svh),14rem)] live:leading-[1.2] md:live:max-w-[75%]'}`}>{word}</span></p>
                 <p data-line className="mt-2 max-w-md text-lg live:absolute live:mt-0 live:font-semibold max-md:live:inset-x-0 max-md:live:bottom-0 max-md:live:z-10 max-md:live:min-h-28 max-md:live:max-w-none max-md:live:bg-on-line max-md:live:px-4 max-md:live:py-4 max-md:live:text-mango md:live:bottom-14 md:live:start-10 md:live:max-w-md md:live:text-2xl">{line}</p>
               </div>
             </li>
           ))}
         </ol>
-        <div data-one className="absolute hidden live:block bottom-[-4%] end-[-10%] w-[min(92vw,56svh)] md:end-[2%] md:w-[min(60vw,60svh)] lg:w-[min(40vw,72svh)]"><Hand i={0} className="w-full" /><Seat className="absolute start-[48%] top-[58%] w-9 md:w-14" /></div>
+        <div data-one className="absolute hidden live:block bottom-[-4%] end-[-10%] w-[min(92vw,56svh)] md:end-[2%] md:w-[min(60vw,60svh)] lg:w-[min(40vw,72svh)]"><Hand i={0} className="w-full ltr:-scale-x-100" /><Seat className="absolute start-[48%] top-[58%] w-9 md:w-14" /></div>
       </div>
     </Station>
   );
