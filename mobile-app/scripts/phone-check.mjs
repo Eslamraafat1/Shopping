@@ -20,7 +20,7 @@ function nodes() {
   });
 }
 async function find(want, seconds = 40) {
-  for (const end = Date.now() + seconds * 1000; Date.now() < end; await wait(1)) { const f = nodes().find((v) => (typeof want === 'function' ? want(v) : v.text === want || v.desc === want || v.desc.startsWith(`${want}.`))); if (f) return f; }
+  for (const end = Date.now() + seconds * 1000; Date.now() < end; await wait(1)) { const seen = nodes(), later = seen.some((v) => /Launcher|System UI/.test(v.text)) && seen.find((v) => v.text === 'Wait'); if (later) adb('shell', 'input', 'tap', String(Math.round(later.x)), String(Math.round(later.y))); const f = seen.find((v) => (typeof want === 'function' ? want(v) : v.text === want || v.desc === want || v.desc.startsWith(`${want}.`))); if (f) return f; }
   return null;
 }
 async function tap(want, seconds) {
