@@ -1,10 +1,10 @@
 // Opens the installed Android app on an emulator or a connected phone, signs in with the demo accounts and photographs every tab.
-//   node scripts/phone-check.mjs <package> <folder for pictures>      needs adb; clears the app's own data between accounts
+//   node scripts/phone-check.mjs <package> <folder for pictures> [commuter|company|point]      needs adb; clears the app's own data between accounts
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const [pkg, out] = process.argv.slice(2);
+const [pkg, out, only] = process.argv.slice(2);
 if (!pkg || !out) { console.error('Usage: node scripts/phone-check.mjs <package> <folder>'); process.exit(1); }
 mkdirSync(out, { recursive: true });
 const adb = (...a) => spawnSync('adb', a, { maxBuffer: 64 << 20, timeout: 60_000 }), text = (...a) => String(adb(...a).stdout ?? ''), wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
@@ -30,7 +30,7 @@ async function tap(want, seconds) {
 const alive = () => text('shell', 'pidof', pkg).trim() !== '';
 async function step(name, run) {
   try { await run(); if (!alive()) throw new Error('the app closed'); shot(name); say(`ok    ${name}`); return true; }
-  catch (e) { bad++; shot(`FAILED-${name}`); writeFileSync(join(out, `FAILED-${name}.log`), text('logcat', '-d', '-t', '4000', '-v', 'time')); say(`FAIL  ${name}: ${e.message}`); say(`      process: ${text('shell', 'pidof', pkg).trim() || 'none'}`); say(`      seen: ${nodes().map((v) => v.text || v.desc).filter(Boolean).slice(0, 25).join(' | ')}`); return false; }
+  catch (e) { bad++; shot(`FAILED-${name}`); writeFileSync(join(out, `FAILED-${name}.log`), text('logcat', '-d', '-b', 'main,system,crash,events', '-v', 'time')); say(`FAIL  ${name}: ${e.message}`); say(`      process: ${text('shell', 'pidof', pkg).trim() || 'none'}`); say(`      seen: ${nodes().map((v) => v.text || v.desc).filter(Boolean).slice(0, 25).join(' | ')}`); return false; }
 }
 const open = () => adb('shell', 'monkey', '-p', pkg, '-c', 'android.intent.category.LAUNCHER', '1');
 async function type(label, value) { await tap((v) => v.kind.includes('EditText') && (v.desc.startsWith(label) || v.text.startsWith(label))); adb('shell', 'input', 'text', value); await wait(1); }
@@ -39,10 +39,11 @@ const accounts = [
   ['commuter', ['النهارده', 'مشاويري', 'أسبوعي', 'فلوسي', 'أكتر']],
   ['company', ['دلوقتي', 'الشحنات', 'شبكتي', 'المحفظة', 'أكتر']],
   ['point', ['الكاونتر', 'الرف', 'الكاش', 'أكتر']],
-];
-adb('logcat', '-c');
+].filter(([who]) => !only || who === only);
+if (!accounts.length) { console.error(`No such account: ${only}`); process.exit(1); }
 for (const [who, tabs] of accounts) {
-  adb('shell', 'pm', 'clear', pkg); open(); const from = Date.now();
+  // Stop it first: clearing the data of a running app also kills the copy that is opened right after.
+  adb('shell', 'am', 'force-stop', pkg); adb('shell', 'pm', 'clear', pkg); await wait(2); adb('logcat', '-c'); open(); const from = Date.now();
   if (!(await step(`${who}-first-open`, async () => { if (!(await find('عدّي', 90))) throw new Error('the first screen did not appear'); say(`      first screen after ${((Date.now() - from) / 1000).toFixed(1)}s`); }))) continue;
   if (who === 'commuter') for (const k of [2, 3]) await step(`onboarding-${k}`, () => tap('اللي بعده'));
   await step(`${who}-welcome`, async () => { await tap('عدّي'); if (!(await find('عندي حساب'))) throw new Error('no welcome'); });
@@ -52,7 +53,7 @@ for (const [who, tabs] of accounts) {
   }))) continue;
   for (const [i, tab] of tabs.entries()) await step(`${who}-tab-${i + 1}`, async () => { await tap(tab); await wait(4); if (nodes().some((v) => v.text.includes('حاجة وقعت منّنا'))) throw new Error('the error screen'); });
 }
-await step('reopen-signed-in', async () => { adb('shell', 'am', 'force-stop', pkg); open(); if (!(await find('الرف', 45))) throw new Error('did not stay signed in'); await wait(3); });
+await step('reopen-signed-in', async () => { adb('shell', 'am', 'force-stop', pkg); open(); if (!(await find(accounts.at(-1)[1][1], 45))) throw new Error('did not stay signed in'); await wait(3); });
 await step('reopen-without-signal', async () => { adb('shell', 'cmd', 'connectivity', 'airplane-mode', 'enable'); await wait(3); adb('shell', 'am', 'force-stop', pkg); open(); await wait(15); });
 adb('shell', 'cmd', 'connectivity', 'airplane-mode', 'disable');
 const lines = text('logcat', '-d', '-b', 'crash,main', '-v', 'brief').split('\n'), errors = lines.filter((x) => /FATAL EXCEPTION|Fatal signal|ReactNativeJS.*error|^E\/ReactNative/i.test(x));

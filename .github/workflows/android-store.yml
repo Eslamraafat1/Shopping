@@ -12,7 +12,7 @@ on:
     branches: [main]
     paths: ['.github/workflows/android-store.yml']
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: android-store
   cancel-in-progress: true
@@ -67,3 +67,12 @@ jobs:
           name: belmarra-store-unsigned
           path: ${{ runner.temp }}/out/belmarra-store.aab
           retention-days: 30
+      - name: Put it on the trial release, still unsigned
+        if: ${{ !inputs.address || inputs.address == 'https://belmarra.vercel.app' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp "$RUNNER_TEMP/out/belmarra-store.aab" "$RUNNER_TEMP/belmarra-store-unsigned.aab"; cd "$RUNNER_TEMP"
+          gh release download android-test -R "$GITHUB_REPOSITORY" -p belmarra-test.apk
+          sha256sum belmarra-test.apk belmarra-store-unsigned.aab | tee SHA256.txt
+          gh release upload android-test belmarra-store-unsigned.aab SHA256.txt --clobber -R "$GITHUB_REPOSITORY"

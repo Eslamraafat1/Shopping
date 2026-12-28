@@ -1,10 +1,10 @@
-# After each trial build: installs it on an emulator, signs in with the demo accounts and photographs every tab.
-# The pictures show demo data only. They go to the trial release as phone-check.zip.
+# After each build: installs it on emulators, signs in with the demo accounts and photographs every tab.
+# The pictures show demo data only. They go to the trial release as phone-check-<part>.zip.
 name: Android phone check
 on:
   workflow_dispatch:
   workflow_run:
-    workflows: [Android test app]
+    workflows: [Android test app, Android store bundle]
     types: [completed]
   push:
     branches: [main]
@@ -17,8 +17,12 @@ concurrency:
 jobs:
   phone:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [trial-opens, trial-commuter, trial-company, trial-point, store]
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -29,8 +33,9 @@ jobs:
           java-version: 17
       - name: Fetch the built files
         run: |
-          gh release download android-test -R "$GITHUB_REPOSITORY" -p 'belmarra-*' -D "$RUNNER_TEMP"
           cd "$RUNNER_TEMP"
+          if [ "${{ matrix.part }}" != store ]; then gh release download android-test -R "$GITHUB_REPOSITORY" -p belmarra-test.apk; exit; fi
+          gh release download android-test -R "$GITHUB_REPOSITORY" -p belmarra-store-unsigned.aab
           curl -sfL -o bundletool.jar https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar
           echo "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  bundletool.jar" | sha256sum -c -
           keytool -genkeypair -keystore throwaway.jks -alias t -keyalg RSA -keysize 2048 -validity 30 -dname CN=Test -storepass throwaway -keypass throwaway
@@ -48,8 +53,8 @@ jobs:
           profile: pixel_6
           ram-size: 4096M
           disable-animations: true
-          script: bash mobile-app/scripts/phone-check.sh
+          script: bash mobile-app/scripts/phone-check.sh ${{ matrix.part }}
       - name: Publish the pictures
         if: always()
         run: |
-          cd "$RUNNER_TEMP" && [ -d shots ] && zip -qr phone-check.zip shots && gh release upload android-test phone-check.zip --clobber -R "$GITHUB_REPOSITORY"
+          cd "$RUNNER_TEMP" && [ -d shots ] && zip -qr phone-check-${{ matrix.part }}.zip shots && gh release upload android-test phone-check-${{ matrix.part }}.zip --clobber -R "$GITHUB_REPOSITORY"
