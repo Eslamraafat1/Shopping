@@ -6,18 +6,18 @@
 - [x] Folder, BRIEF.md, stop hook, CLAUDE.md, caches on D:, git init, first commit
 - [x] Name check across app stores and the web, recorded in DECISIONS.md
 - [x] Website scaffold: Next.js, strict TypeScript, Tailwind, ESLint, lockfile
-- [ ] Mobile scaffold: Expo SDK 58, Expo Router, strict TypeScript, lockfile
-- [ ] Brand config `brand.ts` and mirror to the app
-- [ ] Contract folder, copy script and drift check
+- [x] Mobile scaffold: Expo SDK 58, Expo Router, strict TypeScript, lockfile
+- [x] Brand config `brand.ts` and mirror to the app
+- [x] Contract folder, copy script and drift check
 - [x] Design tokens, day and night, with automated AA contrast check
 - [x] Fonts: Changa, Vazirmatn, Rakkas self-hosted, Arabic coverage and licence checked
-- [ ] Logo SVG, Arabic and Latin wordmarks, legible at 16px
-- [ ] Favicons and web app icons
+- [x] Logo SVG, Arabic and Latin wordmarks, legible at 16px
+- [x] Favicons and web app icons
 - [ ] Animated logo loader
 - [x] Custom SVG icon set (line and dot)
-- [ ] Initial JS budget check in the build
-- [ ] next-intl /ar and /en routing with missing-key check
-- [ ] Theme system with no flash on load
+- [x] Initial JS budget check in the build
+- [x] next-intl /ar and /en routing with missing-key check
+- [x] Theme system with no flash on load
 
 ## 2. Backend
 - [x] Drizzle schema: people, identity, trust
@@ -28,12 +28,12 @@
 - [x] Drizzle schema: ledger, COD, payouts, payments, invoices
 - [x] Drizzle schema: incidents, claims, disputes, ratings, messages, notifications
 - [x] Drizzle schema: API keys, webhooks, leads, testimonials, audit
-- [ ] PGlite fallback and Postgres driver, single instance per process
+- [x] PGlite fallback and Postgres driver, single instance per process
 - [x] Migrations
 - [x] Seed: deterministic demo data, refuses production
 - [x] Better Auth: email and password
 - [x] Better Auth: phone OTP, hashed, expiring, rate limited, dev driver refuses production
-- [ ] Better Auth: Expo integration
+- [x] Better Auth: Expo integration
 - [x] Roles and ownership authorisation layer
 - [x] Engine: money and rounding
 - [x] Engine: trip matching with reasons
@@ -69,7 +69,7 @@
 - [x] API: CSV import with row errors
 - [x] API: admin
 - [x] OpenAPI document at /api/docs
-- [ ] Live updates: SSE with polling fallback, LISTEN/NOTIFY on Postgres
+- [x] Live updates: SSE with polling fallback, LISTEN/NOTIFY on Postgres
 - [ ] Job endpoints with secret and local runner
 - [ ] Security headers, CSP, rate limits, private uploads, audit log
 - [x] Adapter: Paymob
@@ -94,30 +94,30 @@
 
 ## 4. Imagery (40+ originals, all viewed)
 - [x] Render pipeline `generate-images.ts` with manifest, AR/EN alt, AVIF and WebP, blur
-- [ ] API image provider path behind an explicit setting
+- [x] API image provider path behind an explicit setting
 - [x] Image group: hero still, day and night
 - [x] Image group: eight industries
 - [x] Image group: audience pages
 - [x] Image group: articles
 - [x] Image group: line types and points
 - [x] Image group: app store art
-- [ ] Image group: OG images with joined Arabic
+- [x] Image group: OG images with joined Arabic
 
 ## 5. Marketing shell
-- [ ] Header and full-screen network-map menu
+- [x] Header and full-screen network-map menu
 - [x] Docked line strip with rolling percentage and station menu
-- [ ] Footer: back of a microbus with changeable phrase
+- [x] Footer: back of a microbus with changeable phrase
 - [x] Theme switch: passing train
-- [ ] Language switch keeps the page
-- [ ] Ctrl/Cmd+K palette
+- [x] Language switch keeps the page
+- [x] Ctrl/Cmd+K palette
 - [ ] Page transitions: sliding doors
 - [x] Contextual cursor on fine pointers
 - [ ] WhatsApp button
 - [x] Cookie preferences
-- [ ] Newsletter
+- [x] Newsletter
 - [ ] Toasts, skeletons, empty and error states
-- [ ] Motion toggle and designed reduced-motion versions
-- [ ] Station sound toggle, off by default
+- [x] Motion toggle and designed reduced-motion versions
+- [x] Station sound toggle, off by default
 - [ ] PWA manifest, service worker, offline page
 - [ ] Lenis on first wheel event, synced to GSAP
 
@@ -265,7 +265,7 @@
 - [ ] App commuter: safety centre
 - [ ] App commuter: verification capture
 - [ ] App commuter: weekly map
-- [ ] App: offline queue with idempotency and visible state
+- [x] App: offline queue with idempotency and visible state
 - [ ] App: two-phone handover line
 - [ ] App company: new shipment
 - [ ] App company: shipments and live status
@@ -273,31 +273,31 @@
 - [ ] App company: COD wallet, scan, alerts
 - [ ] App point: receive, shelf, hand over
 - [ ] App recipient: track, choose, code, confirm, report
-- [ ] App: app.config.ts and eas.json
-- [ ] App: store texts, privacy answers, review notes
+- [x] App: app.config.ts and eas.json
+- [x] App: store texts, privacy answers, review notes
 - [ ] App: store screenshots and feature graphic
 - [ ] App: expo-doctor, type check, tests, export both platforms, prebuild in a copy
 - [ ] App: Android APK and AAB build
 - [ ] App: iOS build
 
 ## 13. SEO, GEO, speed
-- [ ] Metadata, canonical and hreflang on every page
-- [ ] Sitemap, robots, breadcrumbs, internal links
-- [ ] JSON-LD matching visible content
-- [ ] llms.txt and Markdown versions of key pages
-- [ ] Answer-first openings on key pages
+- [x] Metadata, canonical and hreflang on every page
+- [x] Sitemap, robots, breadcrumbs, internal links
+- [x] JSON-LD matching visible content
+- [x] llms.txt and Markdown versions of key pages
+- [x] Answer-first openings on key pages
 - [ ] Lighthouse mobile: Home
 - [ ] Lighthouse mobile: Brands
 - [ ] Lighthouse mobile: Pricing
 - [ ] Lighthouse mobile: article
-- [ ] Initial marketing JS at or below 200KB gzipped
+- [x] Initial marketing JS at or below 200KB gzipped
 - [ ] Scroll scene frame rate, normal and 4x throttled
 
 ## 14. Quality gates
 - [ ] Type check, lint and production build: website
-- [ ] Type check and lint: mobile
-- [ ] Unit tests: all engines, DST, state machine, ledger
-- [ ] Integration tests: tenancy, roles, race, idempotency, OTP limits, trip privacy, refused parcel
+- [x] Type check and lint: mobile
+- [x] Unit tests: all engines, DST, state machine, ledger
+- [x] Integration tests: tenancy, roles, race, idempotency, OTP limits, trip privacy, refused parcel
 - [x] E2E: company to payout, Arabic
 - [x] E2E: company to payout, English
 - [x] E2E: two-leg relay
@@ -308,7 +308,7 @@
 - [ ] E2E: contact form, theme, language, keyboard navigation
 - [ ] axe: no serious issues
 - [ ] No broken internal links
-- [ ] No missing translation keys
+- [x] No missing translation keys
 - [ ] No horizontal overflow at 360px
 - [ ] No console errors or hydration warnings on any route
 - [ ] Screenshot review: marketing, 4 widths, 2 languages, 2 themes
@@ -318,7 +318,7 @@
 
 ## 15. Finish
 - [ ] Dockerfile and compose file
-- [ ] .env.example files with every variable explained
+- [x] .env.example files with every variable explained
 - [ ] HANDOVER.md, Arabic then English
 - [ ] Fresh clone works from HANDOVER.md alone
 - [ ] Final audit of the brief, repeated until nothing is added

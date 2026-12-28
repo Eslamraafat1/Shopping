@@ -4,7 +4,9 @@ import { eq, inArray } from 'drizzle-orm';
 import { openDatabase, type Database } from '../../src/db/client';
 import { seedConfiguration, seedDemo } from '../../src/db/seed';
 import * as t from '../../src/db/schema';
+import { accounts, balanced } from '../../src/engines/ledger';
 import { createAuth } from '../../src/server/auth';
+import { post } from '../../src/server/ledger';
 import { planTripInstances } from '../../src/server/trips';
 import { password, worlds } from './worlds';
 
@@ -27,6 +29,9 @@ async function main(): Promise<void> {
     await db.insert(t.companies).values({ id: `co-${w.id}`, kind: w.carrier ? 'carrier' : 'brand', name: `Shop ${w.id}`, slug: `shop-${w.id}`, status: 'verified', industry: 'fashion' });
     await db.insert(t.companyMembers).values({ companyId: `co-${w.id}`, userId: sender, role: w.carrier ? 'carrier_manager' : 'owner' });
     await db.insert(t.companyBranding).values({ companyId: `co-${w.id}`, displayName: `Shop ${w.id}`, color: '#1FA9D6' });
+    // A parcel with no cash to collect is paid from the wallet; `ar` and `en` start empty and pay from their own cash.
+    if (w.id !== 'ar' && w.id !== 'en') await db.transaction((tx) => post(tx, balanced({ key: `e2e-topup:${w.id}`, kind: 'payment_top_up', currency: 'EGP', lines: [{ account: accounts.bank, amount: 100_000 }, { account: accounts.companyPayable(`co-${w.id}`), amount: -100_000 }] })));
+    if (w.carrier) await db.insert(t.subscriptions).values({ companyId: `co-${w.id}`, planId: 'capacity', status: 'active' });
     if (w.carrier) await db.insert(t.carrierCompanies).values({ companyId: `co-${w.id}`, serviceAreaIds: [w.id] });
     await db.insert(t.seals).values(Array.from({ length: 20 }, (_, n) => ({ number: `E${i}-${1000 + n}`, companyId: `co-${w.id}` })));
     for (const r of w.riders) {
