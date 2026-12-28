@@ -322,7 +322,7 @@
 - [x] HANDOVER.md, Arabic then English
 - [x] Fresh clone works from HANDOVER.md alone
 - [x] Final audit of the brief, repeated until nothing is added
-- [ ] Temporary files removed and no secrets committed
+- [x] Temporary files removed and no secrets committed
 
 ## Gaps found while writing the help pages
 - [x] A commuter can back out of an accepted parcel from the web and the app
