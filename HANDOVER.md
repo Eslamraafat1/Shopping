@@ -119,7 +119,7 @@ npx tsx ../mobile-app/scripts/local-server.mts
    ```
 
    كرّر الأمر ده بعد أي تحديث فيه ملفات جديدة في `drizzle`.
-6. انشر. `vercel.json` فيه مواعيد المهام الدورية. منها مهام كل دقيقة، ودي محتاجة باقة Vercel بتسمح بكده. لو باقتك مابتسمحش، شيل `crons` وخلي أي خدمة مواعيد تنادي نفس العناوين بـ `Authorization: Bearer CRON_SECRET`.
+6. انشر. المهام الدورية (المطابقة، الإشعارات، الفواتير) مواعيدها في `website/vercel.crons.json`، ومنها مهام كل دقيقة محتاجة باقة Vercel Pro. لو معاك الباقة، انقل `crons` لملف `vercel.json`. لو لأ، خلي أي خدمة مواعيد تنادي نفس العناوين بـ `Authorization: Bearer CRON_SECRET`. من غير المهام دي الموقع بيفتح، بس المطابقة التلقائية والإشعارات بتقف.
 
 ### الطريقة ب: سيرفر خاص بـ Docker
 
@@ -406,7 +406,7 @@ Every variable is explained in `website/.env.example`. Four are required in prod
    ```
 
    Repeat this after any update that adds files to `drizzle`.
-6. Deploy. `vercel.json` holds the timed jobs. Some run every minute, which needs a Vercel plan that allows it. If yours does not, remove `crons` and let any scheduler call the same addresses with `Authorization: Bearer CRON_SECRET`.
+6. Deploy. The timed jobs (matching, notifications, invoices) are listed in `website/vercel.crons.json`. Some run every minute, which needs Vercel Pro. If you have it, move `crons` into `vercel.json`. If not, let any scheduler call the same addresses with `Authorization: Bearer CRON_SECRET`. Without them the site opens, but automatic matching and notifications stop.
 
 ### Option B: your own server with Docker
 

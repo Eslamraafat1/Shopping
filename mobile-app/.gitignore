@@ -17,3 +17,4 @@ GoogleService-Info.plist
 .env.*
 !.env.example
 public/canvaskit.wasm
+dist-android/

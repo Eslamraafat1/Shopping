@@ -18,6 +18,7 @@
     "doctor": "npx expo-doctor",
     "assets": "node scripts/assets.mjs",
     "export:native": "expo export --platform android --platform ios --output-dir dist",
+    "build:android": "node scripts/build-android.mjs",
     "export:web": "node scripts/skia-web.mjs && expo export --platform web --output-dir dist-web",
     "check": "npm run typecheck && npm run lint && npm run test && npm run contract:check"
   },
