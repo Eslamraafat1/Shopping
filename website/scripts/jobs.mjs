@@ -3,7 +3,7 @@ import './env.mjs';
 const base = process.env.APP_URL ?? 'http://localhost:4310';
 const secret = process.env.CRON_SECRET;
 if (!secret) { console.error('Set CRON_SECRET to the same value the server uses.'); process.exit(1); }
-const names = ['plan-trips', 'expire-offers', 'match', 'webhooks', 'push', 'recipients', 'reliability', 'invoices', 'clean'];
+const names = ['plan-trips', 'expire-offers', 'match', 'webhooks', 'push', 'recipients', 'reliability', 'trust', 'plans', 'invoices', 'clean'];
 async function tick() {
   for (const name of names) {
     try {
