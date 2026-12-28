@@ -1,4 +1,5 @@
 'use client';
+import { brand } from '@/config/brand';
 import { useState } from 'react';
 import { Form } from '@/components/ui/form';
 import { Button, CopyButton, Dialog, Empty, Failed, Loading, Panel, Tag } from '@/components/ui/kit';
@@ -39,7 +40,7 @@ function RulesForm({ start, allowed }: { start: Rules; allowed: boolean }) {
   const { l, t } = useT(), c = useCompany(), [r, set] = useState(start), save = useAction(() => api('PUT', `/companies/${c.id}/settings`, r), t('القواعد اشتغلت على الشحنات الجاية', 'The rules apply to your next parcels'));
   const modes = [['open', t('الشبكة المفتوحة', 'Open network'), t('أي حد موثّق ومشواره مناسب.', 'Anyone verified whose trip fits.')], ['private_then_open', t('شبكتي الأول', 'My network first'), t('ناسك الأول، ولو محدش قدر نفتحها للكل.', 'Your people first, then everyone if nobody can.')], ['private', t('شبكتي بس', 'My network only'), t('محدش برّه شبكتك هيشوفها، حتى لو اتأخرت.', 'Nobody outside sees it, even if it waits longer.')]] as const;
   const minutes = (n: number): string => t(`بعد ${num(n, l)} دقيقة`, `after ${num(n, l)} min`), stage = minutes(STAGE_MIN), whole = r.networkMode === 'private_then_open' ? minutes(r.overflowAfterMin) : stage;
-  const steps = [...(r.ownCouriersFirst ? [{ name: t('مناديبك', 'Your couriers'), wait: '' }] : []), ...(r.networkMode !== 'open' ? [{ name: t('شبكتك', 'Your network'), wait: stage }] : []), ...(r.networkMode !== 'private' ? [{ name: t('شبكة بالمرّة', 'The Belmarra network'), wait: whole }] : [])];
+  const steps = [...(r.ownCouriersFirst ? [{ name: t('مناديبك', 'Your couriers'), wait: '' }] : []), ...(r.networkMode !== 'open' ? [{ name: t('شبكتك', 'Your network'), wait: stage }] : []), ...(r.networkMode !== 'private' ? [{ name: t(`شبكة ${brand.name.ar}`, `The ${brand.name.en} network`), wait: whole }] : [])];
   return (
     <>
       <PageHead title={t('مين يشيلها الأول؟', 'Who carries first?')} lead={t('إنت اللي بتقرر الترتيب، وإحنا بنغطّي الباقي باسمك.', 'You set the order; we cover the rest under your name.')} />

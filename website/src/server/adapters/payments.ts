@@ -1,3 +1,4 @@
+import { brand } from '@/config/brand';
 import { createHmac } from 'node:crypto';
 import { z } from 'zod';
 import { safeEqual } from '../crypto';
@@ -25,7 +26,7 @@ const paymob: PaymentProvider = {
     const base = process.env.PAYMOB_API_BASE ?? 'https://accept.paymob.com';
     const [first, ...rest] = c.name.split(' ');
     const r = z.object({ id: z.string(), client_secret: z.string() }).parse(await call('Paymob', `${base}/v1/intention/`, { method: 'POST', headers: { authorization: `Token ${secret}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ amount: c.amount, currency: c.currency, payment_methods: integrations!.split(',').map((x) => (/^\d+$/.test(x.trim()) ? Number(x) : x.trim())), items: [{ name: 'Belmarra', amount: c.amount, quantity: 1 }],
+      body: JSON.stringify({ amount: c.amount, currency: c.currency, payment_methods: integrations!.split(',').map((x) => (/^\d+$/.test(x.trim()) ? Number(x) : x.trim())), items: [{ name: `${brand.name.en}`, amount: c.amount, quantity: 1 }],
         billing_data: { first_name: first || 'NA', last_name: rest.join(' ') || 'NA', email: c.email, phone_number: c.phone ?? 'NA' }, special_reference: c.id, notification_url: c.callbackUrl, redirection_url: c.returnUrl }) }));
     const checkout = process.env.PAYMOB_CHECKOUT_BASE ?? 'https://eg.checkout.paymob.com';
     return { url: `${checkout}/?${new URLSearchParams({ publicKey: publicKey!, clientSecret: r.client_secret })}`, providerRef: null };

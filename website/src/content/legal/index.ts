@@ -1,3 +1,4 @@
+import { brand } from '@/config/brand';
 import type { LegalPage } from '../types';
 
 const updated = '2026-12-25';
@@ -13,8 +14,8 @@ export const legalPages: LegalPage[] = [
   {
     slug: 'terms',
     updated,
-    ar: { title: 'الشروط العامة', description: 'القواعد التي تسري على كل من يستخدم موقع بالمرّة وتطبيقها.' },
-    en: { title: 'General terms', description: 'The rules for everyone who uses the Belmarra website and app.' },
+    ar: { title: 'الشروط العامة', description: `القواعد التي تسري على كل من يستخدم موقع ${brand.name.ar} وتطبيقها.` },
+    en: { title: 'General terms', description: `The rules for everyone who uses the ${brand.name.en} website and app.` },
     load: { ar: () => import('./terms.ar.mdx'), en: () => import('./terms.en.mdx') },
   },
   {
@@ -27,15 +28,15 @@ export const legalPages: LegalPage[] = [
   {
     slug: 'company-terms',
     updated,
-    ar: { title: 'شروط الشركات', description: 'الأسعار والتحصيل والمرتجعات والتزامات من يرسل طرودًا عبر بالمرّة.' },
+    ar: { title: 'شروط الشركات', description: `الأسعار والتحصيل والمرتجعات والتزامات من يرسل طرودًا عبر ${brand.name.ar}.` },
     en: { title: 'Company terms', description: 'Prices, cash collection, returns and duties for companies that send parcels.' },
     load: { ar: () => import('./company-terms.ar.mdx'), en: () => import('./company-terms.en.mdx') },
   },
   {
     slug: 'prohibited',
     updated,
-    ar: { title: 'الأصناف الممنوعة', description: 'ما لا يُنقل عبر بالمرّة، وما تفعله إذا شككت في طرد.' },
-    en: { title: 'Prohibited items', description: 'What cannot travel through Belmarra, and what to do if you suspect a parcel.' },
+    ar: { title: 'الأصناف الممنوعة', description: `ما لا يُنقل عبر ${brand.name.ar}، وما تفعله إذا شككت في طرد.` },
+    en: { title: 'Prohibited items', description: `What cannot travel through ${brand.name.en}, and what to do if you suspect a parcel.` },
     load: { ar: () => import('./prohibited.ar.mdx'), en: () => import('./prohibited.en.mdx') },
   },
   {

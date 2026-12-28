@@ -11,16 +11,16 @@ const pages = ['/track', '/ar/track', '/en/track', '/shared', '/ar/shared', '/en
 
 /** Words of the permission questions live in locales/; these English ones are the fallback. */
 const why = {
-  camera: 'Belmarra uses the camera to read the code on a parcel or on another phone, and to photograph a seal or your documents when you choose to.',
-  photos: 'Belmarra opens the photo you choose, of a seal, a problem or a document. It sees no other photo.',
-  location: 'Belmarra uses your place once, when you ask, to find the station nearest to you. It is not saved or sent.',
+  camera: `${brand.name.en} uses the camera to read the code on a parcel or on another phone, and to photograph a seal or your documents when you choose to.`,
+  photos: `${brand.name.en} opens the photo you choose, of a seal, a problem or a document. It sees no other photo.`,
+  location: `${brand.name.en} uses your place once, when you ask, to find the station nearest to you. It is not saved or sent.`,
 };
 
 /** The development launcher asks for the local network. The store app never uses it, so it must not ask. */
 const withoutDevelopmentAsks = (c: ExpoConfig): ExpoConfig => withInfoPlist(c, (x) => { if (!dev) for (const k of ['NSLocalNetworkUsageDescription', 'NSBonjourServices']) delete x.modResults[k]; return x; });
 
 const config: ExpoConfig = {
-  name: dev ? 'Belmarra dev' : brand.name.en,
+  name: dev ? `${brand.name.en} dev` : brand.name.en,
   slug: brand.appScheme,
   version: '1.0.0',
   scheme: brand.appScheme,

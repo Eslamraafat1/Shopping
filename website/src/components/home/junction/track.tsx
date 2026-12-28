@@ -1,3 +1,4 @@
+import { brand } from '@/config/brand';
 import type { ReactNode, Ref } from 'react';
 import type { Locale } from '@/config/brand';
 import { tFor } from '@/lib/pair';
@@ -11,7 +12,7 @@ export const hues = ['var(--mango)', 'var(--sky)', 'var(--aubergine)', '#fff'];
 export function Track({ l, thrown, board = wide, className = '', dots, children }: { l: Locale; thrown: boolean; board?: typeof wide | typeof tall; className?: string; dots?: Ref<SVGGElement>; children?: ReactNode }) {
   const t = tFor(l), [w, h] = board.box, [x, y] = board.turn;
   return (
-    <div className={`relative ${className}`}><svg viewBox={`0 0 ${w} ${h}`} className="w-full rtl:-scale-x-100" fill="none" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label={thrown ? t('الطرود اتوزعت على أربع خطوط من بالمرّة', 'Parcels spread over four Belmarra lines') : t('خط واحد زحمة وطرود واقفة ورا بعض', 'One crowded line with parcels queueing')}>
+    <div className={`relative ${className}`}><svg viewBox={`0 0 ${w} ${h}`} className="w-full rtl:-scale-x-100" fill="none" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label={thrown ? t(`الطرود اتوزعت على أربع خطوط من ${brand.name.ar}`, `Parcels spread over four ${brand.name.en} lines`) : t('خط واحد زحمة وطرود واقفة ورا بعض', 'One crowded line with parcels queueing')}>
       {board.full.map((d, i) => <path key={i} d={d} stroke="var(--on-line)" strokeWidth="6" strokeDasharray="2 16" />)}
       {board.full.map((d, i) => <path key={d} d={d} pathLength="1" stroke={hues[i]} strokeWidth="22" strokeDasharray="1" className="transition-[stroke-dashoffset] duration-1000 ease-out" style={{ strokeDashoffset: thrown ? 0 : 0.985, transitionDelay: `${i * 90}ms` }} />)}
       <path d={`${board.trunk}`} stroke="var(--on-line)" strokeWidth="26" /><path d={board.own} stroke="var(--on-line)" strokeWidth="26" />

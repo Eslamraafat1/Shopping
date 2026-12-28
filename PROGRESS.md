@@ -356,3 +356,6 @@
 - [x] Web portals have a notifications inbox
 - [x] A finished shipment can be rated from the web
 - [x] Optional commuter photo: shown to the company carrying with them, only if they agree
+- [ ] Testimonials added in admin appear on the site, and nothing shows without them
+- [ ] Sign-in, tracking and offline pages are part of the automatic page check
+- [ ] Changing the name in brand.ts changes it everywhere, proved by building with another name

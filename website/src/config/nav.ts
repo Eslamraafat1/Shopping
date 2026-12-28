@@ -1,3 +1,4 @@
+import { brand } from '@/config/brand';
 import type { Locale } from './brand';
 
 export type LineColour = 'aubergine' | 'mango' | 'sky' | 'pistachio';
@@ -12,7 +13,7 @@ export const navLines: NavLine[] = [
     { path: '/brands', ar: 'شبكة شحن باسمك', en: 'Your own network' }, { path: '/same-day', ar: 'توصيل نفس اليوم', en: 'Same-day' }, { path: '/pricing', ar: 'الأسعار', en: 'Pricing' }, { path: '/enterprise', ar: 'الشركات الكبيرة', en: 'Enterprise' }, { path: '/developers', ar: 'المطوّرين', en: 'Developers' }] },
   { colour: 'pistachio', ar: 'شركات الشحن', en: 'Shipping companies', stops: [
     { path: '/shipping-companies', ar: 'سعة زيادة وقت الزحمة', en: 'Extra capacity' }, { path: '/lines', ar: 'الخطوط', en: 'Lines' }, { path: '/points', ar: 'النقط والمحلات', en: 'Points and shops' }, { path: '/platform', ar: 'المنصة', en: 'The platform' }] },
-  { colour: 'aubergine', ar: 'بالمرّة', en: 'Belmarra', stops: [
+  { colour: 'aubergine', ar: brand.name.ar, en: brand.name.en, stops: [
     { path: '/how-it-works', ar: 'بيشتغل إزاي', en: 'How it works' }, { path: '/about', ar: 'الفكرة', en: 'The idea' }, { path: '/blog', ar: 'الجرنال', en: 'Journal' }, { path: '/help', ar: 'المساعدة', en: 'Help' }, { path: '/contact', ar: 'كلّمنا', en: 'Contact' }, { path: '/track', ar: 'تتبّع طرد', en: 'Track a parcel' }] },
 ];
 export const legalStops: Stop[] = [

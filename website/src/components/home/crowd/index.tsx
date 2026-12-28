@@ -1,3 +1,4 @@
+import { brand } from '@/config/brand';
 import type { Locale } from '@/config/brand';
 import { tFor } from '@/lib/pair';
 import { Pic } from '@/components/ui/pic';
@@ -24,7 +25,7 @@ export function CrowdStation({ l }: { l: Locale }) {
         </div>
         <div data-sign className="relative z-10 bg-bg px-4 pt-5 pb-6 md:absolute md:bottom-0 md:start-0 md:w-[min(60rem,78%)] md:rounded-se-[2.5rem] md:px-10 md:pt-9 md:pb-10 [[data-motion=on]_&]:absolute [[data-motion=on]_&]:inset-x-0 [[data-motion=on]_&]:bottom-0 md:[[data-motion=on]_&]:end-auto">
           <h1 id="crowd-title" className="font-extrabold leading-[1.16] text-[clamp(2.7rem,min(8.4vw,13.5svh),7.4rem)]">{t('إنت رايح رايح.', "You're going anyway.")}<br />{t('خد دي بالمرّة.', 'Take this along.')}</h1>
-          <p className="mt-3 max-w-2xl text-lg text-ink-muted md:mt-5 md:text-xl">{t('كل يوم آلاف الناس رايحة نفس الأماكن اللي طرود الشركات رايحة لها. بالمرّة بتوصّل الاتنين ببعض: المشوار موجود أصلًا، وإحنا بنضيف عليه طرد.', 'Every day thousands of people travel to the very places parcels need to go. Belmarra connects the two: the trip is already happening, we only add a parcel to it.')}</p>
+          <p className="mt-3 max-w-2xl text-lg text-ink-muted md:mt-5 md:text-xl">{t(`كل يوم آلاف الناس رايحة نفس الأماكن اللي طرود الشركات رايحة لها. ${brand.name.ar} بتوصّل الاتنين ببعض: المشوار موجود أصلًا، وإحنا بنضيف عليه طرد.`, `Every day thousands of people travel to the very places parcels need to go. ${brand.name.en} connects the two: the trip is already happening, we only add a parcel to it.`)}</p>
           <div className="mt-5 flex flex-wrap items-center gap-x-7 gap-y-2 md:mt-7"><Go href="/sign-in?join=commuter" l={l} big>{t('ضيف مشوارك', 'Add your trip')}</Go><Plain href="/sign-in?join=company" l={l}>{t('ابعت أوردر', 'Send an order')}</Plain></div>
         </div>
         <div className="z-10 grid gap-2 bg-ink px-4 py-8 text-bg md:px-10 calm:md:mt-[calc(100svh-var(--head))] live:contents">

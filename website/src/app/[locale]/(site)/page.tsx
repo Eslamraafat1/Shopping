@@ -22,7 +22,7 @@ import { tFor } from '@/lib/pair';
 import { organization, orgId, pageMeta, siteUrl } from '@/lib/seo';
 
 type Props = { params: Promise<{ locale: Locale }> };
-export async function generateMetadata({ params }: Props): Promise<Metadata> { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/', { title: t('بالمرّة: شحن مع ناس ماشية في نفس السكة', 'Belmarra: deliveries with people already going that way'), description: t('بالمرّة شبكة توصيل من ناس بتتحرك كل يوم. اكسب من مشوارك العادي، أو ابعت أوردراتك باسم براندك مع حد متحقّق منه رايح نفس الاتجاه.', 'Belmarra is a delivery network made of people who travel every day. Earn on your normal trip, or send your orders under your own brand with a verified person going the same way.') }, { absolute: true }); }
+export async function generateMetadata({ params }: Props): Promise<Metadata> { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/', { title: t(`${brand.name.ar}: شحن مع ناس ماشية في نفس السكة`, `${brand.name.en}: deliveries with people already going that way`), description: t(`${brand.name.ar} شبكة توصيل من ناس بتتحرك كل يوم. اكسب من مشوارك العادي، أو ابعت أوردراتك باسم براندك مع حد متحقّق منه رايح نفس الاتجاه.`, `${brand.name.en} is a delivery network made of people who travel every day. Earn on your normal trip, or send your orders under your own brand with a verified person going the same way.`) }, { absolute: true }); }
 export default async function Home({ params }: Props) {
   const l = (await params).locale; setRequestLocale(l);
   return (

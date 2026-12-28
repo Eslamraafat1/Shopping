@@ -1,3 +1,4 @@
+import { brand } from '@/config/brand';
 import { setRequestLocale } from 'next-intl/server';
 import { Go, Plain, To } from '@/components/site/go';
 import { Crumbs, Direct, H2, NextStop, pad, Questions, Sec } from '@/components/pages/base';
@@ -10,7 +11,7 @@ import { tFor } from '@/lib/pair';
 import { pageMeta } from '@/lib/seo';
 import type { PageProps } from '../page-props';
 
-export async function generateMetadata({ params }: PageProps) { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/platform', { title: t('منصة بالمرّة: نظام تشغيل للتوصيل', 'The Belmarra platform: an operating system for delivery'), description: t('لوحة للشركة، تطبيق للراكب، شاشة للمحل، ومحرّك بيطابق ويسعّر ويحسب. جولة في النظام كله.', 'A dashboard for companies, an app for riders, a screen for shops and an engine that matches, prices and settles. A tour of the whole system.') }, { og: 'platform' }); }
+export async function generateMetadata({ params }: PageProps) { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/platform', { title: t(`منصة ${brand.name.ar}: نظام تشغيل للتوصيل`, `The ${brand.name.en} platform: an operating system for delivery`), description: t('لوحة للشركة، تطبيق للراكب، شاشة للمحل، ومحرّك بيطابق ويسعّر ويحسب. جولة في النظام كله.', 'A dashboard for companies, an app for riders, a screen for shops and an engine that matches, prices and settles. A tour of the whole system.') }, { og: 'platform' }); }
 export default async function Page({ params }: PageProps) {
   const l = (await params).locale, t = tFor(l); setRequestLocale(l);
   return (

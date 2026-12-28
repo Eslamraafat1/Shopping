@@ -2,6 +2,7 @@
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Logo, LogoMark } from '@/components/brand/logo';
+import { brand } from '@/config/brand';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { Button, errorText, Field } from '@/components/ui/kit';
 import { LanguageLink, ThemeButton } from '@/components/ui/switches';
@@ -92,7 +93,7 @@ export function SignIn() {
         <LogoMark className="absolute -bottom-[8%] w-[115%] max-w-none -start-[8%]" />
       </section>
       <section className="flex flex-col bg-surface px-5 py-5 md:px-12">
-        <header className="flex items-center justify-between"><a href={`/${l}`} aria-label={t('الصفحة الرئيسية', 'Home')}><Logo locale={l} /></a><span className="flex"><ThemeButton /><LanguageLink /></span></header>
+        <header className="flex items-center justify-between"><a href={`/${l}`} aria-label={`${brand.name[l]}${t('، الرئيسية', ', home')}`}><Logo locale={l} /></a><span className="flex"><ThemeButton /><LanguageLink /></span></header>
         <div className="my-auto grid w-full max-w-md gap-6 py-10">
           <h1 className="text-5xl font-extrabold">{titles[mode]}</h1>
           {draft ? <p className="border-s-8 border-mango bg-bg p-4">{draft.kind === 'trip' ? t('مشوارك محفوظ. كمّل التسجيل وهيتضاف لوحده.', 'Your trip is saved. Finish signing up and it is added for you.') : t(`شبكة «${String(draft.data.name)}» محفوظة. كمّل التسجيل وهتلاقيها جاهزة.`, `The “${String(draft.data.name)}” network is saved. Finish signing up and it is ready.`)}</p> : null}

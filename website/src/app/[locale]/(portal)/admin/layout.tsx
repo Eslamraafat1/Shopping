@@ -1,3 +1,4 @@
+import { brand } from '@/config/brand';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { localeOf, type LocaleParams } from '@/app/document';
@@ -10,5 +11,5 @@ export default async function AdminLayout({ children, params }: LocaleParams & {
   const locale = await localeOf(params), me = await requirePerson(locale, 'admin');
   if (!me.staff) redirect(`/${locale}`);
   const role = me.staff;
-  return <PortalShell items={adminNav.filter((i) => maySee(role, i.who)).map(({ href, ar, en, icon, group }) => ({ href, ar, en, icon, ...(group ? { group } : {}) }))} line="aubergine" who={{ title: locale === 'ar' ? 'إدارة بالمرّة' : 'Belmarra control', sub: `${me.name} · ${roleLabel(role, locale)}` }}>{children}</PortalShell>;
+  return <PortalShell items={adminNav.filter((i) => maySee(role, i.who)).map(({ href, ar, en, icon, group }) => ({ href, ar, en, icon, ...(group ? { group } : {}) }))} line="aubergine" who={{ title: locale === 'ar' ? `إدارة ${brand.name.ar}` : `${brand.name.en} control`, sub: `${me.name} · ${roleLabel(role, locale)}` }}>{children}</PortalShell>;
 }

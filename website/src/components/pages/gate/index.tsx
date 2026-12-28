@@ -1,4 +1,5 @@
 'use client';
+import { brand } from '@/config/brand';
 import { useId, useState, type CSSProperties } from 'react';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
@@ -32,7 +33,7 @@ export function FareGate() {
         </div>
         <div aria-hidden className="relative h-56 md:h-64"><div className="absolute inset-y-0 start-0 w-[38%] border-[9px] border-t-0 border-[#2b0f25] bg-[#e6e1d6]"><i className="absolute inset-x-3 top-7 h-5 rounded-full bg-[#2b0f25]" /><AnimatePresence>{turns && !still ? <m.i key={turns} initial={{ y: -46, opacity: 1 }} animate={{ y: 24, opacity: 0 }} transition={{ duration: 0.42 }} className="absolute inset-x-7 top-4 h-12 border-4 border-[#2b0f25] bg-[#ffa91f]" /> : null}</AnimatePresence></div>
           <m.svg viewBox="-150 -150 300 300" animate={{ rotate: still ? 0 : turns * (l === 'ar' ? 120 : -120) }} transition={{ type: 'spring', stiffness: 130, damping: 14 }} className="absolute start-[16%] top-0 h-64 md:h-72" style={{ aspectRatio: '1' }}>{[90, 210, 330].map((a) => <path key={a} d="M0 0H128" transform={`rotate(${a})`} stroke="#2b0f25" strokeWidth="34" strokeLinecap="round" />)}{[90, 210, 330].map((a) => <path key={`${a}i`} d="M0 0H128" transform={`rotate(${a})`} stroke="#dfe5e6" strokeWidth="17" strokeLinecap="round" />)}<circle r="34" fill="#ffa91f" stroke="#2b0f25" strokeWidth="13" /></m.svg></div>
-        <p className="border-t-[9px] border-[#2b0f25] pt-4 text-lg font-semibold">{t(`منهم ${money(p.commuterPayout, l)} للي شال${shop ? `، و${money(p.pointFee, l)} للمحل` : ''}، و${money(p.platformFee, l)} لبالمرّة.`, `Of that, ${money(p.commuterPayout, l)} goes to the carrier${shop ? `, ${money(p.pointFee, l)} to the shop` : ''} and ${money(p.platformFee, l)} to Belmarra.`)}</p>
+        <p className="border-t-[9px] border-[#2b0f25] pt-4 text-lg font-semibold">{t(`منهم ${money(p.commuterPayout, l)} للي شال${shop ? `، و${money(p.pointFee, l)} للمحل` : ''}، و${money(p.platformFee, l)} ل${brand.name.ar}.`, `Of that, ${money(p.commuterPayout, l)} goes to the carrier${shop ? `, ${money(p.pointFee, l)} to the shop` : ''} and ${money(p.platformFee, l)} to ${brand.name.en}.`)}</p>
       </div>
     </div></Lazy>
   );

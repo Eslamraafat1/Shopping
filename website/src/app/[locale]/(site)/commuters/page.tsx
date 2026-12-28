@@ -1,8 +1,10 @@
+import { brand } from '@/config/brand';
 import { setRequestLocale } from 'next-intl/server';
 import { Go, Plain } from '@/components/site/go';
 import { Crumbs, Direct, H2, NextStop, pad, Questions, Sec } from '@/components/pages/base';
 import { Drive } from '@/components/pages/drive';
 import { Icon, type IconName } from '@/components/ui/icon';
+import { Voices } from '@/components/pages/voices';
 import { Pic } from '@/components/ui/pic';
 import employee from '@/images/employee';
 import free from '@/images/free-hours';
@@ -14,7 +16,7 @@ import { tFor } from '@/lib/pair';
 import { pageMeta } from '@/lib/seo';
 import type { PageProps } from '../page-props';
 
-export async function generateMetadata({ params }: PageProps) { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/commuters', { title: t('اكسب من مشوارك اليومي مع بالمرّة', 'Earn from your daily trip'), description: t('بتركب مترو أو ميكروباص كل يوم؟ خد طرد صغير رايح نفس الاتجاه. من ١٨ سنة، من غير عربية، والرفض ببلاش.', 'On the metro or a microbus every day? Take a small parcel going your way. For people 18 and over, no vehicle needed, and declining is free.') }, { og: 'commuters' }); }
+export async function generateMetadata({ params }: PageProps) { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/commuters', { title: t(`اكسب من مشوارك اليومي مع ${brand.name.ar}`, 'Earn from your daily trip'), description: t('بتركب مترو أو ميكروباص كل يوم؟ خد طرد صغير رايح نفس الاتجاه. من ١٨ سنة، من غير عربية، والرفض ببلاش.', 'On the metro or a microbus every day? Take a small parcel going your way. For people 18 and over, no vehicle needed, and declining is free.') }, { og: 'commuters' }); }
 const pay = (km: number, size: 'S' | 'M' = 'S') => priceShipment(defaultPricing, { size, km, mode: 'route', pointCount: 1, cod: 0 }).commuterPayout;
 /** day, minutes, km, size: an example week, priced by the real pricing engine. */
 const week: { d: number; go: number; back: number; jobs: { at: number; km: number; size: 'S' | 'M' }[] }[] = [{ d: 0, go: 480, back: 960, jobs: [{ at: 480, km: 11, size: 'S' }] }, { d: 1, go: 480, back: 960, jobs: [{ at: 480, km: 9, size: 'S' }, { at: 960, km: 14, size: 'M' }] }, { d: 2, go: 540, back: 900, jobs: [] }, { d: 3, go: 480, back: 960, jobs: [{ at: 960, km: 12, size: 'S' }] }, { d: 4, go: 480, back: 840, jobs: [{ at: 480, km: 16, size: 'M' }, { at: 840, km: 9, size: 'S' }] }];
@@ -65,6 +67,7 @@ export default async function Page({ params }: PageProps) {
         { q: t('لو العميل ماجاش، فلوسي تضيع؟', 'If the customer does not show up, do I lose the fee?'), a: t('لأ. اللي بيشيل طرد بياخد أجرته، حتى لو رجع.', 'No. Whoever carried a parcel is paid for it, even when it goes back.') },
         { q: t('ينفع أشيل كاش؟', 'Will I hold cash?'), a: t('مش في الأول. مستوى ١ مفيش فيه تحصيل خالص. ومن مستوى ٢ بيبقى فيه حد أقصى للكاش اللي معاك، وتورّده في محل شريك.', 'Not at first. Level 1 has no cash at all. From level 2 there is a limit on what you hold, and you deposit it at a partner shop.') },
         { q: t('عليّا ضرايب أو تصاريح؟', 'What about tax and permits?'), a: t('الشروط القانونية للعمل ده بتتحدد في شروط المشاوير قبل الإطلاق. اقراها قبل ما توافق، واسأل لو حاجة مش واضحة.', 'The legal terms for this work are set out in the commuter terms before launch. Read them before you agree, and ask if anything is unclear.') }]} />
+      <Voices />
       <Sec><Pic img={free} l={l} sizes="100vw" className="max-h-[80svh] w-full object-cover" /></Sec>
       <NextStop l={l} title={t('بكرة الصبح إنت راكب راكب.', 'Tomorrow morning you will be on board anyway.')} href="/sign-in?join=commuter" action={t('ضيف مشوارك', 'Add your trip')} next="/earnings" tone="aubergine" />
     </>

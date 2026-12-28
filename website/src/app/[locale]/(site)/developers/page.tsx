@@ -44,7 +44,7 @@ belmarra-delivery: 0d6f…
 }`;
 const verify = `import { createHmac, timingSafeEqual } from 'node:crypto';
 
-export function isFromBelmarra(rawBody, header, secret) {
+export function isGenuine(rawBody, header, secret) {
   const m = /^t=(\\d+),v1=([0-9a-f]{64})$/.exec(header ?? '');
   if (!m || Math.abs(Date.now() - Number(m[1])) > 300_000) return false;
   const mine = createHmac('sha256', secret).update(\`\${m[1]}.\${rawBody}\`).digest();

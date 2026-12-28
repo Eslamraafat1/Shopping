@@ -71,6 +71,7 @@ npx tsx ../mobile-app/scripts/local-server.mts
 2. انقل التغيير للتطبيق: `cd website` وبعدها `npm run contract:sync`.
 3. لو غيّرت الاسم، ارسم صور المشاركة من جديد: شغّل الموقع، وبعدها `npm run og`.
 4. ابني الموقع تاني.
+5. الاسم بيتغير لوحده في الموقع والبوابات والرسايل والصفحات القانونية والتطبيق. تلات حاجات بس بتتغير بالإيد: نصوص المتاجر في `mobile-app/store.config.json` و`mobile-app/store/play.json`، وفقرة معنى الاسم في صفحة «عن بالمرّة»، والجمل اللي فيها كلمة «بالمرّة» بمعناها العادي زي «خد دي بالمرّة».
 
 الألوان: متغيرات في أول `website/src/app/globals.css`، ونسختها في التطبيق في `mobile-app/src/config/tokens.ts`. فيه اختبار بيتأكد إن الكلام مقروء على الألوان، شغّله بعد أي تغيير: `npm test`.
 
@@ -84,8 +85,8 @@ npx tsx ../mobile-app/scripts/local-server.mts
 - **المناطق والخطوط والنقط:** تضيف منطقة أو محطة أو محل.
 - **سياسة الثقة:** إمتى المستوى يزيد أو ينقص، وحد الكاش.
 - **أنظمة الشغل:** على المشوار، عند الطلب، والباقي.
-- **المحتوى:** إعلان فوق الموقع ونصوص متغيرة.
-- **آراء الناس:** أضف رأي حقيقي بموافقة صاحبه. الموقع فاضي منها عن قصد، ومفيهوش آراء ولا أرقام مخترعة.
+- **المحتوى:** إعلان فوق الموقع، ونصوص صفحات الخطوط بالعربي والإنجليزي.
+- **آراء الناس:** أضف رأي حقيقي بموافقة صاحبه، وهيظهر في صفحتي البراندات والماشيين. الموقع فاضي منها عن قصد، ومفيهوش آراء ولا أرقام مخترعة.
 
 السعر بيثبت وقت إنشاء الشحنة، فتغييره مابيأثرش على اللي فات.
 
@@ -357,6 +358,7 @@ All brand facts are in one file, `website/src/config/brand.ts`: name, tagline, d
 2. Copy the change to the app: `cd website`, then `npm run contract:sync`.
 3. If the name changed, redraw the share pictures: start the site, then `npm run og`.
 4. Build the site again.
+5. The name changes by itself on the site, in the portals, messages, legal pages and app. Three things are changed by hand: the store texts in `mobile-app/store.config.json` and `mobile-app/store/play.json`, the paragraph on the about page that explains the name, and Arabic lines that use the word «بالمرّة» in its everyday sense, such as «خد دي بالمرّة».
 
 Colours are variables at the top of `website/src/app/globals.css`, with the app's copy in `mobile-app/src/config/tokens.ts`. A test checks that text stays readable on them; run `npm test` after any change.
 
@@ -370,8 +372,8 @@ In the admin portal:
 - **Areas, lines and points:** add an area, a stop or a shop.
 - **Trust policy:** what raises or lowers a level, and cash limits.
 - **Work modes:** on the way, on demand and the rest.
-- **Content:** a notice at the top of the site and changeable texts.
-- **Testimonials:** add a real one with its owner's consent. The site has none on purpose, and contains no invented reviews or figures.
+- **Content:** a notice at the top of the site, and the texts of the line pages in both languages.
+- **Testimonials:** add a real one with its owner's consent and it shows on the Brands and Commuters pages. The site has none on purpose, and contains no invented reviews or figures.
 
 A price is fixed when a shipment is created, so changing it does not affect earlier ones.
 

@@ -3,6 +3,7 @@ import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Logo } from '@/components/brand/logo';
+import { brand } from '@/config/brand';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { LanguageLink, ThemeButton } from '@/components/ui/switches';
 import { Link, usePathname } from '@/i18n/navigation';
@@ -54,7 +55,7 @@ export function PortalShell({ items, line, who, extra, children }: { items: NavI
       <div className="lg:grid lg:min-h-dvh lg:grid-cols-[17.5rem_minmax(0,1fr)]">
         <aside className="hidden border-e-2 border-grout bg-surface lg:block">
           <div className="sticky top-0 flex h-dvh flex-col gap-5 overflow-y-auto p-4 print:hidden">
-            <a href={`/${l}`} aria-label={t('الموقع', 'Website')}><Logo locale={l} /></a>
+            <a href={`/${l}`} aria-label={`${brand.name[l]}${t('، الموقع', ', website')}`}><Logo locale={l} /></a>
             <div className="rounded-md px-3 py-2 text-on-line" style={{ background: `var(--${line})`, ...(line === 'aubergine' ? { color: 'var(--on-aubergine)' } : {}) }}><p className="truncate font-display text-lg font-bold leading-snug">{who.title}</p><p className="text-sm">{who.sub}</p></div>
             {extra}{nav('side')}{foot}
           </div>

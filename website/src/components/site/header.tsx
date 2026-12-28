@@ -2,6 +2,7 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 import { Logo } from '@/components/brand/logo';
+import { brand } from '@/config/brand';
 import { Icon } from '@/components/ui/icon';
 import { LanguageLink } from '@/components/ui/switches';
 import { usePathname } from '@/i18n/navigation';
@@ -18,7 +19,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 bg-bg">
       <div className="flex h-16 items-center gap-2 border-b-2 border-grout px-4 md:h-[4.5rem] md:gap-4 md:px-10">
-        <To href="/" l={l} aria-label={t('بالمرّة، الرئيسية', 'Belmarra, home')} className="me-auto rounded-md xl:me-8"><Logo locale={l} /></To>
+        <To href="/" l={l} aria-label={`${brand.name[l]}${t('، الرئيسية', ', home')}`} className="me-auto rounded-md xl:me-8"><Logo locale={l} /></To>
         <nav aria-label={t('الرئيسية', 'Main')} className="me-auto hidden items-stretch gap-7 xl:flex">
           {main.map(([href, ar, en, c]) => <To key={href} href={href} l={l} aria-current={path === href ? 'page' : undefined} className="group relative flex h-[4.5rem] items-center font-display text-lg font-semibold">{t(ar, en)}<span aria-hidden className={`absolute inset-x-0 -bottom-0.5 h-1.5 origin-bottom transition-transform ${c} ${path === href ? '' : 'scale-y-[0.34] group-hover:scale-y-100'}`} /></To>)}
         </nav>

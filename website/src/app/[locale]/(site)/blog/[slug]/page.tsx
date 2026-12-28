@@ -23,7 +23,7 @@ export default async function Page({ params }: Props) {
   return (
     <>
       <article>
-        <header className={`${pad} pb-8 pt-6`}><Crumbs l={l} trail={[{ name: t('الجرنال', 'Journal'), path: '/blog' }, { name: a[l].title, path: `/blog/${slug}` }]} /><h1 className="mt-6 max-w-[80rem] text-[clamp(2.4rem,min(6vw,11svh),6.8rem)] font-extrabold leading-[1.2]">{a[l].title}</h1><p className="mt-5 text-lg font-semibold">{t('فريق بالمرّة', 'The Belmarra team')} · <time dateTime={a.date}>{day(a.date, l)}</time> · {t(`${num(a.minutes, l)} دقايق`, `${a.minutes} minutes`)}</p></header>
+        <header className={`${pad} pb-8 pt-6`}><Crumbs l={l} trail={[{ name: t('الجرنال', 'Journal'), path: '/blog' }, { name: a[l].title, path: `/blog/${slug}` }]} /><h1 className="mt-6 max-w-[80rem] text-[clamp(2.4rem,min(6vw,11svh),6.8rem)] font-extrabold leading-[1.2]">{a[l].title}</h1><p className="mt-5 text-lg font-semibold">{t(`فريق ${brand.name.ar}`, `The ${brand.name.en} team`)} · <time dateTime={a.date}>{day(a.date, l)}</time> · {t(`${num(a.minutes, l)} دقايق`, `${a.minutes} minutes`)}</p></header>
         <Pic img={img} l={l} priority sizes="100vw" className="h-[46svh] w-full object-cover md:h-[62svh]" />
         <p className="bg-mango px-4 py-10 font-display text-[clamp(1.5rem,2.7vw,2.7rem)] font-bold leading-[1.55] text-on-line md:px-10 md:py-14 xl:px-16"><span className="block max-w-[74rem]">{a.answer[l]}</span></p>
         <div className={`${pad} grid gap-x-20 gap-y-10 py-14 md:py-20 lg:grid-cols-[19rem_1fr]`}><div className="lg:sticky lg:top-28 lg:max-h-[80svh] lg:self-start lg:overflow-y-auto"><Contents of="text" /></div><div id="text"><Body piece={a} l={l} /></div></div>

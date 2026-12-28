@@ -1,3 +1,4 @@
+import { brand } from '@/config/brand';
 import { setRequestLocale } from 'next-intl/server';
 import { Crumbs, Direct, H2, NextStop, pad, Questions, Sec } from '@/components/pages/base';
 import { Drive } from '@/components/pages/drive';
@@ -13,7 +14,7 @@ import type { PageProps } from '../page-props';
 export async function generateMetadata({ params }: PageProps) { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/earnings', { title: t('احسب مشوارك: ممكن تكسب كام؟', 'Work out what a trip could earn'), description: t('حاسبة أجرة بكل افتراضاتها قدامك: المسافة، الحجم، أيامك، ونسبة المشاوير اللي هيبقى فيها طرد. تقدير، مش وعد بدخل.', 'A fee calculator with every assumption in view: distance, size, your days and the share of trips with a parcel. An estimate, never a promise of income.') }, { og: 'earnings' }); }
 export default async function Page({ params }: PageProps) {
   const l = (await params).locale, t = tFor(l), r = defaultPricing; setRequestLocale(l); const ex = priceShipment(r, { size: 'M', km: 15, mode: 'route', pointCount: 1, cod: 0 });
-  const bars = [[t('إنت', 'You'), ex.commuterPayout, 'bg-mango'], [t('النقطة', 'The point'), ex.pointFee, 'bg-pistachio'], [t('بالمرّة', 'Belmarra'), ex.platformFee, 'bg-[#efa3d2]']] as const;
+  const bars = [[t('إنت', 'You'), ex.commuterPayout, 'bg-mango'], [t('النقطة', 'The point'), ex.pointFee, 'bg-pistachio'], [t(`${brand.name.ar}`, `${brand.name.en}`), ex.platformFee, 'bg-[#efa3d2]']] as const;
   return (
     <>
       <Sec className="bg-pistachio pb-20 pt-6 text-on-line md:pb-32"><div className={pad}><Crumbs l={l} trail={[{ name: t('اشتغل على سكتك', 'Carry on your way'), path: '/commuters' }, { name: t('احسب مشوارك', 'Work out a trip'), path: '/earnings' }]} />

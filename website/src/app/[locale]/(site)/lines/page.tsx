@@ -1,3 +1,4 @@
+import { brand } from '@/config/brand';
 import { connection } from 'next/server';
 import { setRequestLocale } from 'next-intl/server';
 import { To } from '@/components/site/go';
@@ -12,7 +13,7 @@ import { pageMeta } from '@/lib/seo';
 import { modeName, publicLines } from '@/server/network-read';
 import type { PageProps } from '../page-props';
 
-export async function generateMetadata({ params }: PageProps) { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/lines', { title: t('خطوط بالمرّة في القاهرة الكبرى', 'Belmarra lines in Greater Cairo'), description: t('الخطوط اللي بنبدأ بيها، محطاتها ووقت كل واحدة، ومين بيشيل عليها. ولو خطك مش هنا قولّنا.', 'The lines we start with, their stops and timing, and who carries on them. If yours is missing, tell us.') }, { og: 'lines' }); }
+export async function generateMetadata({ params }: PageProps) { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/lines', { title: t(`خطوط ${brand.name.ar} في القاهرة الكبرى`, `${brand.name.en} lines in Greater Cairo`), description: t('الخطوط اللي بنبدأ بيها، محطاتها ووقت كل واحدة، ومين بيشيل عليها. ولو خطك مش هنا قولّنا.', 'The lines we start with, their stops and timing, and who carries on them. If yours is missing, tell us.') }, { og: 'lines' }); }
 export const lineFill = { aubergine: 'bg-[#6a1b52] text-white', mango: 'bg-mango text-on-line', sky: 'bg-sky text-on-line', pistachio: 'bg-pistachio text-on-line' } as const;
 export default async function Page({ params }: PageProps) {
   const l = (await params).locale, t = tFor(l); setRequestLocale(l); await connection(); const all = await publicLines();

@@ -8,7 +8,7 @@ import { tFor } from '@/lib/pair';
 import { pageMeta } from '@/lib/seo';
 import type { PageProps } from '../page-props';
 
-export async function generateMetadata({ params }: PageProps) { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/contact', { title: t('كلّم بالمرّة', 'Contact Belmarra'), description: t('سؤال أو مشكلة أو شغل بين شركتين: ابعت رسالتك وهيرد عليك إنسان في وقت الشغل.', 'A question, a problem or business between companies: send a message and a person answers in working hours.') }, { og: 'contact' }); }
+export async function generateMetadata({ params }: PageProps) { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/contact', { title: t(`كلّم ${brand.name.ar}`, `Contact ${brand.name.en}`), description: t('سؤال أو مشكلة أو شغل بين شركتين: ابعت رسالتك وهيرد عليك إنسان في وقت الشغل.', 'A question, a problem or business between companies: send a message and a person answers in working hours.') }, { og: 'contact' }); }
 export default async function Page({ params }: PageProps) {
   const l = (await params).locale, t = tFor(l), c = brand.contacts; setRequestLocale(l);
   const ways: [string, string, string][] = [...(c.whatsapp ? [[t('واتساب', 'WhatsApp'), c.whatsapp, `https://wa.me/${c.whatsapp.replace(/\D/g, '')}`] as [string, string, string]] : []), ...(c.phone ? [[t('تليفون', 'Phone'), c.phone, `tel:${c.phone}`] as [string, string, string]] : []), ...(c.email ? [[t('إيميل', 'Email'), c.email, `mailto:${c.email}`] as [string, string, string]] : [])];

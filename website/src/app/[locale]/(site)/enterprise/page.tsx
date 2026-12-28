@@ -1,3 +1,4 @@
+import { brand } from '@/config/brand';
 import { setRequestLocale } from 'next-intl/server';
 import { Go, Plain } from '@/components/site/go';
 import { Crumbs, Direct, H2, NextStop, pad, Questions, Sec } from '@/components/pages/base';
@@ -10,7 +11,7 @@ import { tFor } from '@/lib/pair';
 import { pageMeta } from '@/lib/seo';
 import type { PageProps } from '../page-props';
 
-export async function generateMetadata({ params }: PageProps) { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/enterprise', { title: t('بالمرّة للشركات الكبيرة: حجم، ربط، وصلاحيات', 'Belmarra for enterprise: volume, API and controls'), description: t('سعة على الخطوط المزدحمة، API موثّق، صلاحيات لكل دور، وسجل لكل تسليم. وإجابات صريحة لفريق المشتريات.', 'Capacity on busy lines, a documented API, a role for each person and a record of every hand-over. With straight answers for procurement.') }, { og: 'enterprise' }); }
+export async function generateMetadata({ params }: PageProps) { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/enterprise', { title: t(`${brand.name.ar} للشركات الكبيرة: حجم، ربط، وصلاحيات`, `${brand.name.en} for enterprise: volume, API and controls`), description: t('سعة على الخطوط المزدحمة، API موثّق، صلاحيات لكل دور، وسجل لكل تسليم. وإجابات صريحة لفريق المشتريات.', 'Capacity on busy lines, a documented API, a role for each person and a record of every hand-over. With straight answers for procurement.') }, { og: 'enterprise' }); }
 export default async function Page({ params }: PageProps) {
   const l = (await params).locale, t = tFor(l); setRequestLocale(l);
   const roles: [string, string, string][] = [[t('المالك', 'Owner'), t('كل حاجة، ومنها الدفع وحذف الحساب', 'Everything, including billing and closing the account'), 'bg-mango'], [t('مدير', 'Manager'), t('الشحنات والشبكة الخاصة والفريق', 'Shipments, the private network and the team'), 'bg-sky'], [t('تشغيل', 'Operations'), t('ينشئ ويتابع ويطبع، من غير فلوس', 'Creates, follows and prints, without money'), 'bg-pistachio'], [t('حسابات', 'Finance'), t('المحفظة وكشوف الحساب بس', 'Wallet and statements only'), 'bg-white']];

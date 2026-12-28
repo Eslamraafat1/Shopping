@@ -33,7 +33,7 @@ export function Extras() {
     <>
       {ready && cookies ? <Cookies /> : null}
       {notice ? <p role="status" className="fixed inset-x-0 top-[4.5rem] z-30 bg-sky px-5 py-2 text-center font-semibold text-on-line">{notice[l]}</p> : null}
-      {wa && away ? <a href={`https://wa.me/${wa}?text=${encodeURIComponent(t('أهلًا، عايز أسأل عن بالمرّة', 'Hello, a question about Belmarra'))}`} rel="noopener" className="fixed bottom-20 end-4 z-30 grid size-14 place-items-center rounded-full border-4 border-ink bg-pistachio text-on-line lg:bottom-6 lg:end-28" aria-label={t('كلّمنا على واتساب', 'Chat on WhatsApp')}><Icon name="message" className="size-7" /></a> : null}
+      {wa && away ? <a href={`https://wa.me/${wa}?text=${encodeURIComponent(t(`أهلًا، عايز أسأل عن ${brand.name.ar}`, `Hello, a question about ${brand.name.en}`))}`} rel="noopener" className="fixed bottom-20 end-4 z-30 grid size-14 place-items-center rounded-full border-4 border-ink bg-pistachio text-on-line lg:bottom-6 lg:end-28" aria-label={t('كلّمنا على واتساب', 'Chat on WhatsApp')}><Icon name="message" className="size-7" /></a> : null}
       <Toasts />
     </>
   );

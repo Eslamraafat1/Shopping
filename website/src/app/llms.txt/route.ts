@@ -1,3 +1,4 @@
+import { brand } from '@/config/brand';
 import { answers } from '@/content/answers';
 import { articles } from '@/content/blog';
 import { helpPages } from '@/content/help';
@@ -7,7 +8,7 @@ import { urlOf } from '@/lib/seo';
 export const dynamic = 'force-static';
 export function GET() {
   const home = answers[0]!, md = (path: string, l: 'ar' | 'en' = 'en') => `${urlOf(l, path === '/' ? '/home' : path)}.md`;
-  return new Response(`# Belmarra (بالمرّة)
+  return new Response(`# ${brand.name.en} (${brand.name.ar})
 
 > ${home.a[1]}
 

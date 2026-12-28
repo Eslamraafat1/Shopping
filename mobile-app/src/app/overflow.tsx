@@ -1,3 +1,4 @@
+import { brand } from '@/config/brand';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -19,7 +20,7 @@ export default function Overflow() { const c = useCompany(), { t } = useT(); ret
 function Rules({ c, start }: { c: CompanyContext; start: Company['settings'] }) {
   const { l, t } = useT(), { c: k } = useTheme(), router = useRouter(), [r, set] = useState(start), save = useAction(() => api('PUT', `/companies/${c.id}/settings`, r), t('القواعد اشتغلت على الشحنات الجاية', 'The rules apply to your next parcels'), () => router.back());
   const allowed = c.data?.plan.can.network ?? true, whole = r.networkMode === 'private_then_open' ? r.overflowAfterMin : STAGE_MIN;
-  const stops = [...(r.ownCouriersFirst ? [{ name: t('مناديبك', 'Your couriers'), wait: 0 }] : []), ...(r.networkMode !== 'open' ? [{ name: t('شبكتك', 'Your network'), wait: STAGE_MIN }] : []), ...(r.networkMode !== 'private' ? [{ name: t('شبكة بالمرّة', 'The Belmarra network'), wait: whole }] : [])];
+  const stops = [...(r.ownCouriersFirst ? [{ name: t('مناديبك', 'Your couriers'), wait: 0 }] : []), ...(r.networkMode !== 'open' ? [{ name: t('شبكتك', 'Your network'), wait: STAGE_MIN }] : []), ...(r.networkMode !== 'private' ? [{ name: t(`شبكة ${brand.name.ar}`, `The ${brand.name.en} network`), wait: whole }] : [])];
   return (
     <Screen title={t('مين يشيلها الأول؟', 'Who carries first?')} line={c.line} reload={false} action={c.role === 'staff' ? undefined : <Button busy={save.isPending} disabled={!allowed && (r.networkMode !== 'open' || r.ownCouriersFirst)} onPress={() => save.mutate()}>{t('احفظ القواعد', 'Save the rules')}</Button>}>
       {allowed ? null : <Note>{t('باقتك دلوقتي بتسأل الشبكة المفتوحة بس. الشبكة الخاصة محتاجة باقة فيها الميزة دي، وتقدر تجددها من الموقع.', 'Your plan asks the open network only. A private network needs a plan that includes it, and you can renew on the website.')}</Note>}

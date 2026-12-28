@@ -1,3 +1,4 @@
+import { brand } from '@/config/brand';
 import { setRequestLocale } from 'next-intl/server';
 import { To } from '@/components/site/go';
 import { Crumbs, NextStop, pad, Sec } from '@/components/pages/base';
@@ -12,7 +13,7 @@ import { pageMeta } from '@/lib/seo';
 import type { PageProps } from '../page-props';
 
 const picture = async (name: string) => ((await import(`@/images/${name}`)) as { default: Img }).default;
-export async function generateMetadata({ params }: PageProps) { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/blog', { title: t('جرنال بالمرّة: شحن وتوصيل من غير وجع دماغ', 'The Belmarra journal: delivery, made practical'), description: t('مقالات عملية عن التوصيل في نفس اليوم، والدفع عند الاستلام، وتغليف الطرود، والمواسم، وأول طرد تشيله.', 'Practical articles on same-day delivery, cash on delivery, packing, busy seasons and carrying your first parcel.') }, { og: 'blog' }); }
+export async function generateMetadata({ params }: PageProps) { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/blog', { title: t(`جرنال ${brand.name.ar}: شحن وتوصيل من غير وجع دماغ`, `The ${brand.name.en} journal: delivery, made practical`), description: t('مقالات عملية عن التوصيل في نفس اليوم، والدفع عند الاستلام، وتغليف الطرود، والمواسم، وأول طرد تشيله.', 'Practical articles on same-day delivery, cash on delivery, packing, busy seasons and carrying your first parcel.') }, { og: 'blog' }); }
 export default async function Page({ params }: PageProps) {
   const l = (await params).locale, t = tFor(l); setRequestLocale(l);
   const side = { commuter: t('للي ماشي', 'For commuters'), brand: t('للبراندات', 'For brands'), carrier: t('لشركات الشحن', 'For shipping companies'), everyone: t('للكل', 'For everyone') }, [first, ...more] = articles, img = await picture(first!.img), two = await Promise.all(more.slice(0, 3).map((a) => picture(a.img)));

@@ -1,3 +1,4 @@
+import { brand } from '@/config/brand';
 import { setRequestLocale } from 'next-intl/server';
 import { Go, Plain } from '@/components/site/go';
 import { Crumbs, Direct, H2, NextStop, pad, Questions, Sec } from '@/components/pages/base';
@@ -24,7 +25,7 @@ import { tFor } from '@/lib/pair';
 import { pageMeta } from '@/lib/seo';
 import type { PageProps } from '../page-props';
 
-export async function generateMetadata({ params }: PageProps) { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/how-it-works', { title: t('بالمرّة بيشتغل إزاي؟ رحلة الطرد من أول لآخر', 'How Belmarra works, from order to hand-over'), description: t('الطرد بيركب مع حد متحقّق منه رايح نفس الاتجاه، بختم برقم وكود تسليم. تابع نفس الطرد من عين الراكب والبراند والعميل.', 'A parcel rides with a verified person already going that way, under a numbered seal and a hand-over code. Follow one parcel through three pairs of eyes.') }, { og: 'how-it-works' }); }
+export async function generateMetadata({ params }: PageProps) { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/how-it-works', { title: t(`${brand.name.ar} بيشتغل إزاي؟ رحلة الطرد من أول لآخر`, `How ${brand.name.en} works, from order to hand-over`), description: t('الطرد بيركب مع حد متحقّق منه رايح نفس الاتجاه، بختم برقم وكود تسليم. تابع نفس الطرد من عين الراكب والبراند والعميل.', 'A parcel rides with a verified person already going that way, under a numbered seal and a hand-over code. Follow one parcel through three pairs of eyes.') }, { og: 'how-it-works' }); }
 
 export default async function Page({ params }: PageProps) {
   const l = (await params).locale, t = tFor(l); setRequestLocale(l);
@@ -83,7 +84,7 @@ export default async function Page({ params }: PageProps) {
         <div className="grid justify-items-start gap-3"><Go href="/commuters" l={l} tone="mango" big>{t('أنا بركب كل يوم', 'I ride every day')}</Go><Go href="/brands" l={l} tone="sky" big>{t('عندي براند', 'I run a brand')}</Go><Go href="/shipping-companies" l={l} tone="pistachio" big>{t('عندي شركة شحن', 'I run a shipping company')}</Go><Plain href="/track" l={l}>{t('مستني طرد؟ تتبّعه من هنا', 'Waiting for a parcel? Track it here')}</Plain></div>
       </Sec>
       <Questions l={l} className="bg-surface" title={t('أسئلة قبل ما نتحرك', 'Before we set off')} items={[
-        { q: t('هو بالمرّة شركة شحن؟', 'Is Belmarra a courier company?'), a: t('لأ. إحنا النظام اللي بيربط ناس مسافرة في مشاويرها العادية بطرود رايحة نفس الاتجاه، وبيثبت مين مسك إيه وإمتى، وبيحاسب كل طرف.', 'No. We are the system that connects people on their normal trips with parcels going the same way, proves who held what and when, and settles with every side.') },
+        { q: t(`هو ${brand.name.ar} شركة شحن؟`, `Is ${brand.name.en} a courier company?`), a: t('لأ. إحنا النظام اللي بيربط ناس مسافرة في مشاويرها العادية بطرود رايحة نفس الاتجاه، وبيثبت مين مسك إيه وإمتى، وبيحاسب كل طرف.', 'No. We are the system that connects people on their normal trips with parcels going the same way, proves who held what and when, and settles with every side.') },
         { q: t('ليه نقط عامة ومش باب البيت؟', 'Why public points and not doorsteps?'), a: t('عشان أمان الاتنين، وعشان المشوار ما يطولش. النقطة العامة معروفة ومنوّرة وفيها ناس، وعنوان بيتك ما بيتعرفش.', 'For the safety of both people, and to keep the trip short. A public point is known, lit and busy, and nobody learns your address.') },
         { q: t('بتختاروا مين يشيل الطرد على أساس إيه؟', 'How do you choose who carries a parcel?'), a: t('الوقت الزيادة على مشواره، وأمان الميعاد، ومستوى الثقة، وانتظامه، ودوره بالعدل. وكل عرض مكتوب معاه ليه وصله.', 'Minutes added to their trip, how safe the deadline is, trust level, reliability and a fair turn. Every offer says why it reached that person.') }]} />
       <NextStop l={l} title={t('شفت الطرد. دلوقتي شوف مشوارك.', 'You have seen the parcel. Now look at your trip.')} href="/earnings" action={t('احسب مشوارك', 'Work out a trip')} next="/commuters" />
