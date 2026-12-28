@@ -1,13 +1,13 @@
 import { and, asc, count, desc, eq, gte, inArray, isNull, lte, ne, or, sql, type SQL } from 'drizzle-orm';
 import type { Database, Tx } from '@/db/client';
-import { accounts as authAccounts, apiKeys, auditLogs, availability, blocks, commuters, companies, companyMembers, conversationMembers, conversations, identityDocuments, incidents, ledgerEntries, liveShares, matchOffers, messages, notificationPreferences, notifications, partnerShops, payouts, points, pushTokens, sessions, shipmentLegs, shipments, storeConnections, trips, trustEvents, users, webhooks, workPreferences } from '@/db/schema';
+import { accounts as authAccounts, apiKeys, auditLogs, availability, blocks, commuters, companies, companyDocuments, companyMembers, conversationMembers, conversations, identityDocuments, incidents, ledgerEntries, liveShares, matchOffers, messages, notificationPreferences, notifications, partnerShops, payouts, pickupAddresses, points, pushTokens, sessions, shipmentLegs, shipments, storeConnections, trips, trustEvents, users, webhooks, workPreferences } from '@/db/schema';
 import { accounts } from '@/engines/ledger';
 import { payOut } from '@/engines/settlement';
 import { MINUTE, toWall } from '@/engines/time';
 import { evaluateTrust, trustReasons, type TrustReason } from '@/engines/trust';
 import { isStaff, requireCommuter, requireStaff, type Actor, type UserActor } from './actor';
 import { store } from './adapters/storage';
-import { randomToken, seal, sha256, unsealBytes } from './crypto';
+import { randomToken, seal, sha256, unseal, unsealBytes } from './crypto';
 import { AppError } from './errors';
 import { balanceOf, post } from './ledger';
 import { limits } from './limits';
@@ -94,8 +94,10 @@ export async function commuterHome(db: Database, actor: Actor) {
       fromKind: sql<'meeting' | 'partner_shop'>`(select kind from points where id = ${shipmentLegs.fromPointId})`, toKind: sql<'meeting' | 'partner_shop'>`(select kind from points where id = ${shipmentLegs.toPointId})`, status: shipmentLegs.status, state: shipments.state, category: shipments.category, description: shipments.description, size: shipments.size, weightG: shipments.weightG, declaredValue: shipments.declaredValue, cod: shipments.cod, recipientFirstName: shipments.recipientFirstName, deadline: shipments.deadline, company: companies.name, companyId: shipments.companyId, code: shipments.code, relay: sql<boolean>`${shipmentLegs.position} > 0`,
       // An earlier carrier still has it: this person's part has not started.
       early: sql<boolean>`exists (select 1 from shipment_legs x where x.shipment_id = ${shipmentLegs.shipmentId} and x.position < ${shipmentLegs.position} and x.status <> 'done')`,
-      last: sql<boolean>`${shipmentLegs.position} = (select max(x.position) from shipment_legs x where x.shipment_id = ${shipmentLegs.shipmentId})`, payout: shipmentLegs.payout, fromPointId: shipmentLegs.fromPointId, toPointId: shipmentLegs.toPointId, pickupAt: shipmentLegs.plannedPickupAt, dropoffAt: shipmentLegs.plannedDropoffAt })
-      .from(shipmentLegs).innerJoin(shipments, eq(shipments.id, shipmentLegs.shipmentId)).innerJoin(companies, eq(companies.id, shipments.companyId)).where(and(eq(shipmentLegs.commuterId, id), inArray(shipmentLegs.status, ['accepted', 'carrying']))).orderBy(asc(shipmentLegs.plannedPickupAt)),
+      last: sql<boolean>`${shipmentLegs.position} = (select max(x.position) from shipment_legs x where x.shipment_id = ${shipmentLegs.shipmentId})`, payout: shipmentLegs.payout, fromPointId: shipmentLegs.fromPointId, toPointId: shipmentLegs.toPointId, pickupAt: shipmentLegs.plannedPickupAt, dropoffAt: shipmentLegs.plannedDropoffAt,
+      // The address opens to the first carrier once the parcel is sealed, and closes when they have it.
+      atAddress: sql<boolean>`${shipments.pickupAddressId} is not null and ${shipmentLegs.position} = 0`, addressId: pickupAddresses.id, addressCipher: pickupAddresses.addressCipher })
+      .from(shipmentLegs).innerJoin(shipments, eq(shipments.id, shipmentLegs.shipmentId)).innerJoin(companies, eq(companies.id, shipments.companyId)).leftJoin(pickupAddresses, and(eq(pickupAddresses.id, shipments.pickupAddressId), eq(shipmentLegs.position, 0), eq(shipmentLegs.status, 'accepted'), eq(shipments.state, 'sealed'))).where(and(eq(shipmentLegs.commuterId, id), inArray(shipmentLegs.status, ['accepted', 'carrying']))).orderBy(asc(shipmentLegs.plannedPickupAt)),
     db.select({ kind: identityDocuments.kind, status: identityDocuments.status }).from(identityDocuments).where(eq(identityDocuments.commuterId, id)),
     db.select({ id: ledgerEntries.id, kind: ledgerEntries.kind, amount: ledgerEntries.amount, createdAt: ledgerEntries.createdAt }).from(ledgerEntries).where(eq(ledgerEntries.accountKey, accounts.commuterPayable(id))).orderBy(desc(ledgerEntries.createdAt)).limit(60),
   ]);
@@ -103,7 +105,7 @@ export async function commuterHome(db: Database, actor: Actor) {
   return {
     firstName: me!.firstName, status: me!.status, documents: docs, publicPointsOnly: me!.publicPointsOnly, showPhoto: me!.showPhoto,
     trust: { score: trust.score, level: trust.level, next: trust.next, history: events.slice(-30).reverse().map((e) => ({ id: e.id, reason: e.reason, points: trustReasons[e.reason as TrustReason], at: e.createdAt, reversed: e.reversed, appealStatus: e.appealStatus })) },
-    preferences: prefs ? { ...prefs, ...quiet } : null, rules, carrying: legs, cashHeld: held, earned: -payable, statement: entries.map((e) => ({ ...e, amount: -e.amount })),
+    preferences: prefs ? { ...prefs, ...quiet } : null, rules, carrying: legs.map(({ addressId, addressCipher, ...x }) => ({ ...x, pickupAddress: addressId && addressCipher ? unseal(addressCipher, `pickup:${addressId}`) : null })), cashHeld: held, earned: -payable, statement: entries.map((e) => ({ ...e, amount: -e.amount })),
   };
 }
 /** EGP 10, unless the whole balance is smaller. */
@@ -310,6 +312,8 @@ export async function deleteAccount(db: Database, actor: Actor): Promise<void> {
       await tx.update(companies).set({ status: 'suspended', phone: null }).where(eq(companies.id, c.id));
       await tx.update(apiKeys).set({ revokedAt: new Date() }).where(and(eq(apiKeys.companyId, c.id), isNull(apiKeys.revokedAt)));
       await tx.update(webhooks).set({ active: false }).where(eq(webhooks.companyId, c.id));
+      files.push(...(await tx.delete(companyDocuments).where(eq(companyDocuments.companyId, c.id)).returning()).map((d) => d.storageKey));
+      await tx.delete(pickupAddresses).where(eq(pickupAddresses.companyId, c.id));
       await tx.update(storeConnections).set({ active: false }).where(eq(storeConnections.companyId, c.id));
     }
     // A shop's shelf may hold other people's parcels and cash, so support closes it first.

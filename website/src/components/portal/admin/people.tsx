@@ -3,13 +3,14 @@ import { useState } from 'react';
 import { Form } from '@/components/ui/form';
 import { Button, Code, Dialog, Empty, Failed, Loading, Panel } from '@/components/ui/kit';
 import { Table } from '@/components/ui/table';
-import { api } from '@/lib/api';
+import { api, ApiError } from '@/lib/api';
 import { day, num, percent, when } from '@/lib/format';
 import { categoryLabel, roleLabel, statusLabel, trustReason } from '@/lib/labels';
 import { useT } from '@/lib/t';
 import { useAction, useApi } from '@/lib/use-api';
 import { PrivatePhoto } from '../journey';
 import { PageHead } from '../shell';
+import { paperNames } from '../company/papers';
 import { List, Tabs, useList, type Row } from './data';
 import { Status } from './operations';
 
@@ -53,6 +54,14 @@ function SealRequests() {
     </>
   );
 }
+function CompanyPapers({ id }: { id: string }) {
+  const { l, t } = useT(), q = useApi<{ items: Row<'papers'>[] }>(`/admin/lists/papers?q=${id}`), [seen, setSeen] = useState<string[]>([]);
+  if (q.error instanceof ApiError && q.error.code === 'forbidden') return <p className="text-ink-muted">{t('الأوراق بيفتحها الدعم والمدير بس.', 'Only support and administrators open the papers.')}</p>;
+  if (q.error) return <Failed error={q.error} />;
+  if (!q.data) return <Loading rows={1} />;
+  if (q.data.items.length === 0) return <p className="text-ink-muted">{t('مفيش أوراق مرفوعة. الشركة بترفعها من الإعدادات.', 'No papers here. The company uploads them in its settings.')}</p>;
+  return <div><p className="mb-3 text-ink-muted">{t('كل صورة بتفتحها بتتسجل باسمك.', 'Every picture you open is recorded under your name.')}</p><ul className="grid gap-4 sm:grid-cols-2">{q.data.items.map((d) => { const label = paperNames[d.kind][l === 'ar' ? 0 : 1]; return <li key={d.id}><p className="mb-1.5 font-semibold">{label} · {statusLabel(d.status, l)}</p>{seen.includes(d.id) ? <PrivatePhoto src={`/api/company-papers/${d.id}`} alt={label} /> : <Button tone="line" icon="lock" className="h-32 w-full" onClick={() => setSeen((s) => [...s, d.id])}>{t('افتح الصورة', 'Open the picture')}</Button>}<p className="mt-1 text-sm text-ink-muted">{t('بتتمسح ', 'Deleted on ')}{day(d.deleteAfter, l)}</p></li>; })}</ul></div>;
+}
 export function Companies() {
   const { l, t } = useT(), [one, setOne] = useState<Row<'companies'> | null>(null), [key, setKey] = useState(() => crypto.randomUUID());
   const status = useAction((s: string) => api('POST', `/admin/companies/${one!.id}/status`, { status: s }), t('اتغيّرت الحالة', 'Status changed'), () => setOne(null));
@@ -61,8 +70,8 @@ export function Companies() {
     <>
       <PageHead title={t('الشركات', 'Companies')} />
       <SealRequests />
-      <List table="companies">{(rows) => <Table label={t('الشركات', 'Companies')} rows={rows} id={(r) => r.id} search={(r) => r.name} onRow={setOne} empty={<Empty title={t('لسه مفيش شركات', 'No companies yet')} />} columns={[{ key: 'n', head: t('الشركة', 'Company'), cell: (r) => <button type="button" onClick={() => setOne(r)} className="text-start underline">{r.name}</button>, sort: (r) => r.name }, { key: 'k', head: t('النوع', 'Kind'), cell: (r) => (r.kind === 'carrier' ? t('شركة شحن', 'Shipping company') : r.industry ? categoryLabel(r.industry, l) : t('براند', 'Brand')), sort: (r) => r.kind }, { key: 's', head: t('الحالة', 'Status'), cell: (r) => <Status s={r.status} />, sort: (r) => r.status }, { key: 'p', head: t('شحنات', 'Parcels'), end: true, cell: (r) => num(r.parcels, l), sort: (r) => r.parcels }, { key: 'c', head: t('انضمت', 'Joined'), cell: (r) => day(r.createdAt, l), sort: (r) => r.createdAt }]} />}</List>
-      <Dialog open={one !== null} onClose={() => setOne(null)} title={one?.name ?? ''}>{one ? <div className="grid gap-6"><div className="flex items-center gap-3"><Status s={one.status} />{one.status !== 'verified' ? <Button busy={status.isPending} onClick={() => status.mutate('verified')}>{t('وثّق الشركة', 'Verify')}</Button> : null}{one.status !== 'suspended' ? <Button tone="bad" busy={status.isPending} onClick={() => status.mutate('suspended')}>{t('وقّفها', 'Suspend')}</Button> : null}</div><section><h3 className="mb-3 font-bold">{t('اصرف أختام مرقّمة', 'Issue numbered seals')}</h3><Form columns={1} busy={seals.isPending} submit={t('اصرف', 'Issue')} value={{ quantity: 100 }} fields={[{ name: 'quantity', ar: 'العدد', en: 'How many', type: 'number', min: 1, max: 5000 }]} onSubmit={(v) => seals.mutate(v)} /></section></div> : null}</Dialog>
+      <List table="companies">{(rows) => <Table label={t('الشركات', 'Companies')} rows={rows} id={(r) => r.id} search={(r) => r.name} onRow={setOne} empty={<Empty title={t('لسه مفيش شركات', 'No companies yet')} />} columns={[{ key: 'n', head: t('الشركة', 'Company'), cell: (r) => <button type="button" onClick={() => setOne(r)} className="text-start underline">{r.name}</button>, sort: (r) => r.name }, { key: 'k', head: t('النوع', 'Kind'), cell: (r) => (r.kind === 'carrier' ? t('شركة شحن', 'Shipping company') : r.industry ? categoryLabel(r.industry, l) : t('براند', 'Brand')), sort: (r) => r.kind }, { key: 's', head: t('الحالة', 'Status'), cell: (r) => <Status s={r.status} />, sort: (r) => r.status }, { key: 'd', head: t('أوراق', 'Papers'), end: true, cell: (r) => num(r.papers, l), sort: (r) => r.papers }, { key: 'p', head: t('شحنات', 'Parcels'), end: true, cell: (r) => num(r.parcels, l), sort: (r) => r.parcels }, { key: 'c', head: t('انضمت', 'Joined'), cell: (r) => day(r.createdAt, l), sort: (r) => r.createdAt }]} />}</List>
+      <Dialog open={one !== null} onClose={() => setOne(null)} title={one?.name ?? ''}>{one ? <div className="grid gap-6"><div className="flex items-center gap-3"><Status s={one.status} />{one.status !== 'verified' ? <Button busy={status.isPending} onClick={() => status.mutate('verified')}>{t('وثّق الشركة', 'Verify')}</Button> : null}{one.status !== 'suspended' ? <Button tone="bad" busy={status.isPending} onClick={() => status.mutate('suspended')}>{t('وقّفها', 'Suspend')}</Button> : null}</div><section><h3 className="mb-3 font-bold">{t('أوراق الشركة', 'Company papers')}</h3><CompanyPapers id={one.id} /></section><section><h3 className="mb-3 font-bold">{t('اصرف أختام مرقّمة', 'Issue numbered seals')}</h3><Form columns={1} busy={seals.isPending} submit={t('اصرف', 'Issue')} value={{ quantity: 100 }} fields={[{ name: 'quantity', ar: 'العدد', en: 'How many', type: 'number', min: 1, max: 5000 }]} onSubmit={(v) => seals.mutate(v)} /></section></div> : null}</Dialog>
     </>
   );
 }

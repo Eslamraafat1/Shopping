@@ -10,13 +10,13 @@ export type Line = { id: string; slug: string; nameAr: string; nameEn: string; m
 
 export type Trip = { id: string; label: string | null; lineId: string | null; fromPointId: string; toPointId: string; transportMode: string; detourLimitMin: number; freeUnits: number; maxWeightG: number; status: 'active' | 'paused'; schedule: { weekday: number; departsAt: string }[] };
 export type Reason = { code: 'pickup_on_route' | 'dropoff_on_route' } | { code: 'pickup_walk' | 'dropoff_walk' | 'arrives_early'; minutes: number };
-export type Offer = { id: string; shipmentId: string; companyId: string; company: string; fromPointId: string; toPointId: string; from: Pair; to: Pair; category: string; description: string; size: Size; weightG: number; declaredValue: number; cod: number; currency: string; payout: number; addedMinutes: number; reasons: Reason[]; pickupAt: string; dropoffAt: string; expiresAt: string };
+export type Offer = { id: string; shipmentId: string; companyId: string; company: string; fromPointId: string; toPointId: string; from: Pair; to: Pair; category: string; description: string; size: Size; weightG: number; declaredValue: number; cod: number; currency: string; payout: number; addedMinutes: number; reasons: Reason[]; pickupAt: string; dropoffAt: string; expiresAt: string; atAddress?: boolean };
 export type TrustLevel = { level: number; minScore: number; maxParcelValue: number; maxParcels: number; maxCashHeld: number };
 export type Carry = {
   /** The accepted offer, which can be answered again until pickup. */
   offerId: string | null; fromKind: Point['kind']; toKind: Point['kind'];
   shipmentId: string; legId: string; status: 'accepted' | 'carrying'; state: string; category: string; description: string; size: Size; weightG: number; declaredValue: number; cod: number;
-  recipientFirstName: string; deadline: string; company: string; companyId: string; code: string; relay: boolean; early: boolean; last: boolean; payout: number; fromPointId: string; toPointId: string; pickupAt: string | null; dropoffAt: string | null;
+  recipientFirstName: string; deadline: string; company: string; companyId: string; code: string; relay: boolean; early: boolean; last: boolean; payout: number; fromPointId: string; toPointId: string; pickupAt: string | null; dropoffAt: string | null; atAddress?: boolean; pickupAddress?: string | null;
 };
 export type Rule = { mode: Mode; days: number[]; startMin: number; endMin: number; maxParcels: number };
 export type DocKind = 'national_id_front' | 'national_id_back' | 'passport' | 'selfie' | 'student_card';

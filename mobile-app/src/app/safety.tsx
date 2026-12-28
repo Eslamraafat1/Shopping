@@ -19,6 +19,7 @@ import { toast } from '@/ui/toast';
 export default function Safety() {
   const { l, t } = useT(), { c } = useTheme(), router = useRouter(), me = useMe(), h = useCommuter(), carrying = useCarrying(h.data).filter((x) => x.status === 'carrying' && !x.finished), off = h.data?.preferences?.paused ?? false, [open, setOpen] = useState(false);
   const pause = useAction((paused: boolean) => api('POST', '/me/pause', { paused }), t('تمام', 'Done')), share = useAction((id: string) => api<{ token: string }>('POST', `/shipments/${id}/share`), undefined, (r) => void shareLink(`${SITE_URL}/${l}/shared/${r.token}`, t('اللينك اتنسخ', 'Link copied')));
+  const where = useAction((publicPointsOnly: boolean) => api('PUT', '/me/commuter/pickups', { publicPointsOnly }), t('اتحفظ', 'Saved')), only = h.data?.publicPointsOnly ?? true;
   const dial = (n: string): void => { Linking.openURL(`tel:${n}`).catch(() => toast(t(`الجهاز ده مابيتصلش. اتصل بـ ${n}.`, `This device cannot call. Dial ${n}.`), true)); };
   const call = (n: string, name: string, solid: boolean) => <Press key={n} onPress={() => dial(n)} accessibilityLabel={t(`اتصل بـ ${name}`, `Call ${name}`)} style={{ flex: 1, minHeight: 112, borderRadius: 10, borderWidth: 4, borderColor: c.bad, backgroundColor: solid ? c.bad : c.surface, alignItems: 'center', justifyContent: 'center' }}><Hx size={42} color={solid ? c.surface : c.bad} accessibilityRole="text">{n.replace(/\d/g, (d) => (l === 'ar' ? '٠١٢٣٤٥٦٧٨٩'[Number(d)]! : d))}</Hx><Tx w="bold" color={solid ? c.surface : c.bad}>{name}</Tx></Press>;
   return (
@@ -28,6 +29,7 @@ export default function Safety() {
       <Rows>{[
         ...carrying.map((x) => <Row key={x.shipmentId} icon="share" title={t('خلّي حد يتابعك', 'Let someone follow this handover')} note={x.description} onPress={() => share.mutate(x.shipmentId)} />),
         me.data ? <Row key="tell" icon="message" title={t('قولنا على حاجة ضايقتك', 'Tell us about something that worried you')} note={t('حد من الفريق هيقراه. ده مش بديل للطوارئ.', 'A person on the team reads this. It does not replace emergency services.')} onPress={() => setOpen(true)} /> : null,
+        h.data ? <Row key="where" icon="pin" title={only ? t('بتستلم من النقط العامة بس', 'You collect at public points only') : t('بتستلم من النقط وعناوين الشركات', 'You collect at points and company addresses')} note={only ? t('اضغط لو موافق تاخد طرود من محل أو ورشة الشركة كمان. هتعرف قبل ما توافق على أي طرد.', 'Press to also take parcels from a company’s shop or workshop. You are told before you accept any parcel.') : t('اضغط عشان ترجع للنقط العامة بس.', 'Press to go back to public points only.')} onPress={() => where.mutate(!only)} /> : null,
         <Row key="rules" icon="pin" title={t('سلّم واستلم في النقط العامة بس', 'Hand over only at public points')} note={t('محدش محتاج يعرف بيتك ولا رقمك.', 'Nobody needs your home or your number.')} />,
       ]}</Rows>
       {me.data ? null : <Button tone="line" onPress={() => router.push('/sign-in')}>{t('سجّل دخولك عشان تبعت بلاغ', 'Sign in to send a report')}</Button>}

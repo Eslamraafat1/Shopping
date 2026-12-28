@@ -184,6 +184,7 @@ npm run staff -- you@your-domain.com admin
 
 - [ ] غيّرت كلمات السر التجريبية، أو ما ركّبتش البيانات التجريبية أصلًا
 - [ ] HTTPS شغال و `APP_URL` هو نفس العنوان
+- [ ] فيه حد في الدعم بيراجع أوراق الشركات: لوحة الإدارة، «الشركات»، افتح الشركة، شوف السجل التجاري أو بطاقة صاحبها، وبعدها «وثّق الشركة». النظام مابيوثّقش شركة ما رفعتش ورقة
 - [ ] المهام الدورية بترد: لوحة الإدارة، «الإعدادات»
 - [ ] عملية دفع تجريبية وصلت، ورسالة، وإشعار
 - [ ] نسخة احتياطية اترجّعت بنجاح
@@ -449,6 +450,7 @@ In production, any service still set to its trial mode refuses to run instead of
 
 - [ ] Demo passwords changed, or demo data never installed
 - [ ] HTTPS works and `APP_URL` is the same address
+- [ ] Someone in support reviews company papers: admin portal, "Companies", open the company, check its commercial register or owner's ID, then "Verify". A company that uploaded nothing cannot be verified
 - [ ] Timed jobs answer: admin portal, "Settings"
 - [ ] A test payment, a message and a notification all arrived
 - [ ] A backup was restored successfully

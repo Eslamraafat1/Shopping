@@ -17,6 +17,8 @@ export const createShipmentSchema = z.object({
   mode: workModeSchema.default('route'),
   originPointId: z.string().min(1),
   destinationPointId: z.string().min(1),
+  /** One of the company's saved addresses, in the same area as the origin point. Only the assigned commuter sees it. */
+  pickupAddressId: z.string().min(1).max(100).optional(),
   recipientFirstName: z.string().trim().min(1).max(40),
   recipientPhone: z.string().min(6).max(25),
   /** The language of the message and tracking page the recipient gets. */

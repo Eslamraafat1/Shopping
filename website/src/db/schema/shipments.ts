@@ -3,7 +3,7 @@ import { sql } from 'drizzle-orm';
 import { sizes, workModes } from '@/engines/parcel';
 import { shipmentStates } from '@/engines/shipment-state';
 import { createdAt, currency, id, instant, minor, updatedAt } from './_shared';
-import { companies } from './companies';
+import { companies, pickupAddresses } from './companies';
 import { points } from './geography';
 import { commuters, users } from './people';
 import { tripInstances } from './trips';
@@ -27,6 +27,7 @@ export const shipments = pgTable('shipments', {
   cod: minor('cod').notNull().default(0),
   currency: currency(),
   originPointId: text('origin_point_id').notNull().references(() => points.id),
+  pickupAddressId: text('pickup_address_id').references(() => pickupAddresses.id, { onDelete: 'set null' }),
   destinationPointId: text('destination_point_id').notNull().references(() => points.id),
   recipientFirstName: text('recipient_first_name').notNull(),
   /** The language of the message and the tracking link. */

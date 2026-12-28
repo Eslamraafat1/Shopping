@@ -20,6 +20,8 @@ Belmarra is a service of [To complete: legal entity], commercial register [To co
 | Commuters | First name, birth date, ID photos and a photo of themselves | To confirm identity and that they are 18 or older |
 | Commuters | Trips and times, work rules, and the nearest public point they choose when available | To suggest suitable parcels |
 | Commuters | Delivery history, reliability, trust level, earnings and cash held | To apply limits and calculate pay |
+| Companies | Pictures of the commercial register, tax card or owner’s ID | To confirm who is behind the company before its first parcel |
+| Companies | An optional pickup address, stored encrypted | To show it to the person carrying a parcel, from sealing until pickup |
 | Companies | Trading name, phone, branding, team members, shipments, wallet and connection settings | To provide the service and account for it |
 | Recipients | First name, phone number, collection point and any amount to collect | To tell them about the parcel and hand it over |
 | Everyone involved in a parcel | The photo taken before sealing, seal number, hand-over records, reports, claims and messages | To show who was responsible for the parcel and settle disagreements |
@@ -36,7 +38,8 @@ Recipients can track a parcel without an account. We receive their details from 
 ## How we protect it
 
 - ID photos are encrypted in private storage. Location details attached to the image are removed, and each viewing is recorded before the photo is shown.
-- The recipient's phone number and hand-over code are encrypted.
+- A company's papers are treated the same way.
+- The recipient's phone number, the hand-over code and a company's pickup address are encrypted.
 - Calls between a commuter and a recipient, where enabled, go through an intermediate number, so neither sees the other's.
 - Important administrative actions are written to an audit log that cannot be edited.
 
@@ -45,7 +48,7 @@ No system is completely secure. If we learn of an incident affecting your data, 
 ## Who sees it
 
 - **The sending company** sees a commuter's first name, reliability and number of deliveries, and the hand-over record of its own parcels. It does not see their phone number, trips or identity documents.
-- **The commuter** sees the recipient's first name, the meeting point, and the parcel's description, size and weight. They do not see the recipient's phone number.
+- **The commuter** sees the recipient's first name, the meeting point, and the parcel's description, size and weight. They do not see the recipient's phone number. If the company asks for a parcel to be collected from its address, the first person to carry it sees that address, from sealing until pickup.
 - **The recipient** sees the shop's name, the state of the parcel, the collection point and the expected time.
 - **Someone you share with** sees your first name, the point, the state and the expected time. That link stops working after 4 hours.
 - **Our team** sees what each person's role requires.
@@ -59,6 +62,8 @@ Some providers may be outside Egypt. The conditions and safeguards for those tra
 
 | Data | Period |
 |---|---|
+| Company papers | Currently 90 days from upload, or until the company closes if that is sooner |
+| Pickup address | Until the company removes it or closes |
 | ID photos | Currently 90 days from upload, or until the account is deleted if that is sooner |
 | Sign-in session | Valid for 30 days |
 | One-time sign-in code | Valid for 5 minutes |

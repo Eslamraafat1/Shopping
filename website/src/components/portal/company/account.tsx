@@ -15,6 +15,7 @@ import type { listStores } from '@/server/stores';
 import { useCompany } from '../context';
 import { DeleteAccount, NotificationSettings } from '../account-parts';
 import { PageHead } from '../shell';
+import { Addresses, Papers } from './papers';
 import { PlanNote } from './plan-note';
 import type { Profile } from './types';
 
@@ -82,6 +83,8 @@ export function Settings() {
         <Panel title={t('بيانات الشركة', 'Company details')}>{c.role === 'staff' ? <p className="text-ink-muted">{t('صاحب الشركة بس اللي يقدر يعدّل.', 'Only the owner can change these.')}</p> : <Form key={q.dataUpdatedAt} columns={1} busy={save.isPending} submit={t('احفظ', 'Save')} value={{ ...q.data, industry: q.data.industry ?? '' }} fields={[{ name: 'name', ar: 'اسم الشركة', en: 'Company name', max: 80 }, { name: 'industry', ar: 'المجال', en: 'Industry', type: 'select', optional: true, options: [['', t('مش محدد', 'Not set')], ...categories.map((x) => [x, categoryLabel(x, l)] as const)] }, { name: 'phone', ar: 'رقم للتواصل', en: 'Contact phone', type: 'tel', optional: true, ltr: true }]} onSubmit={(v) => save.mutate(v)} />}</Panel>
         <div className="grid gap-6"><Seals />
           <Panel title={t('كلّم الدعم', 'Write to support')}><form onSubmit={(e) => { e.preventDefault(); help.mutate(); }} className="grid gap-3"><textarea aria-label={t('رسالتك', 'Your message')} required maxLength={2000} rows={3} value={text} onChange={(e) => setText(e.target.value)} className="w-full rounded-md border-2 border-grout bg-surface p-3" /><Button type="submit" className="justify-self-start" busy={help.isPending}>{t('ابعت', 'Send')}</Button></form></Panel></div>
+        {c.role === 'staff' ? null : <Papers verified={q.data.status === 'verified'} />}
+        <Addresses />
         <NotificationSettings />
         <DeleteAccount first={t('لو إنت آخر حد مسؤول عن الشركة، هي كمان بتتقفل: خلّص طرودها واسحب رصيدها كله الأول، حتى لو أقل من ١٠ جنيه.', 'If you are the last person in charge of the company, it closes too: finish its parcels and take out its whole balance first, even if it is under EGP 10.')} />
       </div>

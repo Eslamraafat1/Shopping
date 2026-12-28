@@ -3,7 +3,7 @@ import { alias } from 'drizzle-orm/pg-core';
 import type { Database, Tx } from '@/db/client';
 import {
   areas, availability, blocks, codCollections, commuters, companies, custodyRecords, incidents, matchOffers, networkMembers, notifications, partnerShops,
-  points, pricingRules, privateNetworks, seals, shipmentEvents, shipmentLegs, shipments, settings as platformSettings, tripInstances,
+  pickupAddresses, points, pricingRules, privateNetworks, seals, shipmentEvents, shipmentLegs, shipments, settings as platformSettings, tripInstances,
   trustEvents, trustLevels, trips, webhookDeliveries, webhooks, workPreferences,
 } from '@/db/schema';
 import { createShipmentSchema, handoverSchema, prohibited, sealSchema, type CreateShipment, type Handover } from '@/contract/shipments';
@@ -94,7 +94,7 @@ async function priceFor(db: Database, company: typeof companies.$inferSelect, in
   return own === undefined ? price : { ...price, networkPayout: own };
 }
 /** The exact price and an honest promise, before anything is created. */
-export async function quote(db: Database, actor: Actor, companyId: string, i: { originPointId: string; destinationPointId: string; size: 'S' | 'M' | 'L'; mode: WorkMode; cod: number; declaredValue: number; weightG: number; deadline: string }, now = Date.now()) {
+export async function quote(db: Database, actor: Actor, companyId: string, i: { originPointId: string; destinationPointId: string; size: 'S' | 'M' | 'L'; mode: WorkMode; cod: number; declaredValue: number; weightG: number; deadline: string; pickupAddressId?: string | undefined }, now = Date.now()) {
   requireCompany(actor, companyId);
   const [company] = await db.select().from(companies).where(eq(companies.id, companyId));
   const ends = await db.select().from(points).where(and(inArray(points.id, [i.originPointId, i.destinationPointId]), eq(points.active, true)));
@@ -102,7 +102,7 @@ export async function quote(db: Database, actor: Actor, companyId: string, i: { 
   if (!company || !origin || !destination || origin.id === destination.id) throw new AppError('invalid');
   const deadline = new Date(i.deadline);
   if (deadline.getTime() <= now) throw new AppError('invalid', { field: 'deadline' });
-  const [price, promise] = await Promise.all([priceFor(db, company, i, origin, destination, now), quotePromise(db, { companyId, originPointId: origin.id, destinationPointId: destination.id, readyAt: new Date(now), deadline, size: i.size, mode: i.mode, weightG: i.weightG, declaredValue: i.declaredValue, cod: i.cod }, now)]);
+  const [price, promise] = await Promise.all([priceFor(db, company, i, origin, destination, now), quotePromise(db, { companyId, originPointId: origin.id, destinationPointId: destination.id, readyAt: new Date(now), deadline, size: i.size, mode: i.mode, weightG: i.weightG, declaredValue: i.declaredValue, cod: i.cod, pickupAddressId: i.pickupAddressId ?? null }, now)]);
   return { price, networkPrice: networkPrice(price), promise: promise.kind === 'none' ? { kind: promise.kind } : { kind: promise.kind, arrivesBy: new Date(promise.arrivesBy) } };
 }
 
@@ -123,6 +123,10 @@ export async function createShipment(db: Database, actor: Actor, companyId: stri
   const ends = await db.select().from(points).where(and(inArray(points.id, [input.originPointId, input.destinationPointId]), eq(points.active, true)));
   const origin = ends.find((p) => p.id === input.originPointId), destination = ends.find((p) => p.id === input.destinationPointId);
   if (!origin || !destination) throw new AppError('invalid', { field: origin ? 'destinationPointId' : 'originPointId' });
+  if (input.pickupAddressId) {
+    const [address] = await db.select({ id: pickupAddresses.id }).from(pickupAddresses).where(and(eq(pickupAddresses.id, input.pickupAddressId), eq(pickupAddresses.companyId, companyId), eq(pickupAddresses.areaId, origin.areaId)));
+    if (!address || origin.kind === 'partner_shop') throw new AppError('invalid', { field: 'pickupAddressId' });
+  }
 
   if (input.networkGroup) {
     const [known] = await db.select({ id: networkMembers.id }).from(networkMembers).where(and(eq(networkMembers.companyId, companyId), eq(networkMembers.status, 'approved'), eq(networkMembers.group, input.networkGroup))).limit(1);
@@ -135,7 +139,7 @@ export async function createShipment(db: Database, actor: Actor, companyId: stri
     const [s] = await tx.insert(shipments).values({
       id, companyId, code: randomCode(12), reference: input.reference ?? null, idempotencyKey: idempotencyKey ?? null, mode: input.mode,
       category: input.category, description: input.description, size: input.size, weightG: input.weightG, declaredValue: input.declaredValue, cod: input.cod,
-      originPointId: origin.id, destinationPointId: destination.id, recipientFirstName: input.recipientFirstName, recipientLocale: input.recipientLocale, networkGroup: input.networkGroup ?? null,
+      originPointId: origin.id, destinationPointId: destination.id, pickupAddressId: input.pickupAddressId ?? null, recipientFirstName: input.recipientFirstName, recipientLocale: input.recipientLocale, networkGroup: input.networkGroup ?? null,
       recipientPhoneCipher: seal(phone, `shipment-phone:${id}`), recipientPhoneHash: fingerprint(phone, 'phone'),
       handoverCodeCipher: seal(randomDigits(6), `shipment-code:${id}`), readyAt: new Date(readyAt), deadline: new Date(deadline),
       priceSnapshot: price, policySnapshot: { networkMode: company.settings.networkMode },
@@ -192,7 +196,7 @@ export async function trustPolicy(db: Db): Promise<readonly TrustLevel[]> {
 const LIVE_LEG = ['accepted', 'carrying'] as const;
 
 /** Everything the matcher may know about the commuters behind a set of trips. */
-async function matcherTrips(db: Db, from: number, to: number, shipment: { id: string; companyId: string; mode: string; originPointId: string; destinationPointId: string }, now: number, ownNetworkOnly = false): Promise<MatchTrip[]> {
+async function matcherTrips(db: Db, from: number, to: number, shipment: { id: string; companyId: string; mode: string; originPointId: string; destinationPointId: string; pickupAddressId?: string | null }, now: number, ownNetworkOnly = false): Promise<MatchTrip[]> {
   const [rows, nearby, policies] = await Promise.all([upcomingInstances(db, from, to), nearbyPeople(db, shipment, now), workPolicies(db)]);
   const ids = [...new Set([...rows.map((r) => r.trip.commuterId), ...nearby.map((n) => n.commuterId)])];
   if (ids.length === 0) return [];
@@ -216,6 +220,7 @@ async function matcherTrips(db: Db, from: number, to: number, shipment: { id: st
   return candidates.flatMap((trip) => {
     const person = people.find((p) => p.id === trip.commuterId);
     if (!person || person.status !== 'verified' || !allowed(person.id)) return [];
+    if (shipment.pickupAddressId && person.publicPointsOnly) return [];
     const pref = prefs.find((p) => p.commuterId === person.id);
     if (pref?.paused) return [];
     const mine = rules.filter((r) => r.commuterId === person.id);
@@ -288,7 +293,7 @@ async function relayPoints(db: Db, now: number, until: number): Promise<RelayPoi
   return rows.map(({ p, capacity }) => ({ pointId: p.id, lat: p.lat, lng: p.lng, open: days.map((d) => ({ from: at(d, p.opensMin), to: at(d, p.closesMin) })), freeShelf: capacity - Number(held.find((h) => h.id === p.id)?.n ?? 0) }));
 }
 
-type Draft = Pick<Shipment, 'id' | 'companyId' | 'originPointId' | 'destinationPointId' | 'readyAt' | 'deadline' | 'size' | 'weightG' | 'declaredValue' | 'cod' | 'mode'>;
+type Draft = Pick<Shipment, 'id' | 'companyId' | 'originPointId' | 'destinationPointId' | 'readyAt' | 'deadline' | 'size' | 'weightG' | 'declaredValue' | 'cod' | 'mode'> & { pickupAddressId?: string | null };
 async function toMatch(db: Db, s: Draft, now: number): Promise<MatchShipment> {
   const ends = await db.select().from(points).where(inArray(points.id, [s.originPointId, s.destinationPointId]));
   const end = (id: string) => {
@@ -903,7 +908,9 @@ export async function myOffers(db: Database, actor: Actor, now = Date.now()) {
   const commuterId = requireCommuter(actor);
   const from = alias(points, 'from_point'), to = alias(points, 'to_point');
   return db.select({ id: matchOffers.id, shipmentId: shipments.id, companyId: shipments.companyId, company: companies.name, fromPointId: from.id, toPointId: to.id, from: { ar: from.nameAr, en: from.nameEn }, to: { ar: to.nameAr, en: to.nameEn }, category: shipments.category, description: shipments.description, size: shipments.size, weightG: shipments.weightG, declaredValue: shipments.declaredValue,
-    cod: shipments.cod, currency: shipments.currency, payout: matchOffers.payout, addedMinutes: matchOffers.addedMinutes, reasons: matchOffers.reasons, pickupAt: matchOffers.pickupAt, dropoffAt: matchOffers.dropoffAt, expiresAt: matchOffers.expiresAt })
+    cod: shipments.cod, currency: shipments.currency, payout: matchOffers.payout, addedMinutes: matchOffers.addedMinutes, reasons: matchOffers.reasons, pickupAt: matchOffers.pickupAt, dropoffAt: matchOffers.dropoffAt, expiresAt: matchOffers.expiresAt,
+    // Said before accepting: the first carrier collects from the company's address, not from the point.
+    atAddress: sql<boolean>`${shipments.pickupAddressId} is not null and ${shipmentLegs.position} = 0` })
     .from(matchOffers).innerJoin(shipments, eq(shipments.id, matchOffers.shipmentId)).innerJoin(companies, eq(companies.id, shipments.companyId)).innerJoin(shipmentLegs, eq(shipmentLegs.id, matchOffers.legId))
     .innerJoin(from, eq(from.id, shipmentLegs.fromPointId)).innerJoin(to, eq(to.id, shipmentLegs.toPointId))
     .where(and(eq(matchOffers.commuterId, commuterId), eq(matchOffers.status, 'open'), gt(matchOffers.expiresAt, new Date(now)))).orderBy(desc(matchOffers.scoreBp));

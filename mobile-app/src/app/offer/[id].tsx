@@ -10,7 +10,7 @@ import { useAction, useApi } from '@/lib/query';
 import { describeReason } from '@/lib/reasons';
 import { useT } from '@/lib/t';
 import { Icon } from '@/ui/icon';
-import { Button, Empty, Facts, Failed, Loading, Row, Rows } from '@/ui/kit';
+import { Button, Empty, Facts, Failed, Loading, Note, Row, Rows } from '@/ui/kit';
 import { BlockSheet } from '@/features/block-sheet';
 import { Punch } from '@/ui/punch';
 import { Screen } from '@/ui/screen';
@@ -37,6 +37,7 @@ export default function OfferTicket() {
           <Facts color={ink} muted={ink} items={[[t('الحجم', 'Size'), sizeShort(o.size, l)], [t('الوزن', 'Weight'), t(`${num(o.weightG / 1000, l, 1)} كيلو`, `${num(o.weightG / 1000, l, 1)} kg`)], [t('قيمته', 'Value'), money(o.declaredValue, l, o.currency)], [t('كاش تحصّله', 'Cash to collect'), o.cod ? money(o.cod, l, o.currency) : t('مفيش', 'None')]]} />
         </View>
       </Ticket>
+      {o.atAddress ? <Note><Tx w="semi">{t('هتاخده من عنوان الشركة في نفس المنطقة، مش من النقطة. العنوان بيظهرلك لما يتختم.', 'You collect it from the company’s address in that area, not from the point. The address appears once it is sealed.')}</Tx></Note> : null}
       <View style={{ gap: 8 }}><Tx>{sizeLabel(o.size, l)}. {t('الراسل بيصوّره ويختمه قبل ما تستلمه، وماينفعش تفتحه.', 'The sender photographs and seals it before you take it, and you never open it.')}</Tx><Tx w="semi">{t('الرفض مابيأثرش عليك في أي حاجة.', 'Saying no never counts against you.')}</Tx><Tx size={14} color={c.inkMuted}>{t(`العرض مفتوح لحد ${when(o.expiresAt, l)}.`, `Open until ${when(o.expiresAt, l)}.`)}</Tx><Tx w="bold" accessibilityRole="link" onPress={() => openLegal('prohibited', l)} style={{ textDecorationLine: 'underline', paddingVertical: 8 }}>{t('إيه الممنوع على الشبكة؟', 'What is not allowed on the network?')}</Tx></View>
       <Rows>{[<Row key="b" icon="block" title={t('ماتعرضوش عليا طرود الشركة دي', 'Stop offers from this company')} onPress={() => setStop(true)} />]}</Rows>
       <BlockSheet open={stop} close={() => setStop(false)} company={{ id: o.companyId, name: o.company }} note={t('عروضها هتختفي من عندك دلوقتي. الشركة مش هتعرف، وتقدر ترجع في كلامك من الإعدادات.', 'Its offers disappear now. The company is not told, and you can undo this in Settings.')} onDone={() => router.back()} />

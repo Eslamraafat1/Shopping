@@ -19,7 +19,7 @@ import { shippingApi } from './shipping';
 export const endpoints: readonly Endpoint[] = [...openApi, ...shippingApi, ...commuterApi, ...companyApi, ...accountApi, ...operationsApi, ...growthApi, ...connectionsApi, ...networkApi];
 const BASE = '/api/v1';
 const MAX_BODY = 256 * 1024;
-const PHOTO_PATHS = /^\/(me\/commuter\/documents|photos|companies\/[^/]+\/logo)$/;
+const PHOTO_PATHS = /^\/(me\/commuter\/documents|photos|companies\/[^/]+\/(logo|papers))$/;
 const MAX_PHOTO_BODY = 12 * 1024 * 1024;
 
 async function identify(db: Database, auth: Auth, request: Request): Promise<Actor | null> {

@@ -13,6 +13,8 @@ export const companies = pgTable('companies', {
   industry: text('industry'),
   phone: text('phone'),
   status: text('status', { enum: ['pending', 'verified', 'suspended'] }).notNull().default('pending'),
+  /** Set the first time support approves the company's papers. */
+  verifiedAt: instant('verified_at'),
   country: text('country').notNull().default('EG'),
   settings: jsonb('settings').$type<{ networkMode: 'open' | 'private' | 'private_then_open'; ownCouriersFirst: boolean; overflowAfterMin: number }>()
     .notNull().default({ networkMode: 'open', ownCouriersFirst: false, overflowAfterMin: 30 }),
@@ -35,6 +37,7 @@ export const companyDocuments = pgTable('company_documents', {
   kind: text('kind', { enum: ['commercial_register', 'tax_card', 'owner_id', 'other'] }).notNull(),
   storageKey: text('storage_key').notNull(),
   status: text('status', { enum: ['pending', 'accepted', 'rejected'] }).notNull().default('pending'),
+  deleteAfter: instant('delete_after').notNull(),
   createdAt: createdAt(),
 }, (t) => [index('company_documents_company_idx').on(t.companyId)]);
 

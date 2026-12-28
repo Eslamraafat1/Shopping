@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import * as C from '../company';
+import * as D from '../papers';
 import { endpoint, idParams } from './kit';
 
 const sub = z.object({ id: z.string().min(1).max(100), item: z.string().min(1).max(100) });
@@ -11,6 +12,11 @@ export const companyApi = [
     body: z.object({ networkMode: z.enum(['open', 'private', 'private_then_open']), ownCouriersFirst: z.boolean(), overflowAfterMin: z.int().min(0).max(1440) }), handler: (c, i) => C.saveSettings(c.db, c.actor, i.params.id, i.body) }),
   endpoint({ method: 'PUT', path: '/companies/{id}/branding', tag: 'Company', summary: 'Name, colour and messages on the tracking page', access: 'user', params: idParams,
     body: z.object({ displayName: z.string().trim().min(1).max(60), color: z.string().regex(/^#[0-9a-fA-F]{6}$/), messageAr: z.string().trim().max(200).optional(), messageEn: z.string().trim().max(200).optional() }), handler: (c, i) => C.saveBranding(c.db, c.actor, i.params.id, i.body) }),
+  endpoint({ method: 'GET', path: '/companies/{id}/papers', tag: 'Company', summary: 'Papers sent for verification', access: 'user', params: idParams, handler: async (c, i) => ({ items: await D.listPapers(c.db, c.actor, i.params.id) }) }),
+  endpoint({ method: 'PUT', path: '/companies/{id}/papers', tag: 'Company', summary: 'Upload a paper for verification; stored encrypted', access: 'user', params: idParams, body: z.object({ kind: z.enum(D.paperKinds), image: z.string().min(100).max(11_500_000) }), handler: (c, i) => D.uploadPaper(c.db, c.actor, i.params.id, i.body.kind, i.body.image, c.now) }),
+  endpoint({ method: 'GET', path: '/companies/{id}/addresses', tag: 'Company', summary: 'Saved pickup addresses', access: 'user', params: idParams, handler: async (c, i) => ({ items: await D.listAddresses(c.db, c.actor, i.params.id) }) }),
+  endpoint({ method: 'POST', path: '/companies/{id}/addresses', tag: 'Company', summary: 'Save a pickup address; stored encrypted', access: 'user', params: idParams, body: z.object({ label: z.string().trim().min(1).max(60), areaId: z.string().min(1).max(100), address: z.string().trim().min(8).max(300) }), handler: (c, i) => D.addAddress(c.db, c.actor, i.params.id, i.body) }),
+  endpoint({ method: 'DELETE', path: '/companies/{id}/addresses/{item}', tag: 'Company', summary: 'Remove a pickup address', access: 'user', params: sub, handler: async (c, i) => { await D.removeAddress(c.db, c.actor, i.params.id, i.params.item); return ok; } }),
   endpoint({ method: 'POST', path: '/companies/{id}/import', tag: 'Shipments', summary: 'Create drafts from CSV, with errors by row', access: 'user_or_key', idempotent: true, params: idParams, body: z.object({ csv: z.string().min(1).max(200_000) }),
     handler: (c, i) => C.importShipments(c.db, c.actor, i.params.id, i.body.csv, i.idempotencyKey!, c.now) }),
   endpoint({ method: 'GET', path: '/companies/{id}/network', tag: 'Private network', summary: 'Members of the private network', access: 'user_or_key', params: idParams, handler: (c, i) => C.listNetwork(c.db, c.actor, i.params.id) }),

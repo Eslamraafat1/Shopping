@@ -6,6 +6,7 @@ import { invoiceMonth, refreshReliability } from './growth';
 import { deleteExpiredIdentity } from './people';
 import { pushDue, tellRecipient } from './push';
 import { endPlans } from './plans';
+import { deleteExpiredPapers } from './papers';
 import { forgetRecipients } from './retention';
 import { closeOffers, dispatch, messageRecipients, noShows, overflowDue, stageDue } from './shipments';
 import { markLateCash } from './trust';
@@ -42,9 +43,9 @@ export const jobs = {
     await db.delete(rateLimits).where(lt(rateLimits.resetsAt, old));
     await db.delete(drafts).where(lt(drafts.expiresAt, old));
     await db.delete(idempotencyKeys).where(lt(idempotencyKeys.createdAt, new Date(now - 7 * 24 * 60 * MINUTE)));
-    const identity = await deleteExpiredIdentity(db, now), recipients = await forgetRecipients(db, now);
+    const identity = await deleteExpiredIdentity(db, now), papers = await deleteExpiredPapers(db, now), recipients = await forgetRecipients(db, now);
     await db.delete(jobRuns).where(lt(jobRuns.createdAt, new Date(now - 7 * 24 * 60 * MINUTE)));
-    return { identityDocumentsDeleted: identity, parcelsForgotten: recipients };
+    return { identityDocumentsDeleted: identity, companyPapersDeleted: papers, parcelsForgotten: recipients };
   } },
 } as const;
 export type JobName = keyof typeof jobs;

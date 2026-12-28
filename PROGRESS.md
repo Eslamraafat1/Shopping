@@ -340,6 +340,10 @@
 - [x] FAQ and app copy match the code (pay timing, photos, ID retention)
 - [x] Plan features and expiry are enforced
 
+## Gaps found in the final audit
+- [ ] A company uploads its papers, encrypted, and support reads them before verifying it
+- [ ] Optional pickup address: encrypted, shown only to the assigned commuter between sealing and pickup
+
 ## Gaps reported by the app build
 - [x] Reporting an incident and recording a failed handover are safe to retry (one record per key)
 - [x] Offers carry the company and the point names, so a company can be blocked before accepting
