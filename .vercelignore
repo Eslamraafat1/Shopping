@@ -1,0 +1,10 @@
+/mobile-app
+/BRIEF.md
+/.claude
+/scripts
+website/.data*
+website/.masters
+website/.env.local
+website/.next
+website/node_modules
+website/.uploads

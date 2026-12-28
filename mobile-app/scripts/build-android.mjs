@@ -4,8 +4,8 @@
 // Needs JAVA_HOME (JDK 17), ANDROID_HOME and, for aab, KEYSTORE_PROPERTIES: a file with storeFile, storePassword, keyAlias, keyPassword.
 // The work happens in BUILD_DIR, a short path, because Windows cannot compile deep folders.
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join, resolve } from 'node:path';
+import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const [kind, url] = process.argv.slice(2), here = resolve(dirname(fileURLToPath(import.meta.url)), '..'), store = kind === 'aab';
@@ -20,9 +20,9 @@ const run = (cmd, args, cwd) => { console.log(`> ${cmd} ${args.join(' ')}`); con
 
 mkdirSync(work, { recursive: true });
 const lock = readFileSync(join(here, 'package-lock.json'), 'utf8'), stamp = join(work, '.installed'), installed = existsSync(stamp) && readFileSync(stamp, 'utf8') === lock;
-rmSync(join(work, 'src'), { recursive: true, force: true });
+// Each entry is removed first: Node on Windows can crash when it copies a folder over an existing one.
 const skip = new Set(['node_modules', 'dist', 'dist-web', 'dist-android', '.expo', 'android', 'ios', '.android-build']);
-cpSync(here, work, { recursive: true, filter: (f) => dirname(f) !== here || !skip.has(basename(f)) });
+for (const name of readdirSync(here)) if (!skip.has(name)) { rmSync(join(work, name), { recursive: true, force: true }); cpSync(join(here, name), join(work, name), { recursive: true }); }
 if (!installed) { run('npm', ['ci', '--prefer-offline', '--no-audit', '--no-fund'], work); writeFileSync(stamp, lock); }
 run('npx', ['expo', 'prebuild', '-p', 'android', '--clean', '--no-install'], work);
 
@@ -42,7 +42,7 @@ org.gradle.parallel=false
 org.gradle.workers.max=2
 kotlin.compiler.execution.strategy=in-process
 `);
-run(process.platform === 'win32' ? 'gradlew.bat' : './gradlew', [store ? ':app:bundleRelease' : ':app:assembleRelease', '--no-daemon', '--console=plain'], android);
+run(process.platform === 'win32' ? '.\\gradlew.bat' : './gradlew', [store ? ':app:bundleRelease' : ':app:assembleRelease', '--no-daemon', '--console=plain'], android);
 mkdirSync(out, { recursive: true });
 const made = join(android, 'app/build/outputs', store ? 'bundle/release/app-release.aab' : 'apk/release/app-release.apk'), to = join(out, `belmarra-${store ? 'store.aab' : 'test.apk'}`);
 copyFileSync(made, to); console.log(`Done: ${to}`);

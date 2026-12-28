@@ -16,6 +16,8 @@ const config: NextConfig = {
   rewrites: async () => [{ source: '/:l(ar|en)/:path*.md', destination: '/md/:l/:path*' }],
   headers: async () => [
     { source: '/:path*', headers: securityHeaders },
+    // A trial address should not show up in search results.
+    ...(process.env.NOINDEX === '1' ? [{ source: '/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] }] : []),
     // Portals set their own policy, with a nonce, in proxy.ts.
     { source: '/:path((?!(?:ar|en)/(?:company|carrier|point|admin|me|sign-in)(?:/|$)).*)', headers: [{ key: 'Content-Security-Policy', value: contentSecurityPolicy() }] },
     // The map's worker joins Arabic letters with a script it evaluates. Only the worker may do that, never a page.
