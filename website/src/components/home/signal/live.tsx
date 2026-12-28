@@ -16,6 +16,6 @@ const mount: Mount = (section, { rtl }) => {
     next.style.visibility = 'visible'; const w = next.querySelector('[data-word]')!; gsap.killTweensOf(w); gsap.fromTo(w, { yPercent: back ? -105 : 105 }, { yPercent: 0, duration: 0.6, delay: old ? 0.25 : 0, ease: 'back.out(1.4)' }); gsap.fromTo(next.querySelector('[data-line]'), { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.4, delay: 0.4 });
   };
   const stop = progress(section, (p) => { show(Math.min(3, Math.floor(p * 4))); one.style.transform = `translateY(${Math.sin(p * Math.PI * 8) * 1.5}%)`; });
-  return () => { stop(); run?.pause(); gsap.killTweensOf(section.querySelectorAll('[data-word],[data-line]')); for (const n of [one, ...section.querySelectorAll<HTMLElement>('[data-who],[data-word],[data-line]')]) n.removeAttribute('style'); };
+  return () => { stop(); run?.pause(); gsap.killTweensOf(section.querySelectorAll('[data-word],[data-line]')); for (const n of [one, ...section.querySelectorAll<HTMLElement>('[data-who],[data-line]')]) n.removeAttribute('style'); gsap.set(section.querySelectorAll('[data-word]'), { clearProps: 'transform' }); };
 };
 export default mount;

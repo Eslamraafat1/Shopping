@@ -21,7 +21,7 @@ export function RaceStation({ l }: { l: Locale }) {
               <path d={d} stroke="currentColor" strokeWidth="5" strokeDasharray="2 12" strokeLinecap="round" vectorEffect="non-scaling-stroke" opacity=".55" />
               <path data-joy d={d} clipPath="url(#race-cut)" stroke="currentColor" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
             </svg>
-            <p className="absolute start-0 top-0 max-w-64 font-semibold leading-snug">{t('حماس العميل', "The customer's excitement")}</p>
+            <p className="absolute start-0 bottom-0 md:bottom-auto md:top-0 max-w-64 font-semibold leading-snug">{t('حماس العميل', "The customer's excitement")}</p>
             <span data-face aria-hidden className="absolute hidden size-14 -translate-x-1/2 -translate-y-1/2 live:block md:size-20" style={{ left: 0, top: '50%' }}><svg viewBox="0 0 80 80" fill="none"><circle cx="40" cy="40" r="35" fill="#fff" stroke="#2b0f25" strokeWidth="7" /><circle cx="29" cy="34" r="4.5" fill="#2b0f25" /><circle cx="51" cy="34" r="4.5" fill="#2b0f25" /><path data-mouth d="M25 47Q40 60 55 47" stroke="#2b0f25" strokeWidth="6" strokeLinecap="round" /></svg></span>
           </div>
           <div className="relative mt-4 grid gap-3 border-t-[6px] border-current bg-[#2b0f25] px-4 py-5 md:gap-5 text-white md:px-10 md:py-9">

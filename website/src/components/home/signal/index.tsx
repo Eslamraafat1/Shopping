@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { Locale } from '@/config/brand';
 import { tFor } from '@/lib/pair';
 import { Live } from '../live';
@@ -19,17 +20,19 @@ export function SignalStation({ l }: { l: Locale }) {
     [t('بنت رايحة شغلها', 'On her way to work'), t('بتختار نقط مقابلة عامة بس، وفي مواعيدها هي، وتقدر ترفض أي طرد.', 'She picks public meeting points only, at her own hours, and can refuse any parcel.')],
     [t('ساعتين فاضيين', 'Two free hours'), t('مش طالع مشوار النهارده؟ افتح «عند الطلب» ساعتين، واقفلها وقت ما تحب.', 'No trip today? Switch on “on demand” for two hours, and off whenever you like.')],
   ] as const;
+  // Width of each one-word answer in ems, so it always ends before the edge on a phone and before the hand on a wide screen.
+  const wide = l === 'ar' ? [2.45, 3.1] : [4.6, 3.05];
   return (
     <Station id="signal" pin={4.6} className="bg-mango text-on-line" live={<Live scene="signal" />}>
       <div className="stage px-4 py-16 md:px-10 live:py-0">
-        <h2 id="signal-title" className="max-w-3xl font-display text-2xl font-bold md:text-4xl live:absolute live:top-6 live:z-10 md:live:top-10">{t('إيد بتتمد، والميكروباص يقف. الإيد دي ممكن تكون إيد مين؟', 'A hand goes out and the microbus stops. Whose hand could it be?')}</h2>
+        <h2 id="signal-title" className="max-w-3xl font-display text-2xl font-bold md:text-4xl live:absolute live:inset-x-4 live:top-6 live:z-10 md:live:inset-x-10 md:live:top-10">{t('إيد بتتمد، والميكروباص يقف. الإيد دي ممكن تكون إيد مين؟', 'A hand goes out and the microbus stops. Whose hand could it be?')}</h2>
         <ol className="mt-12 grid gap-12 md:grid-cols-2 live:mt-0 live:contents">
           {who.map(([word, line], i) => (
             <li key={word} data-who className="grid grid-cols-[8rem_1fr] items-center gap-x-5 border-t-4 border-on-line pt-6 live:invisible live:static live:block live:border-0 live:p-0">
               <div className="live:hidden"><Hand i={i} className="w-full" /></div>
               <div className="live:contents">
-                <p className="overflow-hidden live:absolute live:inset-x-0 live:top-[13%] live:px-4 md:live:top-[17%] md:live:px-8"><span data-word className={`block font-display font-extrabold leading-[1.35] text-4xl ${i < 2 ? 'live:whitespace-nowrap live:text-[clamp(5rem,29vw,27rem)] live:leading-[1.25]' : 'live:text-[clamp(4rem,min(12vw,21svh),14rem)] live:leading-[1.2] md:live:max-w-[75%]'}`}>{word}</span></p>
-                <p data-line className="mt-2 max-w-md text-lg live:absolute live:bottom-8 live:start-4 live:mt-0 live:max-w-[min(26rem,48%)] live:text-lg live:font-semibold md:live:bottom-14 md:live:start-10 md:live:max-w-md md:live:text-2xl">{line}</p>
+                <p className="overflow-hidden live:absolute live:inset-x-0 live:top-[13%] live:px-4 md:live:top-[17%] md:live:px-8"><span data-word style={i < 2 ? ({ '--wide': wide[i] } as CSSProperties) : undefined} className={`block font-display font-extrabold leading-[1.35] text-4xl ${i < 2 ? 'live:whitespace-nowrap live:text-[length:min(calc((100vw_-_2rem)/var(--wide)),29vw)] live:leading-[1.25] md:live:text-[length:min(calc((100vw_-_10rem)*0.66/var(--wide)),56svh)]' : 'live:text-[clamp(4rem,min(12vw,21svh),14rem)] live:leading-[1.2] md:live:max-w-[75%]'}`}>{word}</span></p>
+                <p data-line className="mt-2 max-w-md text-lg live:absolute live:mt-0 live:font-semibold max-md:live:inset-x-0 max-md:live:bottom-0 max-md:live:z-10 max-md:live:min-h-28 max-md:live:max-w-none max-md:live:bg-on-line max-md:live:px-4 max-md:live:py-4 max-md:live:text-mango md:live:bottom-14 md:live:start-10 md:live:max-w-md md:live:text-2xl">{line}</p>
               </div>
             </li>
           ))}
