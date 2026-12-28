@@ -25,3 +25,10 @@ export function canDraw3D(): boolean {
   if (n.connection?.saveData || (n.deviceMemory ?? 8) < 3 || (n.hardwareConcurrency ?? 8) < 4) return false;
   try { const c = document.createElement('canvas'), gl = c.getContext('webgl2', { failIfMajorPerformanceCaveat: true }); gl?.getExtension('WEBGL_lose_context')?.loseContext(); return !!gl; } catch { return false; }
 }
+/** Resolves when the page has stood still for a moment, or after three seconds at most. Heavy work that starts then is not felt in the hand. */
+export const still = (): Promise<void> => new Promise((done) => {
+  let quiet = setTimeout(end, 180); const most = setTimeout(end, 3000);
+  function end() { clearTimeout(quiet); clearTimeout(most); window.removeEventListener('scroll', moved); done(); }
+  function moved() { clearTimeout(quiet); quiet = setTimeout(end, 180); }
+  window.addEventListener('scroll', moved, { passive: true });
+});

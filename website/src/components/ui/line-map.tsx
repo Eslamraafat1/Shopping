@@ -2,6 +2,7 @@
 import { useEffect, useRef } from 'react';
 import { useTheme } from 'next-themes';
 import type { GeoJSONSource, Map as Maplibre, Marker } from 'maplibre-gl';
+import { still } from '@/lib/motion';
 import type { Feature } from 'geojson';
 import { calm } from '@/lib/motion';
 import { useT } from '@/lib/t';
@@ -14,7 +15,7 @@ export default function LineMap({ line, points, colour = '#ffa91f', className = 
   const draw = useRef<(() => void) | null>(null);
   useEffect(() => {
     let dead = false; const el = box.current; if (!el) return;
-    void Promise.all([import('maplibre-gl'), import('maplibre-gl/dist/maplibre-gl.css')]).then(([g]) => {
+    void Promise.all([import('maplibre-gl'), import('maplibre-gl/dist/maplibre-gl.css'), still()]).then(([g]) => {
       if (dead) return;
       g.setWorkerUrl('/vendor/map-worker.mjs');
       const m = new g.Map({ container: el, style: `https://tiles.openfreemap.org/styles/${dark ? 'dark' : 'positron'}`, center: [31.24, 30.05], zoom: 10.2, attributionControl: { compact: true }, cooperativeGestures: true, dragRotate: false, pitchWithRotate: false, touchPitch: false, locale: l === 'ar' ? { 'CooperativeGesturesHandler.WindowsHelpText': 'دوس Ctrl مع عجلة الماوس عشان تكبّر الخريطة', 'CooperativeGesturesHandler.MacHelpText': 'دوس ⌘ مع التمرير عشان تكبّر الخريطة', 'CooperativeGesturesHandler.MobileHelpText': 'حرّك الخريطة بصباعين' } : {} }); map.current = m;
