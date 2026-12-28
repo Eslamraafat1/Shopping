@@ -286,10 +286,10 @@
 - [x] JSON-LD matching visible content
 - [x] llms.txt and Markdown versions of key pages
 - [x] Answer-first openings on key pages
-- [ ] Lighthouse mobile: Home
-- [ ] Lighthouse mobile: Brands
-- [ ] Lighthouse mobile: Pricing
-- [ ] Lighthouse mobile: article
+- [x] Lighthouse mobile: Home
+- [x] Lighthouse mobile: Brands
+- [x] Lighthouse mobile: Pricing
+- [x] Lighthouse mobile: article
 - [x] Initial marketing JS at or below 200KB gzipped
 - [x] Scroll scene frame rate, normal and 4x throttled
 
@@ -319,7 +319,7 @@
 ## 15. Finish
 - [x] Dockerfile and compose file (the standalone server was run here on real Postgres 17; the image itself was not built, no Docker on this machine)
 - [x] .env.example files with every variable explained
-- [ ] HANDOVER.md, Arabic then English
+- [x] HANDOVER.md, Arabic then English
 - [ ] Fresh clone works from HANDOVER.md alone
 - [ ] Final audit of the brief, repeated until nothing is added
 - [ ] Temporary files removed and no secrets committed
