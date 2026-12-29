@@ -1,4 +1,4 @@
-import { createHmac } from 'node:crypto';
+import { createHmac, generateKeyPairSync } from 'node:crypto';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { notifications, payments, plans, pushTokens, shipments, storeOrders, subscriptions } from '@/db/schema';
@@ -116,6 +116,20 @@ describe('messages, calls, push and files', () => {
     expect(await pushDue(h.db, at('12:01'))).toEqual({ sent: 1, removed: 1 });
     expect(await pushDue(h.db, at('12:02'))).toEqual({ sent: 0, removed: 0 });
     expect(await h.db.select().from(pushTokens)).toHaveLength(1);
+  });
+  it('pushes to Android through Firebase and leaves Expo tokens to Expo', async () => {
+    const key = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' }).toString(), file = JSON.stringify({ project_id: 'demo-app', client_email: 'push@demo-app.example', private_key: key });
+    for (const [k, v] of [['PUSH_DRIVER', 'firebase'], ['FIREBASE_API_BASE', mock.url], ['FIREBASE_TOKEN_URL', `${mock.url}/token`], ['FIREBASE_SERVICE_ACCOUNT', Buffer.from(file).toString('base64')]] as const) vi.stubEnv(k, v);
+    const one = (token: string) => ({ token, title: 'طرد على سكتك', body: 'افتح التطبيق', data: { kind: 'offer', shipmentId: 's1' } }), before = mock.calls.length;
+    expect(await sendPush([one('good-1'), one('dead-1'), one('broken-1'), one('ExponentPushToken[live]'), one('ExponentPushToken[dead]')])).toEqual({ dead: ['dead-1', 'ExponentPushToken[dead]'] });
+    const made = mock.calls.slice(before), first = made.find((c) => c.path.endsWith('messages:send'))!;
+    expect(made.filter((c) => c.path === '/token')).toHaveLength(1);
+    const { data } = (JSON.parse(first.body) as { message: { data: Record<string, string> } }).message;
+    expect(data).toMatchObject({ title: 'طرد على سكتك', message: 'افتح التطبيق', channelId: 'default' });
+    expect(JSON.parse(data.body!)).toEqual({ kind: 'offer', shipmentId: 's1' });
+    expect(await code(sendPush([one('broken-1')]))).toBe('Firebase answered 400');
+    vi.stubEnv('FIREBASE_SERVICE_ACCOUNT', '{"private_key":"secret"}');
+    expect(await code(sendPush([one('good-1')]))).toBe('FIREBASE_SERVICE_ACCOUNT is not a Firebase service account file');
   });
   it('stores private files in a signed bucket, or on disk, and refuses to climb out', async () => {
     vi.stubEnv('STORAGE_DRIVER', 's3');

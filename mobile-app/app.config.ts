@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { ExpoConfig } from 'expo/config';
 import { withInfoPlist, withMainApplication } from 'expo/config-plugins';
 import { brand } from './src/config/brand.ts';
@@ -7,6 +9,9 @@ const dev = process.env.APP_VARIANT === 'development';
 const id = dev ? `${brand.bundleId}.dev` : brand.bundleId;
 /** Given by `eas init`. Push messages and over-the-air fixes need it; everything else works without. */
 const projectId = process.env.EAS_PROJECT_ID;
+/** Firebase's file for Android notices, put here by `npm run firebase` in the website folder. It holds no secret: it ships inside every app. Without it the app works and has no push. */
+const firebase = process.env.GOOGLE_SERVICES_JSON || './google-services.json', firebaseAt = firebase.startsWith('./') ? join(__dirname, firebase) : firebase, hasFirebase = existsSync(firebaseAt);
+if (hasFirebase && !readFileSync(firebaseAt, 'utf8').includes(`"${id}"`)) throw new Error(`google-services.json has no Android app called ${id}. Add it in Firebase and download the file again.`);
 const pages = ['/track', '/ar/track', '/en/track', '/shared', '/ar/shared', '/en/shared'];
 
 /** Words of the permission questions live in locales/; these English ones are the fallback. */
@@ -84,7 +89,7 @@ const config: ExpoConfig = {
       'USE_BIOMETRIC', 'USE_FINGERPRINT', ...(dev ? [] : ['SYSTEM_ALERT_WINDOW']),
     ].map((p) => `android.permission.${p}`),
     intentFilters: [{ action: 'VIEW', autoVerify: true, category: ['BROWSABLE', 'DEFAULT'], data: pages.map((pathPrefix) => ({ scheme: 'https', host: brand.domain, pathPrefix })) }],
-    ...(process.env.GOOGLE_SERVICES_JSON ? { googleServicesFile: process.env.GOOGLE_SERVICES_JSON } : {}),
+    ...(hasFirebase ? { googleServicesFile: firebase } : {}),
   },
   web: { bundler: 'metro', output: 'single', favicon: './assets/favicon.png', name: brand.name.ar, lang: 'ar', themeColor: '#6a1b52' },
   plugins: [

@@ -20,6 +20,7 @@
     "contract:check": "node scripts/sync-contract.mjs --check",
     "og": "tsx scripts/og.mjs",
     "staff": "tsx scripts/staff.ts",
+    "firebase": "node scripts/firebase.mjs",
     "simulate": "tsx scripts/simulate.ts",
     "jobs": "node scripts/jobs.mjs",
     "e2e": "playwright test"

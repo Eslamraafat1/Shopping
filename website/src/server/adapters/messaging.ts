@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { brand } from '@/config/brand';
+import { sendToPhones } from './firebase';
 import { call, isProduction, need } from './http';
 
 const quiet = (what: string, detail: string): void => {
@@ -32,10 +33,22 @@ export async function connectCall(first: string, second: string): Promise<void> 
 }
 
 export type Push = { token: string; title: string; body: string; data: Record<string, string | number> };
-/** Expo push service, 100 at a time. Returns the tokens that no longer exist, so they can be removed. */
+/**
+ * `firebase`: Android phones straight through Firebase; a token made by Expo (iPhone) still goes to Expo.
+ * `expo`: everything through the Expo push service, 100 at a time.
+ * Returns the tokens that no longer exist, so they can be removed.
+ */
 export async function sendPush(messages: Push[]): Promise<{ dead: string[] }> {
   if (messages.length === 0) return { dead: [] };
+  if (process.env.PUSH_DRIVER === 'firebase') {
+    const byExpo = (m: Push): boolean => m.token.startsWith('Expo'), sent = await Promise.allSettled([sendToPhones(messages.filter((m) => !byExpo(m))), sendExpo(messages.filter(byExpo))]);
+    for (const s of sent) if (s.status === 'rejected') { if (messages.every(byExpo) || !messages.some(byExpo)) throw s.reason; console.error(`[push] ${(s.reason as Error).message}`); }
+    return { dead: sent.flatMap((s) => (s.status === 'fulfilled' ? s.value.dead : [])) };
+  }
   if (process.env.PUSH_DRIVER !== 'expo') { for (const m of messages) quiet('push', `${m.title}: ${m.body}`); return { dead: [] }; }
+  return sendExpo(messages);
+}
+async function sendExpo(messages: Push[]): Promise<{ dead: string[] }> {
   const ticket = z.object({ data: z.array(z.object({ status: z.enum(['ok', 'error']), details: z.object({ error: z.string().optional() }).optional() })) });
   const dead: string[] = [];
   for (let i = 0; i < messages.length; i += 100) {

@@ -1,11 +1,11 @@
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { companyMembers, networkMembers, payouts, users, webhookDeliveries } from '@/db/schema';
 import { loadKeyActor, loadUserActor, type UserActor } from '@/server/actor';
 import * as C from '@/server/company';
-import { runJob } from '@/server/jobs';
+import { keepUp, runJob } from '@/server/jobs';
 import { post } from '@/server/ledger';
 import { guardedLookup, isPrivateAddress } from '@/server/net';
 import { confirmShipment, createShipment, myOffers } from '@/server/shipments';
@@ -138,5 +138,16 @@ describe('jobs', () => {
     expect([a, b].filter((x) => (x as { skipped?: boolean }).skipped)).toHaveLength(1);
     expect(await runJob(h.db, 'expire-offers', now + 86_400_000)).toMatchObject({ expired: expect.any(Number) });
     await runJob(h.db, 'clean', now);
+  });
+  it('does the work of a request at once where no scheduler exists', async () => {
+    const t = Date.now() + 86_400_000;
+    expect(await keepUp(h.db, true, t)).toEqual(['expire-offers', 'match']);
+    // Another visitor in the same minute changes nothing, so nothing runs; an hour later one look is enough.
+    expect(await keepUp(h.db, false, t + 1000)).toEqual([]);
+    expect(await keepUp(h.db, false, t + 3_600_000)).toEqual(['expire-offers', 'match']);
+    // Notices are sent only when a real service is connected.
+    vi.stubEnv('PUSH_DRIVER', 'expo');
+    expect(await keepUp(h.db, true, t + 7_200_000)).toEqual(['expire-offers', 'match', 'push']);
+    vi.unstubAllEnvs();
   });
 });

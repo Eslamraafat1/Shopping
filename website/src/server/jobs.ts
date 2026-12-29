@@ -51,8 +51,7 @@ export const jobs = {
 export type JobName = keyof typeof jobs;
 
 /** Runs a job once per time slot, however many schedulers call it. */
-export async function runJob(db: Database, name: JobName, now = Date.now()): Promise<unknown> {
-  const slot = String(Math.floor(now / (jobs[name].every * MINUTE)));
+export async function runJob(db: Database, name: JobName, now = Date.now(), slot = String(Math.floor(now / (jobs[name].every * MINUTE)))): Promise<unknown> {
   const [mine] = await db.insert(jobRuns).values({ job: name, slot }).onConflictDoNothing().returning();
   if (!mine) return { skipped: true };
   try {
@@ -63,4 +62,25 @@ export async function runJob(db: Database, name: JobName, now = Date.now()): Pro
     await db.update(jobRuns).set({ error: error instanceof Error ? error.message : 'failed' }).where(eq(jobRuns.id, mine.id));
     throw error;
   }
+}
+
+const connected = (name: string): boolean => !['', 'console'].includes(process.env[name] ?? '');
+const pause = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+let lastLook = 0;
+/**
+ * For a host without an every-minute scheduler (JOBS_AFTER_REQUESTS=1): the work a request causes is done right after its answer.
+ * A change looks for people and sends notices within seconds. Reading does the same once a minute, which also closes offers that ran out.
+ */
+export async function keepUp(db: Database, changed: boolean, now = Date.now()): Promise<string[]> {
+  if (!changed && now - lastLook < MINUTE) return [];
+  lastLook = now;
+  // Slots of five seconds. A change that arrives in a used slot waits for the next one, so it is never missed.
+  let slot = `soon-${Math.floor(now / 5000)}`;
+  if (changed) { const [used] = await db.select({ id: jobRuns.id }).from(jobRuns).where(and(eq(jobRuns.job, 'match'), eq(jobRuns.slot, slot))).limit(1); if (used) { await pause(5000 - (now % 5000)); slot = `soon-${Math.floor(now / 5000) + 1}`; } }
+  const done: string[] = [], at = (): number => Math.max(now, Date.now());
+  for (const name of ['expire-offers', 'match', ...(connected('PUSH_DRIVER') ? ['push' as const] : []), ...(connected('WHATSAPP_DRIVER') ? ['recipients' as const] : [])] as const) {
+    try { const r = await runJob(db, name, at(), slot); if (!(r as { skipped?: boolean }).skipped) done.push(name); } catch (e) { console.error(`[jobs] ${name}: ${e instanceof Error ? e.message : 'failed'}`); }
+  }
+  for (const name of ['webhooks', 'trust'] as const) { try { await runJob(db, name, at()); } catch (e) { console.error(`[jobs] ${name}: ${e instanceof Error ? e.message : 'failed'}`); } }
+  return done;
 }

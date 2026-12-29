@@ -19,17 +19,18 @@ export function noticePath(kind: string, data: Record<string, unknown>): string 
 export type PushAnswer = 'on' | 'refused' | 'unavailable';
 /** Asked only from a button that says what will be sent. */
 export async function enablePush(): Promise<PushAnswer> {
-  if (Platform.OS === 'web' || !Device.isDevice) return 'unavailable';
+  if (Platform.OS === 'web' || (Platform.OS === 'ios' && !Device.isDevice)) return 'unavailable';
   // eslint-disable-next-line import/namespace -- the plugin cannot follow this package's compiled enum; the type checker does
   if (Platform.OS === 'android') await Notifications.setNotificationChannelAsync('default', { name: prefs().locale === 'ar' ? 'طرود ورسايل' : 'Parcels and messages', importance: Notifications.AndroidImportance.DEFAULT });
   let p = await Notifications.getPermissionsAsync();
   if (!p.granted && p.canAskAgain) p = await Notifications.requestPermissionsAsync();
   if (!p.granted) return 'refused';
   const projectId = (Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined)?.eas?.projectId;
-  if (!projectId) return 'unavailable';
+  if (Platform.OS !== 'android' && !projectId) return 'unavailable';
   try {
-    const { data } = await Notifications.getExpoPushTokenAsync({ projectId });
-    await api('PUT', '/me/push-token', { token: data, platform: Platform.OS });
+    // Android talks to Firebase itself and needs no Expo account. An iPhone goes through Expo.
+    const token = Platform.OS === 'android' ? String((await Notifications.getDevicePushTokenAsync()).data) : (await Notifications.getExpoPushTokenAsync({ projectId })).data;
+    await api('PUT', '/me/push-token', { token, platform: Platform.OS });
     return 'on';
   } catch { return 'unavailable'; }
 }
@@ -42,6 +43,8 @@ export function usePushTaps(ready: boolean): void {
     if (Platform.OS === 'web' || !ready) return;
     const open = (r: Notifications.NotificationResponse | null): void => { if (!r) return; const d = r.notification.request.content.data as Record<string, unknown>; Notifications.clearLastNotificationResponse(); router.push(noticePath(String(d.kind ?? ''), d)); };
     open(Notifications.getLastNotificationResponse());
+    // The phone's address for notices can change, so one that already said yes tells us again at each start. It asks nothing.
+    void pushIsOn().then((on) => { if (on) void enablePush(); });
     const s = Notifications.addNotificationResponseReceivedListener(open);
     return () => s.remove();
   }, [ready]);
