@@ -16,7 +16,7 @@ export function Street({ l, pays }: { l: Locale; pays: string[] }) {
       <i className="absolute inset-x-0 bottom-0 h-[18%] bg-[#4a2741]" /><i className="absolute inset-x-0 bottom-[16.5%] h-[3.5%] bg-[#f1dcc0]" />
       <i className="glide absolute bottom-[6%] left-0 block h-2 w-[260vw] bg-[repeating-linear-gradient(90deg,#ffe3ae_0_5vw,transparent_5vw_10vw)] [--t:20s] md:w-[200vw]" />
       <div className="glide absolute bottom-[18%] left-0 flex h-[74%] w-[440vw] calm:left-[44vw] [--t:30s] md:w-[260vw]">{[0, 1].map((half) => <div key={half} className="flex h-full w-1/2 shrink-0 justify-around">{pays.map((x, i) => <span key={i} className="relative flex h-full items-end"><span className="relative flex h-full flex-col items-center justify-end"><b className="unmir whitespace-nowrap rounded-lg border-[6px] border-[#2b0f25] bg-white px-3 py-1 font-display text-xl font-extrabold md:text-3xl" dir="auto">{x}</b><i className="h-[52%] w-2.5 bg-[#2b0f25]" /></span><Pic img={[armsUp[2], standing[1], armsUp[3], standing[0]][i % 4]!} l={l} alt="" sizes="9rem" className="ms-2 h-[58%] w-auto max-w-none" /></span>)}</div>)}</div>
-      <span className="absolute bottom-[3%] left-[8%] h-[56%] md:left-[14%] md:h-[66%]"><Pic img={microbus} l={l} alt="" sizes="(min-width: 768px) 46vw, 90vw" className="ride-bob h-full w-auto max-w-none" /></span>
+      <span className="absolute bottom-[3%] left-[8%] h-[56%] md:left-[14%] md:h-[66%]"><Pic img={microbus} l={l} priority alt="" sizes="(min-width: 768px) 46vw, 90vw" className="ride-bob h-full w-auto max-w-none" /></span>
     </div>
   );
 }
