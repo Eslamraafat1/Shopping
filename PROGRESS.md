@@ -359,3 +359,9 @@
 - [x] Testimonials added in admin appear on the site, and nothing shows without them
 - [x] Sign-in, tracking and offline pages are part of the automatic page check
 - [x] Changing the name in brand.ts changes it everywhere, proved by building with another name
+
+## Inner pages and notices
+- [x] Every inner page has its own scenes, drawn for its subject, with a still version for reduced motion
+- [x] Inner pages looked at on desktop and phone; a sample also in dark, without motion, and in English at 360 px
+- [x] Notices on Android go straight through Firebase; `npm run firebase -- <folder>` checks and installs the two files
+- [~] A real notice on a real phone: impossible here until the owner creates the Firebase project with their own Google account (HANDOVER.md section 6)

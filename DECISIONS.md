@@ -74,3 +74,6 @@
 - The caller's address is read from proxy headers only for the number of proxies in `TRUSTED_PROXIES`.
 - On the home page the trust level tables change with a short timed wipe, not with the scroll, so none is ever caught half drawn.
 - Tests run on PGlite and, with `TEST_DATABASE_URL`, on a real Postgres.
+- Android notifications go straight to Firebase, so no Expo account is needed; iPhone still uses Expo.
+- `JOBS_AFTER_REQUESTS=1` runs due jobs after a request has been answered, because the free Vercel plan has no every-minute schedule.
+- Inner pages: every page has its own opening, at least one scene in place of a list or table, and one of six endings. Shared code is in `website/src/components/scenes`, styles in `website/src/app/scenes.css`; all of it is complete and still without motion.

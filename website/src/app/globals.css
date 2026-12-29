@@ -228,7 +228,7 @@ section { --p: 1; }
 .wall-dot { animation: ride var(--d) linear infinite alternate; animation-delay: calc(var(--o) * -1 * var(--d)); }
 @keyframes ride { from { offset-distance: 0; } to { offset-distance: 100%; } }
 :root:not([data-motion='on']) :is(.wall-dot, .rail-dot) { animation: none; }
-[data-live] .wall-pane { position: absolute; inset: 0; --z: calc(var(--p) * 3.6 - .15 - var(--k)); scale: pow(3.4, clamp(-1.6, var(--z), 1.6)); opacity: clamp(0, 1.75 - 2.6 * max(var(--z), -1 * var(--z)), 1); }
+[data-live] .wall-pane { position: absolute; inset: 0; --at: calc(var(--p) * 3.6 - .15 - var(--k)); /* holds still for a while at full size, so it can be read */ --z: calc((var(--at) - clamp(-.25, var(--at), .25)) * 1.8); scale: pow(3.4, clamp(-1.6, var(--z), 1.6)); opacity: clamp(0, 1.75 - 2.6 * max(var(--z), -1 * var(--z)), 1); }
 [data-live] .wall-pane:first-child { transform-origin: 53% 43%; }
 /* Two networks */
 .rail-dot { animation: ride var(--d) linear infinite; animation-delay: calc(var(--o) * -1 * var(--d)); offset-distance: calc(var(--o) * 100%); }
@@ -255,11 +255,12 @@ section { --p: 1; }
 .grow-stop { position: absolute; z-index: 1; top: .2rem; inset-inline-start: 0; width: 3.6rem; height: 3.6rem; border-radius: 50%; background: var(--surface); border: .8rem solid var(--ink); }
 @media (width >= 48rem) { .grow-line::before, .grow-line::after { inset-inline-start: 2.2rem; width: 2.2rem; } .grow-stop { inset-inline-start: .6rem; width: 5.4rem; height: 5.4rem; border-width: 1.15rem; } }
 /* A screen taken apart into its sheets: tilted and spread in the middle of the scroll, flat at both ends. */
-.layers { perspective: 1900px; --open: 0; }
+.layers { perspective: 1900px; --open: 0; --lift: 92px; }
+@media (width < 48rem) { .layers { --lift: 46px; } }
 [data-live] .layers { --open: clamp(0, min((var(--p) - .1) * 9, (.92 - var(--p)) * 9), 1); }
 .layers-box { transform-style: preserve-3d; transform: rotateX(calc(var(--open) * 48deg)) rotateZ(calc(var(--open) * var(--flow, 1) * -26deg)) scale(calc(1 - var(--open) * .22)); }
-.layer { transform: translateZ(calc(var(--k) * 1px + var(--open) * var(--k) * 92px)); transition: transform .5s cubic-bezier(.3, 1.2, .5, 1), box-shadow .4s; }
-.layer[data-now] { transform: translateZ(calc(var(--k) * 1px + var(--open) * (var(--k) * 92px + 60px))); box-shadow: 0 0 0 10px #ffa91f; }
+.layer { transform: translateZ(calc(var(--k) * 1px + var(--open) * var(--k) * var(--lift))); transition: transform .5s cubic-bezier(.3, 1.2, .5, 1), box-shadow .4s; }
+.layer[data-now] { transform: translateZ(calc(var(--k) * 1px + var(--open) * (var(--k) * var(--lift) + var(--lift) * .65))); box-shadow: 0 0 0 10px #ffa91f; }
 /* Trust: the row of gates slides past one person. The arm turns while the person is in the gate. */
 [data-live] .gates-row { --gate: 100vw; --edge: 0px; transform: translateX(calc(var(--flow, 1) * (var(--edge) - var(--p) * 4 * var(--gate)))); width: max-content; }
 @media (width >= 48rem) { [data-live] .gates-row { --gate: 62vw; --edge: 19vw; } }

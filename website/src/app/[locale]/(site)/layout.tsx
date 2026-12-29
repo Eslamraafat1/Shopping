@@ -1,3 +1,4 @@
+import '@/app/scenes.css';
 import type { ReactNode } from 'react';
 import { setRequestLocale } from 'next-intl/server';
 import { NextIntlClientProvider } from 'next-intl';

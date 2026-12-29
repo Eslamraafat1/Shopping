@@ -121,7 +121,7 @@ npx tsx ../mobile-app/scripts/local-server.mts
    ```
 
    كرّر الأمر ده بعد أي تحديث فيه ملفات جديدة في `drizzle`.
-6. انشر. المهام الدورية (المطابقة، الإشعارات، الفواتير) مواعيدها في `website/vercel.crons.json`، ومنها مهام كل دقيقة محتاجة باقة Vercel Pro. لو معاك الباقة، حط `crons` بتاعته مكان اللي في `vercel.json`. لو لأ، خلي أي خدمة مواعيد تنادي نفس العناوين بـ `Authorization: Bearer CRON_SECRET`. `vercel.json` فيه المهام اليومية بس، ودي شغالة على الباقة المجانية. من غير مهام كل دقيقة الموقع بيفتح، بس المطابقة التلقائية والإشعارات بتقف.
+6. انشر. المهام الدورية (المطابقة، الإشعارات، الفواتير) مواعيدها في `website/vercel.crons.json`، ومنها مهام كل دقيقة محتاجة باقة Vercel Pro. لو معاك الباقة، حط `crons` بتاعته مكان اللي في `vercel.json`. لو لأ، خلي أي خدمة مواعيد تنادي نفس العناوين بـ `Authorization: Bearer CRON_SECRET`. `vercel.json` فيه المهام اليومية بس، ودي شغالة على الباقة المجانية. ومن غير مهام كل دقيقة، حط `JOBS_AFTER_REQUESTS=1` والمطابقة والإشعارات هتشتغل بعد أي حركة على الموقع أو التطبيق. لو مفيش أي حركة خالص، بيستنوا أول زائر.
 
 ### الطريقة ب: سيرفر خاص بـ Docker
 
@@ -168,10 +168,23 @@ npm run staff -- you@your-domain.com admin
 | Twilio | كود الدخول، ومكالمات بتخفي الرقمين | `SMS_DRIVER=twilio`، `CALL_DRIVER=twilio`، `TWILIO_*` |
 | WhatsApp Cloud API | لينك التتبع للمستلم | `WHATSAPP_DRIVER=cloud` و `WHATSAPP_*` |
 | Resend | لينك كلمة السر الجديدة | `EMAIL_DRIVER=resend`، `RESEND_API_KEY`، `EMAIL_FROM` |
-| Expo | إشعارات التطبيق | `PUSH_DRIVER=expo` |
+| Firebase | إشعارات أندرويد من غير حساب Expo | `PUSH_DRIVER=firebase` و `FIREBASE_SERVICE_ACCOUNT` |
+| Expo | إشعارات آيفون، أو الاتنين لو بنيت بـ EAS | `PUSH_DRIVER=expo` |
 | S3 | الصور والملفات الخاصة | `STORAGE_DRIVER=s3` و `S3_*` |
 
 **عناوين إشعار الدفع:** `https://your-domain.com/api/hooks/payments/paymob` أو `/tap`.
+
+**تشغيل إشعارات أندرويد بـ Firebase (ببلاش):**
+
+1. ادخل https://console.firebase.google.com بحساب Google، واعمل مشروع. Google Analytics مش مطلوب.
+2. من Project settings ثم General ضيف تطبيقين Android: `app.belmarra.mobile` (نسخة المتجر) و `app.belmarra.mobile.dev` (نسخة التجربة).
+3. نزّل `google-services.json` بعد إضافة التطبيقين، عشان يبقى فيه الاتنين.
+4. من Service accounts دوس Generate new private key. الملف ده سر: ماتبعتهوش لحد وماترفعهوش على GitHub.
+5. حط الملفين في فولدر برّه المشروع، زي `D:\belmarra-release\firebase`.
+6. من فولدر `website`: `npm run firebase -- D:\belmarra-release\firebase` يراجع الملفين ويسأل Google. ضيف `--apply` وهو يحط الإعدادات على Vercel وملف التطبيق مكانه.
+7. ارفع التغيير على GitHub. الموقع بينزل، والتطبيق بيتبني من جديد بالإشعارات. نزّل النسخة الجديدة ووافق على الإشعارات.
+
+الكود متجرّب على مزوّد وهمي بس. أول إشعار حقيقي هيبقى بعد الخطوات دي.
 
 **قالب واتساب** لازم Meta توافق عليه باسم `order_confirmed`، نوع Utility، باللغتين (`ar` و `en`):
 
@@ -202,7 +215,7 @@ npm run staff -- you@your-domain.com admin
 1. غيّر `EXPO_PUBLIC_API_URL` و `EXPO_PUBLIC_SITE_URL` في `eas.json` لعنوانك.
 2. `npx eas-cli login`
 3. `npx eas-cli init`، وحط الرقم اللي يطلع في متغير `EAS_PROJECT_ID`.
-4. Firebase: ضيف تطبيق أندرويد بنفس `bundleId` اللي في `brand.ts`، ونزّل `google-services.json`، وحطه كمتغير ملف `GOOGLE_SERVICES_JSON` في EAS، وضيف مفتاح FCM V1.
+4. لو هتبني بـ EAS: ضيف في Firebase تطبيق أندرويد بنفس `bundleId` اللي في `brand.ts`، ونزّل `google-services.json`، وحطه كمتغير ملف `GOOGLE_SERVICES_JSON` في EAS، وضيف مفتاح FCM V1.
 5. نسخة تجربة لأندرويد: `npx eas-cli build -p android --profile preview`. هتطلعلك APK تنزّله على موبايلك.
 6. جرّب على موبايل حقيقي: الكاميرا، والإشعارات، وتسليم بين موبايلين، ووضع الطيران، والتبديل بين العربي والإنجليزي.
 7. صوّر الشاشات من جديد من الموبايل. الصور اللي في `store/graphics` متاخدة من نسخة المتصفح ببيانات تجريبية.
@@ -275,7 +288,7 @@ npm run staff -- you@your-domain.com admin
 
 - JavaScript أول تحميل: كل صفحات الموقع العام (114) تحت 200 كيلوبايت مضغوطة، والبناء بيقف لو صفحة عدّت الحد.
 - مشاهد الرئيسية وقت النزول: حوالي 57 إطار في الثانية على الكمبيوتر ومقاس الموبايل، و37 لـ 44 لما نبطّأ المعالج 4 مرات.
-- الموقع: 204 اختبار نجحوا، منهم 118 على قاعدة بيانات، ونفس الـ 118 نجحوا كمان على PostgreSQL 17 حقيقي.
+- الموقع: 206 اختبار نجحوا، منهم 118 على قاعدة بيانات، ونفس الـ 118 نجحوا كمان على PostgreSQL 17 حقيقي.
 - المتصفح: 23 رحلة نجحت، بالعربي والإنجليزي: من أول الشحنة لحد التحويل، والتسليم على مرحلتين، والمرتجع، والبلاغ اللي بيوقف الفلوس، وكل صفحات الموقع واللوحات (أخطاء، لينكات، عرض 360، وسهولة الوصول).
 - التطبيق: 50 اختبار نجحوا، وفحص Expo من غير ملاحظات (20 من 20)، وتصدير أندرويد وآيفون نجح.
 - التطبيق المبني على محاكي أندرويد 14 (على GitHub، بيتعاد بعد كل بناء): نسخة التجربة فتحت 10 من 10 من غير بيانات سابقة، والدخول وكل تابات الكمشوار والشركة ونقطة الاستلام اشتغلوا، والحساب بيفضل مفتوح بعد القفل، ورسالة «مفيش نت» بتظهر. نسخة المتجر فتحت 3 من 3، واشتغلت بحساب الكمشوار. الصور في ملفات `phone-check-*.zip` على صفحة نسخ التجربة.
@@ -413,7 +426,7 @@ Every variable is explained in `website/.env.example`. Four are required in prod
    ```
 
    Repeat this after any update that adds files to `drizzle`.
-6. Deploy. The timed jobs (matching, notifications, invoices) are listed in `website/vercel.crons.json`. Some run every minute, which needs Vercel Pro. If you have it, use its `crons` in place of those in `vercel.json`. If not, let any scheduler call the same addresses with `Authorization: Bearer CRON_SECRET`. `vercel.json` holds only the daily jobs, which the free plan allows. Without the every-minute jobs the site opens, but automatic matching and notifications stop.
+6. Deploy. The timed jobs (matching, notifications, invoices) are listed in `website/vercel.crons.json`. Some run every minute, which needs Vercel Pro. If you have it, use its `crons` in place of those in `vercel.json`. If not, let any scheduler call the same addresses with `Authorization: Bearer CRON_SECRET`. `vercel.json` holds only the daily jobs, which the free plan allows. Without the every-minute jobs, set `JOBS_AFTER_REQUESTS=1`: matching and notifications then run right after any activity on the site or app. With no activity at all, they wait for the next visitor.
 
 ### Option B: your own server with Docker
 
@@ -460,10 +473,23 @@ In production, any service still set to its trial mode refuses to run instead of
 | Twilio | Sign-in codes, and calls that hide both numbers | `SMS_DRIVER=twilio`, `CALL_DRIVER=twilio`, `TWILIO_*` |
 | WhatsApp Cloud API | The tracking link for recipients | `WHATSAPP_DRIVER=cloud` and `WHATSAPP_*` |
 | Resend | Links for a new password | `EMAIL_DRIVER=resend`, `RESEND_API_KEY`, `EMAIL_FROM` |
-| Expo | App notifications | `PUSH_DRIVER=expo` |
+| Firebase | Android notifications without an Expo account | `PUSH_DRIVER=firebase` and `FIREBASE_SERVICE_ACCOUNT` |
+| Expo | iPhone notifications, or both when you build with EAS | `PUSH_DRIVER=expo` |
 | S3 | Private photos and files | `STORAGE_DRIVER=s3` and `S3_*` |
 
 **Payment notification addresses:** `https://your-domain.com/api/hooks/payments/paymob` or `/tap`.
+
+**Android notifications with Firebase (free):**
+
+1. Open https://console.firebase.google.com with a Google account and create a project. Google Analytics is not needed.
+2. In Project settings, General, add two Android apps: `app.belmarra.mobile` (store) and `app.belmarra.mobile.dev` (trial).
+3. Download `google-services.json` after adding both, so that it contains both.
+4. In Service accounts press Generate new private key. That file is a secret: send it to nobody and keep it off GitHub.
+5. Put both files in a folder outside the project, such as `D:\belmarra-release\firebase`.
+6. In `website`: `npm run firebase -- D:\belmarra-release\firebase` checks the files and asks Google. Add `--apply` to set Vercel and put the app's file in place.
+7. Push to GitHub. The site deploys and the app is rebuilt with notifications. Install the new build and allow notifications.
+
+This has been tested against a stand-in only. The first real notification comes after these steps.
 
 **WhatsApp template:** Meta must approve one named `order_confirmed`, category Utility, in both languages (`ar` and `en`). The text is in the Arabic section 6 above.
 
@@ -490,7 +516,7 @@ Run every command in `mobile-app`. You need an Expo account, an Apple Developer 
 1. In `eas.json`, change `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_SITE_URL` to your address.
 2. `npx eas-cli login`
 3. `npx eas-cli init`, then put the id it gives in the `EAS_PROJECT_ID` variable.
-4. Firebase: add an Android app with the `bundleId` from `brand.ts`, download `google-services.json`, add it to EAS as the file variable `GOOGLE_SERVICES_JSON`, and add the FCM V1 key.
+4. If you build with EAS: in Firebase add an Android app with the `bundleId` from `brand.ts`, download `google-services.json`, add it to EAS as the file variable `GOOGLE_SERVICES_JSON`, and add the FCM V1 key.
 5. Android test build: `npx eas-cli build -p android --profile preview`. It gives an APK to install on your phone.
 6. Test on real phones: camera, notifications, a handover between two phones, airplane mode, and switching between Arabic and English.
 7. Take the store pictures again on a phone. Those in `store/graphics` come from the browser build with demo data.
@@ -563,7 +589,7 @@ These are the Arabic pages, from a server on the same computer. Hosting will cha
 
 - First-load JavaScript: all 114 public pages are under 200 KB compressed, and the build stops if one passes that.
 - Home scenes while scrolling: about 57 frames a second at desktop and phone size, and 37 to 44 with the processor slowed four times.
-- Website: 204 tests passed. 118 of them use a database, and the same 118 also passed on a real PostgreSQL 17.
+- Website: 206 tests passed. 118 of them use a database, and the same 118 also passed on a real PostgreSQL 17.
 - Browser: 23 journeys passed, in Arabic and English: from shipment to payout, a two-stage relay, a return, a report that holds the money, and every public and portal page (errors, links, 360 px width and accessibility).
 - App: 50 tests passed, Expo's own check has no remarks (20 of 20), and the Android and iPhone exports succeeded.
 - The built app on an Android 14 emulator (on GitHub, repeated after every build): the trial build opened 10 times out of 10 with no earlier data. Sign-in and every tab worked for the commuter, the company and the pickup point, the account stayed signed in after closing, and the "no signal" message appeared. The store build opened 3 times out of 3 and worked with the commuter account. The pictures are in the `phone-check-*.zip` files on the trial release page.

@@ -20,6 +20,8 @@ function plain(n: number, l: Locale, min: number, max: number): string {
   if (l === 'en') return (minus ? '-' : '') + text;
   return (minus ? '\u061c-' : '') + text.replace(/[\d.,]/g, (c) => (c === ',' ? '٬' : c === '.' ? '٫' : '٠١٢٣٤٥٦٧٨٩'[Number(c)]!));
 }
+/** Digits exactly as they are, in the script of the page. */
+export const digits = (x: string | number, l: Locale): string => (l === 'ar' ? String(x).replace(/\d/g, (c) => '٠١٢٣٤٥٦٧٨٩'[Number(c)]!) : String(x));
 export const num = (n: number, l: Locale, digits = 0): string => plain(n, l, 0, digits);
 /** Basis points in: 1000 is 10%, 50 is 0.5%. */
 export const percent = (bp: number, l: Locale): string => plain(bp / 100, l, 0, 1) + (l === 'ar' ? '٪\u061c' : '%');

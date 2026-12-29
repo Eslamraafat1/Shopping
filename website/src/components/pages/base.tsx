@@ -1,6 +1,8 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { Locale } from '@/config/brand';
 import { stopName } from '@/config/nav';
+import { Drive } from '@/components/pages/drive';
+import { Askers, Lit, RideIn, type Ride } from '@/components/scenes/shared';
 import { Go, Plain, To } from '@/components/site/go';
 import { answers } from '@/content/answers';
 import { crumbs } from '@/lib/seo';
@@ -23,31 +25,29 @@ export interface Qa { q: string; a: ReactNode; text?: string }
 export function Questions({ l, items, title, className = '' }: { l: Locale; items: Qa[]; title: string; className?: string }) {
   return (
     <section className={`${pad} py-16 md:py-24 ${className}`}>
-      <div className="grid gap-8 lg:grid-cols-[1fr_1.6fr]"><H2 className="lg:sticky lg:top-28 lg:self-start">{title}</H2>
-        <div className="border-t-4 border-ink">{items.map((x) => <details key={x.q} className="group border-b-4 border-ink"><summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-5 py-3 font-display text-xl font-bold md:text-2xl [&::-webkit-details-marker]:hidden">{x.q}<span aria-hidden className="size-6 shrink-0 rounded-full border-[6px] border-current group-open:bg-mango" /></summary><div className="max-w-3xl pb-6 text-lg leading-loose">{x.a}</div></details>)}</div>
-      </div>
+      <H2 className="mb-14 max-w-5xl md:mb-24">{title}</H2><Askers l={l} items={items} from={title.length} />
       <Ld data={{ '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: l, mainEntity: items.map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.text ?? String(x.a) } })) }} />
     </section>
   );
 }
 const fields = { mango: 'bg-mango text-on-line', sky: 'bg-sky text-on-line', pistachio: 'bg-pistachio text-on-line', aubergine: 'bg-[#6a1b52] text-white', ink: 'bg-[#2b0f25] text-white' } as const;
-/** Every page ends at an interchange: one thing to do here, one line to change to. */
-export function NextStop({ l, title, href, action, next, tone = 'mango', children }: { l: Locale; title: string; href: string; action: string; next: string; tone?: keyof typeof fields; children?: ReactNode }) {
+/** Every page ends at an interchange: something pulls in, with one thing to do here and one line to change to. */
+export function NextStop({ l, title, href, action, next, tone = 'mango', ride = 'bus', children }: { l: Locale; title: string; href: string; action: string; next: string; tone?: keyof typeof fields; ride?: Ride; children?: ReactNode }) {
   const t = tFor(l), dark = tone === 'aubergine' || tone === 'ink';
   return (
-    <section className={`${fields[tone]} overflow-hidden`}>
-      <div className={`${pad} grid gap-8 py-16 md:py-24`}>
-        <H2 className="max-w-5xl text-[clamp(2.4rem,6.4vw,6.4rem)]">{title}</H2>{children ? <p className="max-w-2xl text-xl">{children}</p> : null}
+    <section className={`${fields[tone]} flex min-h-[calc(100svh-var(--head))] flex-col overflow-hidden`}>
+      <div className={`${pad} relative z-10 grid gap-7 pt-14 md:pt-20`}>
+        <H2 className="max-w-6xl text-[clamp(2.6rem,min(7.4vw,13svh),8rem)]">{title}</H2>{children ? <p className="max-w-2xl text-xl">{children}</p> : null}
         <div className="flex flex-wrap items-center gap-x-10 gap-y-4"><Go href={href} l={l} big tone={dark ? 'mango' : 'ink'} {...(dark ? { className: 'text-[#2b0f25]!' } : { className: 'bg-[#2b0f25]! text-white!' })}>{action}</Go><Plain href={next} l={l} className={dark ? '' : 'decoration-white'}>{t('المحطة الجاية:', 'Next stop:')} {stopName(next, l)}</Plain></div>
       </div>
-      <svg viewBox="0 0 1200 60" className="-mb-px block w-full rtl:-scale-x-100" fill="none" aria-hidden><path d="M-10 18H760l28 24H1210" stroke="currentColor" strokeWidth="9" /><circle cx="774" cy="30" r="13" fill={dark ? '#6a1b52' : '#fff'} stroke="currentColor" strokeWidth="7" /></svg>
+      <RideIn l={l} ride={ride} dark={dark} />
     </section>
   );
 }
 /** The page's main question, answered at once in 40 to 60 words. */
 export function Direct({ l, path }: { l: Locale; path: string }) {
   const x = answers.find((a) => a.path === path)!, i = l === 'ar' ? 0 : 1;
-  return <section className="border-y-[8px] border-ink bg-surface"><div className={`${pad} grid gap-x-14 gap-y-4 py-10 md:py-14 lg:grid-cols-[1fr_1.9fr]`}><h2 className="font-display text-3xl font-extrabold leading-snug md:text-4xl md:leading-snug">{x.q[i]}</h2><p className="text-xl leading-loose md:text-2xl md:leading-[1.8]">{x.a[i]}</p></div></section>;
+  return <section className="border-y-[8px] border-ink bg-surface"><Drive /><div className={`${pad} py-14 md:py-24`}><h2 className="inline-block rounded-full bg-mango px-6 py-1.5 font-display text-xl font-extrabold text-on-line md:px-9 md:text-3xl md:leading-relaxed">{x.q[i]}</h2><p className="mt-6 max-w-[88rem] font-display text-[clamp(1.45rem,3vw,3.1rem)] font-bold leading-[1.75]"><Lit>{x.a[i]!}</Lit></p></div></section>;
 }
 /** For pages that belong to someone else: our header and footer step aside. A `body:has()` rule would do it too, but it makes the browser restyle every page whenever anything is added to the body. */
 export const ShopOnly = () => <style>{'body > :is(header, footer), .site-header { display: none; }'}</style>;

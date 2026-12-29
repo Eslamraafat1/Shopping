@@ -30,7 +30,7 @@ export default async function Page({ params }: Props) {
         <Ld data={{ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: a[l].title, description: a[l].description, datePublished: a.date, dateModified: a.date, inLanguage: l, image: `${siteUrl()}/og/blog-${slug}-${l}.jpg`, mainEntityOfPage: urlOf(l, `/blog/${slug}`), author: { '@type': 'Organization', '@id': orgId(), name: brand.name[l] }, publisher: { '@id': orgId() } }} />
       </article>
       <nav aria-label={t('اقرا كمان', 'Read next')} className="border-t-4 border-grout bg-surface"><h2 className={`${pad} pt-12 text-3xl font-extrabold md:text-5xl`}>{t('اقلب الصفحة', 'Turn the page')}</h2><ul className={`${pad} grid gap-x-10 py-8 md:grid-cols-3`}>{others.map((x) => <li key={x.slug} className="border-t-[6px] border-ink py-5"><To href={`/blog/${x.slug}`} l={l} className="font-display text-2xl font-bold leading-snug underline-offset-4 hover:underline">{x[l].title}</To><p className="mt-2 text-lg">{x[l].description}</p></li>)}</ul></nav>
-      <NextStop l={l} title={t('من الكلام للسكة.', 'From reading to riding.')} href={door[3]} action={t(door[1], door[2])} next={door[0]} tone="sky" />
+      <NextStop l={l} title={t('من الكلام للسكة.', 'From reading to riding.')} href={door[3]} action={t(door[1], door[2])} next={door[0]} tone="sky" ride="walk" />
     </>
   );
 }

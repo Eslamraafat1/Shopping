@@ -30,7 +30,7 @@ export default async function Page({ params }: PageProps) {
         </div>
         <Shoulder />
       </Sec>
-      <NextStop l={l} title={t('قريت؟ جرّب بإيدك.', 'Read enough? Try it.')} href="/earnings" action={t('احسب مشوارك', 'Work out your trip')} next="/help" tone="mango" />
+      <NextStop l={l} title={t('قريت؟ جرّب بإيدك.', 'Read enough? Try it.')} href="/earnings" action={t('احسب مشوارك', 'Work out your trip')} next="/help" tone="mango" ride="walk" />
     </>
   );
 }

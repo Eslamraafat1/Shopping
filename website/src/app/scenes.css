@@ -1,0 +1,102 @@
+/* ---------- inner pages: scenes. `--p` comes from <Drive/>; 1 is the finished picture, and without motion everything below stands still and complete. ---------- */
+[dir='rtl'] :is(.mir, .unmir) { scale: -1 1; }
+[data-motion='on'] .ride-bob { animation: ride-bob .62s ease-in-out infinite alternate; } @keyframes ride-bob { from { transform: translateY(0) rotate(-.6deg); } to { transform: translateY(-2.2%) rotate(.8deg); } }
+/* The answer lights up as it is read. The unlit colour is already easy to read. */
+.lit { color: color-mix(in oklab, var(--ink) calc(clamp(0, (var(--p) - .14 - var(--i) * .3) * 12, 1) * 100%), var(--ink-muted)); }
+/* One of several, one at a time. The first is there before any script. */
+[data-motion='on'] :is(.sky-hour, .sky-crowd, .wheel-word, .flood-word) { opacity: 0; visibility: hidden; transition: opacity .3s, transform .5s cubic-bezier(.2, .8, .2, 1), visibility .3s; transform: translateY(2rem); }
+[data-motion='on'] :is(.sky-hour, .sky-crowd, .wheel-word, .flood-word):is([data-now], section:not([data-live]) [data-at='0']) { opacity: 1; visibility: visible; transform: none; }
+
+/* Questions */
+.asker-clip { top: -2.4rem; border-radius: 0 0 .7rem .7rem; } @media (width >= 48rem) { .asker-clip { top: -4.5rem; } }
+.asker-who { translate: calc(var(--flow, 1) * -50%) 17%; transition: translate .5s cubic-bezier(.3, 1.5, .5, 1); }
+.asker:has(details[open]) .asker-who { translate: calc(var(--flow, 1) * -50%) 0; }
+.asker-said { transition: transform .4s cubic-bezier(.3, 1.4, .5, 1); }
+@media (hover: hover) { [data-motion='on'] .asker:hover .asker-said { transform: translateX(calc(var(--flow, 1) * .7rem)); } .asker:hover .asker-who { translate: calc(var(--flow, 1) * -50%) 5%; } }
+
+/* How a page ends */
+.ride-vehicle { transform: translateX(calc((1 - clamp(0, (var(--p) - .1) * 3, 1)) * -130%)); }
+[data-motion='on'] .ride-hail { transform-origin: 50% 90%; animation: hail 1.1s ease-in-out infinite alternate; } @keyframes hail { from { rotate: -3deg; } to { rotate: 4deg; } }
+.ride-step { transform: translateX(calc((1 - clamp(0, (var(--p) - .08) * 2.7, 1)) * var(--s) * -1vw)); }
+.ride-train { transform: translateX(calc((1 - clamp(0, (var(--p) - .08) * 3.4, 1)) * -110%)); }
+.ride-door-a { transform: translateX(calc(clamp(0, (var(--p) - .38) * 9, 1) * -90%)); } .ride-door-b { transform: translateX(calc(clamp(0, (var(--p) - .38) * 9, 1) * 90%)); }
+.ride-drop { transform: translateY(calc((1 - clamp(0, var(--p) * 13 - 1.6 - var(--k) * .38, 1)) * -110svh)); }
+.ride-hand { transform: translateY(calc((1 - clamp(0, var(--p) * 9 - 1.4 - var(--k) * .4, 1)) * 100%)); }
+.ride-tossed { transform: translateX(49vw); } [data-motion='on'] .ride-tossed { animation: tossed 6.4s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+@keyframes tossed { 0%, 8% { transform: translate(0, 0); } 20% { transform: translate(12vw, -5rem) rotate(9deg); } 32%, 38% { transform: translate(24vw, 0); } 49% { transform: translate(36vw, -5rem) rotate(-8deg); } 60%, 66% { transform: translate(48vw, 0); } 79% { transform: translate(60vw, -5rem) rotate(9deg); } 92%, 100% { transform: translate(72vw, 0); } }
+.ride-into { transform: translateY(calc(-60svh + clamp(0, var(--p) * 9 - 1.4 - var(--k) * .6, 1) * (62svh - var(--k) * 1.6rem))) rotate(calc((var(--k) - 1) * 13deg)); }
+
+/* Openings */
+[data-motion='on'] .glide { animation: glide var(--t, 40s) linear infinite; } [data-motion='on'] .stroll { animation: glide var(--t, 40s) linear infinite reverse; } [data-motion='on'] .stroll-back { animation-direction: normal; }
+@keyframes glide { to { transform: translateX(-50%); } }
+.meet-a { transform: translateX(-122%); } .meet-b { transform: translateX(22%); } .meet-box { transform: translateX(4%) rotate(3deg); }
+@media (width >= 64rem) { .half-a > * { padding-inline-end: 7rem; } .half-b > * { padding-inline-start: 7rem; } }
+[data-motion='on'] .meet-a { animation: meet-a 2s cubic-bezier(.3, .4, .4, 1) backwards; } @keyframes meet-a { from { transform: translateX(-70vw); } }
+[data-motion='on'] .meet-b { animation: meet-b 2s cubic-bezier(.3, .4, .4, 1) backwards; } @keyframes meet-b { from { transform: translateX(60vw); } }
+[data-motion='on'] .meet-box { animation: meet-box 3.4s cubic-bezier(.4, 0, .3, 1) backwards; } @keyframes meet-box { 0% { transform: translateX(-75vw); } 58% { transform: translateX(-104%); } 78% { transform: translate(-50%, -3.2rem) rotate(-12deg); } }
+[data-motion='on'] .meet-pin { animation: meet-pin .7s 2s cubic-bezier(.3, 1.6, .5, 1) backwards; } @keyframes meet-pin { from { transform: translateY(-140%); } }
+[data-motion='on'] .meet-say { animation: meet-say .5s 3.2s cubic-bezier(.3, 1.7, .5, 1) backwards; } @keyframes meet-say { from { transform: scale(0); } }
+.stamp { rotate: var(--r); } [data-motion='on'] .stamp { animation: stamp .42s calc(.5s + var(--k) * .42s) cubic-bezier(.5, 0, .9, .5) backwards; } @keyframes stamp { from { transform: scale(3); opacity: 0; } }
+[data-motion='on'] .stamps-box { animation: stamped .42s .9s 5; } @keyframes stamped { 0%, 60%, 100% { transform: none; } 12% { transform: scale(.955) rotate(-1deg); } }
+[data-motion='on'] .net-line { animation: net-line 1.5s calc(var(--k) * .22s) cubic-bezier(.4, 0, .2, 1) backwards; } @keyframes net-line { from { clip-path: inset(0 100% 0 0) stroke-box; } to { clip-path: inset(0) stroke-box; } }
+.net-stop { transform-box: fill-box; transform-origin: center; } [data-motion='on'] .net-stop { animation: net-stop .45s calc(.7s + var(--k) * .11s) cubic-bezier(.3, 1.8, .5, 1) backwards; } @keyframes net-stop { from { transform: scale(0); } }
+.xray-bar { display: none; } [data-motion='on'] .xray-bar { display: block; animation: xray-bar 9s ease-in-out infinite; } [data-motion='on'] .xray-in { animation: xray 9s ease-in-out infinite; }
+@keyframes xray { 0%, 4% { clip-path: inset(0 100% 0 0); } 38%, 76% { clip-path: inset(0); } 100% { clip-path: inset(0 100% 0 0); } } @keyframes xray-bar { 0%, 4% { transform: translateX(-100%); } 38%, 76% { transform: none; } 100% { transform: translateX(-100%); } }
+[data-motion='on'] .eye { animation: blink 5.3s calc(var(--k) * 1.37s) infinite; } @keyframes blink { 0%, 95%, 100% { transform: none; } 97.5% { transform: scaleY(.06); } }
+[data-motion='on'] .blink { animation: tick 2s steps(1) infinite; } @keyframes tick { 50% { opacity: .15; } }
+.hop-x { transform: translateX(100%); } [data-motion='on'] .hop-x { animation: hop-x 5s cubic-bezier(.45, 0, .55, 1) infinite alternate; } [data-motion='on'] .hop-y { animation: hop-y 5s ease-in-out infinite alternate; }
+@keyframes hop-x { 0%, 12% { transform: none; } 38%, 62% { transform: translateX(100%); } 88%, 100% { transform: translateX(200%); } } @keyframes hop-y { 0%, 12%, 38%, 62%, 88%, 100% { transform: none; } 25%, 75% { transform: translateY(-6rem) rotate(14deg); } }
+@media (width >= 48rem) { [data-motion='on'] .hop-x { animation: hop-x5 8s cubic-bezier(.45, 0, .55, 1) infinite alternate; } [data-motion='on'] .hop-y { animation: hop-y5 8s ease-in-out infinite alternate; } }
+@keyframes hop-x5 { 0%, 8% { transform: none; } 20%, 30% { transform: translateX(100%); } 42%, 52% { transform: translateX(200%); } 64%, 74% { transform: translateX(300%); } 90%, 100% { transform: translateX(400%); } } @keyframes hop-y5 { 0%, 8%, 20%, 30%, 42%, 52%, 64%, 74%, 90%, 100% { transform: none; } 14%, 36%, 58%, 82% { transform: translateY(-8rem) rotate(14deg); } }
+
+/* Carriage doors */
+.door-leaf { transition: clip-path .7s cubic-bezier(.6, 0, .2, 1); } .door-who { transition: transform .8s .15s cubic-bezier(.2, .9, .3, 1); }
+[data-motion='on'] .door-leaf:not([data-at='0'], [data-past]) { clip-path: inset(0 50%); } [data-live] .door-leaf:not([data-past]) .door-who { transform: translateX(60%); }
+.ink-bar { transform-origin: 0 50%; transform: scaleX(clamp(0, (var(--p) - .2 - var(--k) * .045) * 12, 1)); } [dir='rtl'] .ink-bar { transform-origin: 100% 50%; }
+.road-lit { clip-path: inset(0 calc(100% - clamp(0, (var(--p) - .2) * 2.4, 1) * 100%) 0 0) stroke-box; } .road-me { offset-rotate: 0deg; offset-distance: calc(2% + clamp(0, (var(--p) - .2) * 2.4, 1) * 95%); }
+.coin { --q: clamp(0, (var(--p) - .22) * 2.5, 1); } .coin-path { position: absolute; inset: 0; container-type: inline-size; } .coin-path > span, .coin-y { display: grid; width: max-content; }
+.coin-x { transform: translateX(calc(var(--q) * (100cqw - 100%))); }
+.coin-y { --at: calc(var(--q) * var(--n) - .35); transform: translateY(calc(5.5rem * (clamp(0, (var(--at) - .75) * 5, 1) + clamp(0, (var(--at) - 1.75) * 5, 1) + clamp(0, (var(--at) - 2.75) * 5, 1) * min(1, var(--n) - 3)))); } .coin-disc { transform: rotate(calc(var(--q) * 1080deg)); }
+/* Doors you may come in by */
+.entrance-frame { perspective: 70rem; } .entrance-door { transform-origin: 0 50%; transform: rotateY(-38deg); transition: transform .7s cubic-bezier(.3, 1.1, .4, 1); } [dir='rtl'] .entrance-door { transform-origin: 100% 50%; transform: rotateY(38deg); }
+.entrance:is(:hover, :focus-visible) .entrance-door { transform: rotateY(-84deg); } [dir='rtl'] .entrance:is(:hover, :focus-visible) .entrance-door { transform: rotateY(84deg); } .entrance:hover > span:last-child { text-decoration: underline; }
+/* Belt */
+.belt-in { clip-path: inset(-20% 50% 0 0); } .belt-out { clip-path: inset(-20% 0 0 50%); } [data-motion='on'] .belt-run { animation: belt 34s linear infinite; } @keyframes belt { from { transform: translateX(-50%); } }
+.belt-floor { overflow: hidden; } .belt-floor::before { content: ''; position: absolute; inset: 0 0 0 -12rem; background: repeating-linear-gradient(90deg, #6b5868 0 1rem, transparent 1rem 6rem); } [data-motion='on'] .belt-floor::before { animation: floor 2s linear infinite; } @keyframes floor { to { transform: translateX(12rem); } }
+[data-motion='on'] .belt-lamp { animation: lamp 1.6s ease-in-out infinite alternate; } @keyframes lamp { from { transform: translateX(-3rem); } to { transform: translateX(3rem); } }
+/* Calendar */
+.leaf { transform-origin: 50% 0; transition: transform .7s cubic-bezier(.5, 0, .3, 1), opacity .2s .45s, visibility 0s .65s; } [data-live] .leaf[data-past] { transform: perspective(110rem) rotateX(104deg) rotateZ(2deg); opacity: 0; visibility: hidden; }
+/* Stairs */
+@media (width >= 48rem) { .climb-step { height: var(--h); } [data-live] .climb-step { transform: translateY(calc((1 - clamp(0, var(--p) * 10 - 1.6 - var(--k) * .5, 1)) * 70%)); } }
+[data-live] .half-a { transform: translateX(calc(var(--flow, 1) * (1 - clamp(0, (var(--p) - .05) * 3.2, 1)) * -70%)); } [data-live] .half-b { transform: translateX(calc(var(--flow, 1) * (1 - clamp(0, (var(--p) - .05) * 3.2, 1)) * 70%)); }
+[data-live] .half-seal { scale: clamp(0, (var(--p) - .36) * 16, 1); rotate: calc((1 - clamp(0, (var(--p) - .36) * 16, 1)) * -90deg); }
+.struck { position: relative; display: inline-block; white-space: pre; } .struck::after { content: ''; position: absolute; inset-inline: 0; top: 50%; height: .11em; background: var(--bad); transform-origin: 0 50%; transform: scaleX(clamp(0, (var(--p) - .24 - var(--i) * .4) * 26, 1)); } [dir='rtl'] .struck::after { transform-origin: 100% 50%; }
+.nailed { transform-origin: 50% 1.5rem; transform: rotate(calc(var(--r) + (1 - clamp(0, var(--p) * 9 - 1.7 - var(--k) * .5, 1)) * 32deg)); }
+/* From hand to hand */
+.baton { --a: clamp(0, (var(--p) * 4 - .84) * 3.2, 1); --b: clamp(0, (var(--p) * 4 - 1.84) * 3.2, 1); --c: clamp(0, (var(--p) * 4 - 2.84) * 3.2, 1); }
+.baton-x { transform: translateX(calc((var(--a) + var(--b) + var(--c)) * 100%)); } .baton-y { transform: translateY(calc((sin(var(--a) * 180deg) + sin(var(--b) * 180deg) + sin(var(--c) * 180deg)) * -7rem)) rotate(calc((sin(var(--a) * 180deg) + sin(var(--b) * 180deg) + sin(var(--c) * 180deg)) * 16deg)); }
+.baton-who { transform-origin: 50% 100%; transition: transform .4s cubic-bezier(.3, 1.4, .5, 1), opacity .3s; } [data-live] .baton-who:not([data-now]) { transform: scale(.82); opacity: .55; }
+.baton-note { transition: background .3s, color .3s; } [data-live] .baton-note[data-now] { background: #ffa91f; color: #2b0f25; }
+@media (width < 48rem) { [data-motion='on'] .baton-note:not([data-now]) { opacity: 0; visibility: hidden; } [data-motion='on'] section:not([data-live]) .baton-note[data-at='0'] { opacity: 1; visibility: visible; } }
+/* The corner */
+.piece { transition: transform .6s cubic-bezier(.3, 1.35, .5, 1), opacity .3s; } [data-live] .piece:not([data-past]) { transform: translateY(5rem); opacity: 0; } [data-live] .piece-lamp:not([data-past]) { transform: none; }
+.corner-rule { transition: border-color .3s, transform .4s; } .corner-rule[data-past] { border-color: #ffa91f; } .corner-rule[data-now] { transform: translateX(calc(var(--flow, 1) * .8rem)); }
+@media (width < 64rem) { [data-motion='on'] .corner-rule:not([data-now], section:not([data-step]) [data-at='1'], section[data-step='0'] [data-at='1']) { opacity: 0; visibility: hidden; } }
+/* The day */
+.sky-sheet { transition: opacity .8s; } [data-motion='on'] .sky-sheet:not([data-at='0'], [data-past]) { opacity: 0; }
+.sky-sun { transform: translateX(calc(42% + var(--p) * 50%)); } .sky-sun i { transform: translateY(calc((1 - sin(var(--p) * 180deg)) * 44svh + 7svh)); }
+/* The wheel */
+.wheel { translate: -50% -50%; } .wheel-disc { transition: transform .7s cubic-bezier(.3, 1.3, .5, 1); transform: rotate(calc(var(--step, 0) * -60deg)); }
+/* The flood */
+.flood-box { transition: transform .6s calc(var(--k) * 55ms) cubic-bezier(.5, 0, .7, 1); } [data-live] .flood-box:not([data-past]) { transform: translateY(-115svh); }
+/* Signs */
+.sign { transform-origin: 50% -6rem; } [data-motion='on'] .sign { animation: sign 4.6s calc(var(--k) * -1.3s) ease-in-out infinite alternate; } @keyframes sign { from { transform: rotate(-1.1deg); } to { transform: rotate(1.1deg); } }
+.peek-who { translate: calc(var(--flow, 1) * -50%) 0; }
+/* A price torn along its folds */
+[data-live] .torn { transform: translate(calc(var(--flow, 1) * var(--dx) * clamp(0, (var(--p) - .22) * 5, 1)), calc(var(--dy) * clamp(0, (var(--p) - .22) * 5, 1))) rotate(calc(var(--r) * clamp(0, (var(--p) - .22) * 5, 1))); }
+/* Pictures arrive like a window coming alongside; people come up from behind the line. */
+@supports (animation-timeline: view()) {
+  [data-motion='on'] section + section > picture > img { animation: window-in linear both; animation-timeline: view(); animation-range: entry 0% cover 42%; }
+  @keyframes window-in { from { clip-path: inset(14% 12% round 5rem); } to { clip-path: inset(0 round 0); } }
+  [data-motion='on'] .peek-who { animation: peek linear both; animation-timeline: view(); animation-range: entry 60% cover 45%; } @keyframes peek { from { transform: translateY(60%); } to { transform: none; } }
+}

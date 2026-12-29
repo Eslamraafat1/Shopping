@@ -23,6 +23,8 @@ import meeting from '@/images/point-meeting';
 import student from '@/images/student';
 import { tFor } from '@/lib/pair';
 import { pageMeta } from '@/lib/seo';
+import { Baton } from '@/components/scenes/mid';
+import { Eyes } from '@/components/scenes/live';
 import type { PageProps } from '../page-props';
 
 export async function generateMetadata({ params }: PageProps) { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/how-it-works', { title: t(`${brand.name.ar} بيشتغل إزاي؟ رحلة الطرد من أول لآخر`, `How ${brand.name.en} works, from order to hand-over`), description: t('الطرد بيركب مع حد متحقّق منه رايح نفس الاتجاه، بختم برقم وكود تسليم. تابع نفس الطرد من عين الراكب والبراند والعميل.', 'A parcel rides with a verified person already going that way, under a numbered seal and a hand-over code. Follow one parcel through three pairs of eyes.') }, { og: 'how-it-works' }); }
@@ -37,10 +39,10 @@ export default async function Page({ params }: PageProps) {
   ];
   return (
     <>
-      <Sec className={`${pad} pb-10 pt-8 md:pb-16`}>
+      <Sec className="overflow-hidden bg-[#f0a4d3] text-[#2b0f25]"><div className={`${pad} pt-6`}>
         <Crumbs l={l} trail={[{ name: t('بيشتغل إزاي', 'How it works'), path: '/how-it-works' }]} />
-        <h1 className="mt-6 max-w-6xl text-[clamp(2.8rem,8.2vw,8.6rem)] font-extrabold leading-[1.12]">{t('طرد واحد. تلات عيون شايفينه.', 'One parcel. Three pairs of eyes.')}</h1>
-        <p className="mt-6 max-w-3xl text-xl leading-relaxed md:text-2xl">{t('البراند بيطلب، والمحرّك بيدوّر على حد مشواره بيعدّي على النقطتين أصلًا. الطرد بيتقفل بختم مرقّم، وبيتسلّم بكود في نقطة عامة. تعالى نشوف نفس اليوم من تلات كاميرات في نفس اللحظة.', 'The brand places an order and the engine looks for someone whose trip already passes both points. The parcel is closed with a numbered seal and handed over with a code at a public point. Here is one day on three cameras at once.')}</p>
+        <h1 className="mt-6 max-w-6xl text-[clamp(2.8rem,min(8.2vw,14svh),8.6rem)] font-extrabold leading-[1.12]">{t('طرد واحد. تلات عيون شايفينه.', 'One parcel. Three pairs of eyes.')}</h1>
+        <p className="mt-6 max-w-3xl text-xl leading-relaxed md:text-2xl">{t('البراند بيطلب، والمحرّك بيدوّر على حد مشواره بيعدّي على النقطتين أصلًا. الطرد بيتقفل بختم مرقّم، وبيتسلّم بكود في نقطة عامة. تعالى نشوف نفس اليوم من تلات كاميرات في نفس اللحظة.', 'The brand places an order and the engine looks for someone whose trip already passes both points. The parcel is closed with a numbered seal and handed over with a code at a public point. Here is one day on three cameras at once.')}</p></div><Eyes names={[t('الراكب', 'The commuter'), t('البراند', 'The brand'), t('العميل', 'The customer')]} />
       </Sec>
       <Direct l={l} path="/how-it-works" />
       <Sec pin={5} label={t('ثلاث كاميرات', 'Three cameras')} className="bg-[#2b0f25] text-white">
@@ -70,11 +72,7 @@ export default async function Page({ params }: PageProps) {
         </svg>
         <p className={`${pad} max-w-3xl text-lg`}>{t('لو الثقة في الخطة أقل من اللازم، بنقول لأ من الأول بدل ما نوعد ونتأخر.', 'If the plan is not reliable enough we say no up front, rather than promise and run late.')}</p>
       </Sec>
-      <Sec className={`${pad} py-16 md:py-28`}>
-        <H2>{t('مين ماسك الطرد دلوقتي؟', 'Who is holding it right now?')}</H2>
-        <p className="mt-4 max-w-3xl text-xl">{t('السؤال ده ليه إجابة واحدة في كل لحظة. ما فيش «في المخزن» ولا «مع الزميل».', 'That question always has one answer. Never “at the depot”, never “with a colleague”.')}</p>
-        <div className="mt-10 overflow-x-auto" tabIndex={0} role="region" aria-label={t('جدول العهدة', 'Custody table')}><table className="w-full min-w-[46rem] border-collapse text-start text-lg"><thead><tr>{[t('اللحظة', 'Moment'), t('الطرد مع', 'Held by'), t('إيه اللي بيتسجّل', 'What is recorded')].map((x) => <th key={x} scope="col" className="border-b-[6px] border-ink py-3 text-start font-display text-2xl font-extrabold">{x}</th>)}</tr></thead><tbody>{([[t('قبل الاستلام', 'Before pickup'), t('البراند', 'The brand'), t('صورة المحتوى ورقم الختم', 'Photo of the contents and seal number')], [t('بعد الاستلام', 'After pickup'), t('الراكب', 'The commuter'), t('كود، مطابقة ختم، وقت ونقطة', 'Code, seal match, time and point')], [t('في محل شريك', 'At a partner shop'), t('المحل', 'The shop'), t('مسح الطرد عند الدخول والخروج', 'A scan in and a scan out')], [t('بعد التسليم', 'After hand-over'), t('العميل', 'The customer'), t('كود الاستلام، وتأكيد من الاتنين', 'Collection code, confirmed by both')]] as const).map((r) => <tr key={r[0]}>{r.map((x, i) => i ? <td key={x} className="border-b-2 border-grout py-4 pe-6">{x}</td> : <th key={x} scope="row" className="border-b-2 border-grout py-4 pe-6 text-start font-display text-xl font-bold">{x}</th>)}</tr>)}</tbody></table></div>
-      </Sec>
+      <Baton l={l} title={t('مين ماسك الطرد دلوقتي؟', 'Who is holding it right now?')} lead={t('السؤال ده ليه إجابة واحدة في كل لحظة. ما فيش «في المخزن» ولا «مع الزميل».', 'That question always has one answer. Never “at the depot”, never “with a colleague”.')} items={([[t('قبل الاستلام', 'Before pickup'), t('البراند', 'The brand'), t('صورة المحتوى ورقم الختم', 'Photo of the contents and seal number')], [t('بعد الاستلام', 'After pickup'), t('الراكب', 'The commuter'), t('كود، مطابقة ختم، وقت ونقطة', 'Code, seal match, time and point')], [t('في محل شريك', 'At a partner shop'), t('المحل', 'The shop'), t('مسح الطرد عند الدخول والخروج', 'A scan in and a scan out')], [t('بعد التسليم', 'After hand-over'), t('العميل', 'The customer'), t('كود الاستلام، وتأكيد من الاتنين', 'Collection code, confirmed by both')]] as const).map(([when, who, what]) => ({ when, who, what }))} />
       <Sec className="grid bg-mango text-on-line lg:grid-cols-2">
         <Pic img={missed} l={l} sizes="(min-width: 1024px) 50vw, 100vw" className="aspect-[4/3] size-full object-cover" />
         <div className="grid content-center gap-5 px-4 py-14 md:px-12"><H2>{t('واليوم اللي مايمشيش زي ما اتخطط؟', 'And on the days that go sideways?')}</H2><dl className="grid gap-4 text-lg md:text-xl">{([[t('العميل ماجاش', 'The customer does not come'), t('بيتحدد ميعاد تاني، أو الطرد بيروح لمحل قريب، أو يرجع. والراكب أجرته محفوظة عن اللي شاله.', 'A new time is set, it goes to a nearby shop, or it returns. The commuter is still paid for what they carried.')], [t('الختم مش زي ما هو', 'The seal is not right'), t('ما حدش يستلم. بيتفتح بلاغ، والفلوس بتقف لحد ما بني آدم يراجع.', 'Nobody accepts it. A report opens and the money waits until a person has looked.')], [t('الراكب اعتذر', 'The commuter steps back'), t('قبل الاستلام: ببلاش، والطرد يرجع يدوّر على حد تاني.', 'Before pickup it is free, and the parcel looks for someone else.')]] as const).map(([a, b]) => <div key={a}><dt className="font-display text-2xl font-bold">{a}</dt><dd>{b}</dd></div>)}</dl></div>
@@ -87,7 +85,7 @@ export default async function Page({ params }: PageProps) {
         { q: t(`هو ${brand.name.ar} شركة شحن؟`, `Is ${brand.name.en} a courier company?`), a: t('لأ. إحنا النظام اللي بيربط ناس مسافرة في مشاويرها العادية بطرود رايحة نفس الاتجاه، وبيثبت مين مسك إيه وإمتى، وبيحاسب كل طرف.', 'No. We are the system that connects people on their normal trips with parcels going the same way, proves who held what and when, and settles with every side.') },
         { q: t('ليه نقط عامة ومش باب البيت؟', 'Why public points and not doorsteps?'), a: t('عشان أمان الاتنين، وعشان المشوار ما يطولش. النقطة العامة معروفة ومنوّرة وفيها ناس، وعنوان بيتك ما بيتعرفش.', 'For the safety of both people, and to keep the trip short. A public point is known, lit and busy, and nobody learns your address.') },
         { q: t('بتختاروا مين يشيل الطرد على أساس إيه؟', 'How do you choose who carries a parcel?'), a: t('الوقت الزيادة على مشواره، وأمان الميعاد، ومستوى الثقة، وانتظامه، ودوره بالعدل. وكل عرض مكتوب معاه ليه وصله.', 'Minutes added to their trip, how safe the deadline is, trust level, reliability and a fair turn. Every offer says why it reached that person.') }]} />
-      <NextStop l={l} title={t('شفت الطرد. دلوقتي شوف مشوارك.', 'You have seen the parcel. Now look at your trip.')} href="/earnings" action={t('احسب مشوارك', 'Work out a trip')} next="/commuters" />
+      <NextStop l={l} title={t('شفت الطرد. دلوقتي شوف مشوارك.', 'You have seen the parcel. Now look at your trip.')} href="/earnings" action={t('احسب مشوارك', 'Work out a trip')} next="/commuters" ride="bag" />
     </>
   );
 }
