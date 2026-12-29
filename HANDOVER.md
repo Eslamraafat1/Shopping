@@ -8,8 +8,6 @@
 | --- | --- |
 | `website` | الموقع العام بالعربي والإنجليزي، ولوحات الشركة وشركة الشحن والمحل والماشي والإدارة، والـ API |
 | `mobile-app` | تطبيق أندرويد وآيفون، بيشتغل على نفس الـ API |
-| `DECISIONS.md` | القرارات اللي اتاخدت وأسبابها |
-| `PROGRESS.md` | كل بند اتعمل، وأي بند ماينفعش يتعمل على الجهاز ده وسببه |
 
 المنتج شغال كامل من غير أي حسابات خارجية: الرسايل بتتكتب في شاشة السيرفر، والدفع صفحة تجريبية. قبل الإطلاق الحقيقي لازم تركّب الخدمات اللي في الجزء 6.
 
@@ -313,8 +311,6 @@ npm run staff -- you@your-domain.com admin
 | --- | --- |
 | `website` | The public site in Arabic and English, the company, carrier, shop, commuter and admin portals, and the API |
 | `mobile-app` | The Android and iPhone app, which uses the same API |
-| `DECISIONS.md` | What was decided and why |
-| `PROGRESS.md` | Every item built, and any item that could not be done on this machine, with the reason |
 
 The product runs fully with no outside accounts: messages are printed on the server's screen and payment is a stand-in page. Connect the services in section 6 before a real launch.
 

@@ -42,6 +42,7 @@ export function Footer({ l }: { l: Locale }) {
         </div>
         <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 rounded-b-2xl bg-[#3a3440] px-4 py-3 text-[#fbf1f7] md:px-10">
           <FooterControls />
+          <a href="https://new-portfolio-ashy-xi.vercel.app" rel="author" target="_blank" className="inline-flex min-h-11 items-center hover:underline"><bdi dir="ltr">Built by Eslam Raafat</bdi></a>
           {contacts.email ? <a href={`mailto:${contacts.email}`} className="inline-flex min-h-11 items-center"><bdi dir="ltr">{contacts.email}</bdi></a> : null}
           {contacts.phone ? <a href={`tel:${contacts.phone}`} className="inline-flex min-h-11 items-center"><bdi dir="ltr">{contacts.phone}</bdi></a> : null}
           {social.map(([name, url]) => <a key={name} href={url} rel="noopener" className="inline-flex min-h-11 items-center capitalize">{name}</a>)}
