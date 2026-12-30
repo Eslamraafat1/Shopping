@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ExpoConfig } from 'expo/config';
-import { withInfoPlist, withMainApplication } from 'expo/config-plugins';
+import { withAndroidManifest, withInfoPlist, withMainApplication } from 'expo/config-plugins';
 import { brand } from './src/config/brand.ts';
 
 /** `development` can sit beside the store app on one phone. `preview` and `production` are the same app. */
@@ -35,6 +35,15 @@ const startsRightToLeft = (c: ExpoConfig): ExpoConfig => withMainApplication(c, 
     }\n`;
   if (!x.modResults.contents.includes(line)) throw new Error('MainApplication has changed; update startsRightToLeft in app.config.ts.');
   x.modResults.contents = x.modResults.contents.replace(line, () => add);
+  return x;
+});
+
+/**
+ * Android 14 samples some starts with GWP-ASan. Its stack walk runs off Hermes' own stacks and kills the app
+ * (seen on the phone check: opened without signal, SIGSEGV in android_unsafe_frame_pointer_chase).
+ */
+const withoutGwpAsan = (c: ExpoConfig): ExpoConfig => withAndroidManifest(c, (x) => {
+  for (const app of x.modResults.manifest.application ?? []) (app.$ as Record<string, string>)['android:gwpAsanMode'] = 'never';
   return x;
 });
 
@@ -109,4 +118,4 @@ const config: ExpoConfig = {
   extra: { ...(projectId ? { eas: { projectId } } : {}) },
   ...(process.env.EXPO_OWNER ? { owner: process.env.EXPO_OWNER } : {}),
 };
-export default startsRightToLeft(withoutDevelopmentAsks(config));
+export default withoutGwpAsan(startsRightToLeft(withoutDevelopmentAsks(config)));
