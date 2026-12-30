@@ -43,11 +43,11 @@ export function Tag({ children, tone = 'plain' }: { children: ReactNode; tone?: 
 export const Code = ({ children }: { children: ReactNode }) => <bdi dir="ltr" className="font-mono text-[0.95em]">{children}</bdi>;
 export const Skeleton = ({ className = 'h-24' }: { className?: string }) => <div className={`tiles animate-pulse rounded-md bg-surface motion-reduce:animate-none ${className}`} aria-hidden />;
 export function Loading({ rows = 3 }: { rows?: number }) { const { t } = useT(); return <div role="status" aria-busy="true" className="grid gap-3"><span className="sr-only">{t('بنحمّل', 'Loading')}</span><LogoLoader className="mx-auto size-14" />{Array.from({ length: rows }, (_, i) => <Skeleton key={i} />)}</div>; }
-/** An empty station: the line is there, the dot has not come yet. */
+/** An empty station: someone is on the bench, and nothing has come yet. */
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="grid justify-items-center gap-3 py-10 text-center">
-      <svg viewBox="0 0 160 40" className="w-40" fill="none" aria-hidden><path d="M4 28h50c14 0 12-18 26-18s12 18 26 18h50" stroke="var(--grout)" strokeWidth="7" strokeLinecap="round" /><circle cx="80" cy="10" r="6" fill="var(--bg)" stroke="var(--ink-muted)" strokeWidth="2.5" strokeDasharray="3 3" /></svg>
+      <div aria-hidden className="relative h-32 w-52"><i className="absolute inset-x-0 bottom-0 h-2 rounded-full bg-mango" /><i className="absolute bottom-2 left-8 h-10 w-36 rounded-t-md border-x-8 border-t-8 border-ink" /><i className="absolute bottom-1 left-1/2 h-[7.6rem] w-[2.95rem] -translate-x-1/2 bg-[url(/images/cut-sit-c-168.webp)] bg-contain bg-bottom bg-no-repeat" /></div>
       <p className="font-display text-lg font-bold">{title}</p>{children ? <div className="max-w-md text-ink-muted">{children}</div> : null}
     </div>
   );

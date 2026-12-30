@@ -1,7 +1,8 @@
 'use client';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
-import { Logo, LogoMark } from '@/components/brand/logo';
+import { Logo } from '@/components/brand/logo';
+import { Pass } from './pass';
 import { brand } from '@/config/brand';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { Button, errorText, Field } from '@/components/ui/kit';
@@ -24,6 +25,7 @@ export function SignIn() {
   const token = q.get('draft'), [reset] = useState(q.get('reset')), wanted = q.get('join') as Join | null;
   const [mode, setMode] = useState<'in' | 'up' | 'phone' | 'code' | 'role' | 'forgot' | 'sent' | 'reset'>(reset ? 'reset' : wanted ? 'up' : 'in');
   const [join, setJoin] = useState<Join>(wanted ?? 'commuter');
+  const [holder, setHolder] = useState('');
   const [draft, setDraft] = useState<Draft | null>(null), [error, setError] = useState(''), [busy, setBusy] = useState(false), [phone, setPhone] = useState(''), [changed, setChanged] = useState(false);
   useEffect(() => { if (token) api<Draft>('GET', `/drafts/${token}`).then((d) => { setDraft(d); setMode('up'); setJoin(d.kind === 'trip' ? 'commuter' : 'company'); }).catch(() => undefined); }, [token]);
   useEffect(() => { // Already signed in: go where they belong, or finish choosing a role.
@@ -88,13 +90,11 @@ export function SignIn() {
   const titles = { in: t('أهلًا بيك تاني', 'Welcome back'), up: t('اركب معانا', 'Get on board'), phone: t('ادخل برقمك', 'Sign in by phone'), code: t('الكود وصلك؟', 'Got the code?'), role: t('هتركب من أنهي خط؟', 'Which line is yours?'), forgot: t('نسيت كلمة السر؟', 'Forgot your password?'), sent: t('بص في إيميلك', 'Check your email'), reset: t('كلمة سر جديدة', 'A new password') };
   const email = <Field label={t('الإيميل', 'Email')}>{(p) => <input {...p} name="email" type="email" required autoComplete="email" dir="ltr" />}</Field>;
   return (
-    <main className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
-      <section className="tiles relative hidden overflow-hidden lg:block" aria-hidden>
-        <LogoMark className="absolute -bottom-[8%] w-[115%] max-w-none -start-[8%]" />
-      </section>
+    <main className="grid min-h-dvh max-lg:grid-rows-[auto_1fr] lg:grid-cols-[1.1fr_1fr]">
+      <Pass name={holder} role={join} known={mode === 'code' || mode === 'sent'} wrong={!!error} />
       <section className="flex flex-col bg-surface px-5 py-5 md:px-12">
         <header className="flex items-center justify-between"><a href={`/${l}`} aria-label={`${brand.name[l]}${t('، الرئيسية', ', home')}`}><Logo locale={l} /></a><span className="flex"><ThemeButton /><LanguageLink /></span></header>
-        <div className="my-auto grid w-full max-w-md gap-6 py-10">
+        <div className="my-auto grid w-full max-w-md gap-6 py-10" onInput={(e) => { const x = e.target as HTMLInputElement; if (x.name === 'email') setHolder((v) => (mode === 'in' ? x.value.split('@')[0]! : v)); else if (['name', 'firstName', 'company'].includes(x.name)) setHolder(x.value); }}>
           <h1 className="text-5xl font-extrabold">{titles[mode]}</h1>
           {draft ? <p className="border-s-8 border-mango bg-bg p-4">{draft.kind === 'trip' ? t('مشوارك محفوظ. كمّل التسجيل وهيتضاف لوحده.', 'Your trip is saved. Finish signing up and it is added for you.') : t(`شبكة «${String(draft.data.name)}» محفوظة. كمّل التسجيل وهتلاقيها جاهزة.`, `The “${String(draft.data.name)}” network is saved. Finish signing up and it is ready.`)}</p> : null}
           {error ? <p role="alert" className="border-s-8 border-bad bg-bg p-4 font-semibold text-bad">{error}</p> : null}

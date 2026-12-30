@@ -1,0 +1,3 @@
+@keyframes hello-pass { from { transform: translateX(-18rem); } to { transform: translateX(110vw); } } @keyframes hello-bob { to { transform: translateY(-4%) rotate(.8deg); } }
+.hello-pass { transform: translateX(var(--rest)); } [data-motion='on'] .hello-pass { animation: hello-pass var(--t) var(--d) linear infinite; } [data-motion='on'] .hello-bob { animation: hello-bob .5s ease-in-out infinite alternate; }
+[dir='rtl'] .hello-street { scale: -1 1; }

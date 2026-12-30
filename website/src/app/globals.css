@@ -291,3 +291,5 @@ section { --p: 1; }
 /* Portals follow the device; the site also follows the visitor's own switch. */
 @media (prefers-reduced-motion: no-preference) { :root:not([data-motion='off']) .logo-loader [data-logo-dot] { animation: land 1.9s .35s cubic-bezier(.5, 0, .3, 1) infinite; } }
 @keyframes land { 0% { transform: translate(-24px, -46px); } 14% { transform: translate(-24px, -31px); } 26% { transform: translate(-13px, -17px); } 44% { transform: translate(13px, -17px); } 56% { transform: translate(24px, -31px); } 66% { transform: translate(24px, -46px); opacity: 1; } 67% { transform: translate(0, -46px); opacity: 0; } 68% { transform: translate(0, -34px); opacity: 1; } 82%, 100% { transform: none; } }
+/* The brake on the lost page */
+.brake-arm { transition: translate .5s cubic-bezier(.3, 1.6, .5, 1); } .brake[aria-pressed='true'] .brake-arm { translate: var(--tw-translate-x, 0) 1.1rem; }

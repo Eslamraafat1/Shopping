@@ -11,6 +11,7 @@ import { num } from '@/lib/format';
 import { leave } from '@/lib/leave';
 import { useT } from '@/lib/t';
 import { useApi } from '@/lib/use-api';
+import { Hello } from './hello';
 import { useLive } from './providers';
 
 export type NavItem = { href: string; ar: string; en: string; icon: IconName; group?: { ar: string; en: string } };
@@ -65,7 +66,7 @@ export function PortalShell({ items, line, who, extra, children }: { items: NavI
           <button type="button" onClick={() => setOpen(true)} aria-expanded={open} className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 font-semibold hover:bg-grout/60"><Icon name="menu" />{t('المحطات', 'Menu')}{fresh > 0 ? <span className="min-w-7 rounded-full bg-mango px-2 text-sm font-bold text-on-line"><span className="sr-only">{t('إشعارات جديدة: ', 'New notices: ')}</span>{num(fresh, l)}</span> : null}</button>
         </header>
         <AnimatePresence>{open ? <Sheet key="sheet" onClose={() => setOpen(false)} label={t('المحطات', 'Menu')}><p className="font-display text-lg font-bold">{who.title}</p>{extra}{nav('sheet')}{foot}</Sheet> : null}</AnimatePresence>
-        <main id="content" className="min-w-0 px-4 py-6 md:px-8 md:py-8 print:p-0">{children}</main>
+        <main id="content" className="min-w-0 px-4 py-6 md:px-8 md:py-8 print:p-0">{here === items[0] && path === root ? <Hello line={line} name={line === 'mango' ? who.sub : who.title} /> : null}{children}</main>
       </div>
       {palette ? <Palette items={items} onClose={() => setPalette(false)} go={(h) => router.push(`/${l}${h}`)} /> : null}
     </MotionConfig>

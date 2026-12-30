@@ -8,6 +8,7 @@ import { LeadForm } from '@/components/pages/lead-form';
 import { Pic } from '@/components/ui/pic';
 import micro from '@/images/line-microbus';
 import { num } from '@/lib/format';
+import { Flight } from '@/components/worlds/sections';
 import { tFor } from '@/lib/pair';
 import { pageMeta } from '@/lib/seo';
 import { modeName, publicLines } from '@/server/network-read';
@@ -22,6 +23,7 @@ export default async function Page({ params }: PageProps) {
   return (
     <>
       <Sec className="flex flex-col justify-between overflow-hidden bg-[#efe6da] pt-6 text-[#2b0f25] lg:min-h-[calc(100svh-var(--head))]"><div className={pad}><Crumbs l={l} trail={[{ name: t('الخطوط', 'Lines'), path: '/lines' }]} /><div className="mt-5 grid gap-6 lg:grid-cols-[1.5fr_1fr] lg:items-end"><h1 className="text-[clamp(2.7rem,min(7vw,12svh),8rem)] font-extrabold leading-[1.13]">{t('بنبدأ من السكك اللي الناس عليها أصلًا.', 'We start where people already ride.')}</h1><p className="text-xl leading-relaxed">{t(`${num(all.length, l)} خطوط في القاهرة الكبرى. كل واحد له طبعه: مترو بميعاد، أو ميكروباص بيقوم لما يتملي. ادخل الخط وشوف محطاته.`, `${all.length} lines in Greater Cairo, each with its own temper: a metro that keeps time, a microbus that leaves when full. Step in and see the stops.`)}</p></div></div><Network className="mt-8 h-[44svh] min-h-[15rem] w-full" /></Sec>
+      <Flight l={l} />
       {all.map((x, k) => (
         <Sec key={x.id} className={`${lineFill[x.color]} line-row overflow-hidden`} style={{ '--row': k } as React.CSSProperties}><Drive />
           <To href={`/lines/${x.slug}`} l={l} className={`${pad} group block py-10 md:py-14`}>

@@ -1,0 +1,2 @@
+[data-motion='on'] .tunnel-lamp { animation: tunnel-lamp 1.5s linear infinite; } @keyframes tunnel-lamp { to { transform: translateX(-240px); } }
+[data-motion='on'] .tunnel-train { animation: tunnel-train .4s ease-in-out infinite alternate; } @keyframes tunnel-train { to { transform: translateY(-3px); } }

@@ -12,7 +12,7 @@ export const Ld = ({ data }: { data: object }) => <script type="application/ld+j
 /** Where this page sits on the network. */
 export function Crumbs({ l, trail, className = '' }: { l: Locale; trail: { name: string; path: string }[]; className?: string }) {
   return (
-    <nav aria-label={tFor(l)('مكانك على الخط', 'You are here')} className={`font-semibold ${className}`}><ol className="flex flex-wrap items-center gap-x-3">{[{ name: stopName('/', l)!, path: '/' }, ...trail].map((x, i, all) => <li key={x.path} className="flex items-center gap-3">{i ? <span aria-hidden className="h-1 w-6 rounded-full bg-current" /> : null}{i === all.length - 1 ? <span aria-current="page">{x.name}</span> : <To href={x.path} l={l} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{x.name}</To>}</li>)}</ol><Ld data={crumbs(l, trail)} /></nav>
+    <nav aria-label={tFor(l)('مكانك على الخط', 'You are here')} className={`font-semibold ${className}`}><ol className="flex flex-wrap items-center gap-x-3">{[{ name: stopName('/', l)!, path: '/' }, ...trail].map((x, i, all) => <li key={x.path} className={`flex items-center gap-3 ${i > 1 ? 'max-sm:w-full' : ''}`}>{i ? <span aria-hidden className="h-1 w-6 rounded-full bg-current" /> : null}{i === all.length - 1 ? <span aria-current="page">{x.name}</span> : <To href={x.path} l={l} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{x.name}</To>}</li>)}</ol><Ld data={crumbs(l, trail)} /></nav>
   );
 }
 export const pad = 'px-4 md:px-10 xl:px-16';

@@ -1,0 +1,5 @@
+.pass-room { transition: background-color .5s; perspective: 1100px; }
+.pass-swing { transform-origin: 50% 0; will-change: transform; }
+.pass-card { transform-style: preserve-3d; transition: transform .8s cubic-bezier(.3, 1.5, .4, 1); touch-action: pan-y; }
+.pass-face { backface-visibility: hidden; }
+.pass-card[data-turned] { transform: rotateY(180deg); }
