@@ -1,4 +1,5 @@
 import type { Locale } from '@/config/brand';
+import { tFor } from '@/lib/pair';
 
 /** The home questions. The page, its structured data and the help search all read this list. */
 const list = [
@@ -12,4 +13,4 @@ const list = [
   ['who', 'مين يقدر يشتغل؟', 'Who can join?', 'أي حد عنده ١٨ سنة أو أكتر وبطاقته سارية، بعد ما نتحقق منها. طلبة، موظفين، وأي حد مشواره ثابت. والتحقق شرط قبل أول طرد.', 'Anyone aged 18 or over with a valid ID, once we have checked it. Students, employees, anyone with a regular trip. Verification comes before the first parcel.'],
 ] as const;
 export interface Question { id: string; q: string; a: string }
-export const homeQuestions = (l: Locale): Question[] => list.map(([id, qa, qe, aa, ae]) => (l === 'ar' ? { id, q: qa, a: aa } : { id, q: qe, a: ae }));
+export const homeQuestions = (l: Locale): Question[] => list.map(([id, qa, qe, aa, ae]) => ({ id, q: tFor(l)(qa, qe), a: tFor(l)(aa, ae) }));

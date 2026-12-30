@@ -1,3 +1,4 @@
+import { here } from '@/server/site';
 import { setRequestLocale } from 'next-intl/server';
 import { Crumbs, Direct, H2, NextStop, pad, Questions, Sec } from '@/components/pages/base';
 import { Kiosks } from '@/components/pages/kiosk';
@@ -14,9 +15,9 @@ import { Corner } from '@/components/scenes/mid';
 import { Meet } from '@/components/scenes/heroes';
 import type { PageProps } from '../page-props';
 
-export async function generateMetadata({ params }: PageProps) { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/points', { title: t('نقط اللقاء والمحلات الشريكة', 'Meeting points and partner shops'), description: t('فين تسلّم وتستلم طردك في القاهرة الكبرى، ومواعيد كل نقطة، وإزاي محلك يبقى محل شريك.', 'Where to hand over and collect in Greater Cairo, opening hours, and how your shop can join.') }, { og: 'points' }); }
+export async function generateMetadata({ params }: PageProps) { const l = (await here(params)).locale, t = tFor(l); return pageMeta(l, '/points', { title: t('نقط اللقاء والمحلات الشريكة', 'Meeting points and partner shops'), description: t('فين تسلّم وتستلم طردك في القاهرة الكبرى، ومواعيد كل نقطة، وإزاي محلك يبقى محل شريك.', 'Where to hand over and collect in Greater Cairo, opening hours, and how your shop can join.') }, { og: 'points' }); }
 export default async function Page({ params }: PageProps) {
-  const l = (await params).locale, t = tFor(l); setRequestLocale(l); const fee = money(defaultPricing.pointFee, l);
+  const l = (await here(params)).locale, t = tFor(l); setRequestLocale(l); const fee = money(defaultPricing.pointFee, l);
   return (
     <>
       <Sec className="overflow-hidden bg-[#2b0f25] text-white"><div className={`${pad} pb-8 pt-6`}><Crumbs l={l} trail={[{ name: t('النقط', 'Points'), path: '/points' }]} /><div className="mt-5 grid gap-5 lg:grid-cols-[1.5fr_1fr] lg:items-end"><h1 className="text-[clamp(3.4rem,min(9vw,17svh),10rem)] font-extrabold leading-[1.13]">{t('نتقابل فين؟', 'Where shall we meet?')}</h1><p className="text-xl leading-relaxed">{t('في مكان عام ومنوّر، أو عند محل على الناصية. دوس على أي نقطة والكشك يفتح لك.', 'Somewhere public and lit, or at the shop on the corner. Press a pin and its kiosk opens.')}</p></div></div><Meet l={l} /></Sec>

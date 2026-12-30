@@ -1,3 +1,4 @@
+import { here } from '@/server/site';
 import { setRequestLocale } from 'next-intl/server';
 import { Plain } from '@/components/site/go';
 import { Crumbs, H2, NextStop, pad, Questions, Sec } from '@/components/pages/base';
@@ -9,9 +10,9 @@ import { pageMeta } from '@/lib/seo';
 import { Hop } from '@/components/scenes/mid';
 import type { PageProps } from '../page-props';
 
-export async function generateMetadata({ params }: PageProps) { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/track', { title: t('تتبّع طردك بالكود', 'Track your parcel'), description: t('اكتب كود التتبّع من رسالة البراند، وشوف الطرد فين، وهات كود الاستلام، أو غيّر الميعاد.', 'Enter the code from the shop’s message to see where the parcel is, get your hand-over code or change the time.') }, { og: 'track' }); }
+export async function generateMetadata({ params }: PageProps) { const l = (await here(params)).locale, t = tFor(l); return pageMeta(l, '/track', { title: t('تتبّع طردك بالكود', 'Track your parcel'), description: t('اكتب كود التتبّع من رسالة البراند، وشوف الطرد فين، وهات كود الاستلام، أو غيّر الميعاد.', 'Enter the code from the shop’s message to see where the parcel is, get your hand-over code or change the time.') }, { og: 'track' }); }
 export default async function Page({ params }: PageProps) {
-  const l = (await params).locale, t = tFor(l); setRequestLocale(l);
+  const l = (await here(params)).locale, t = tFor(l); setRequestLocale(l);
   return (
     <>
       <Sec className="flex min-h-[calc(100svh-var(--head))] flex-col justify-between overflow-hidden bg-mango pt-6 text-on-line"><div className={pad}><Crumbs l={l} trail={[{ name: t('تتبّع طرد', 'Track a parcel'), path: '/track' }]} /><h1 className="mb-10 mt-6 max-w-5xl text-[clamp(2.8rem,min(7vw,13svh),8rem)] font-extrabold leading-[1.13]">{t('الطرد فين دلوقتي؟', 'Where is it now?')}</h1><Lookup /></div><Hop l={l} /></Sec>

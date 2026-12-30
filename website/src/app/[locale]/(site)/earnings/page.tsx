@@ -1,3 +1,4 @@
+import { here } from '@/server/site';
 import { brand } from '@/config/brand';
 import { setRequestLocale } from 'next-intl/server';
 import { Crumbs, Direct, H2, NextStop, pad, Questions, Sec } from '@/components/pages/base';
@@ -13,9 +14,9 @@ import { Coin } from '@/components/scenes/mid';
 import { vars } from '@/components/scenes/shared';
 import type { PageProps } from '../page-props';
 
-export async function generateMetadata({ params }: PageProps) { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/earnings', { title: t('احسب مشوارك: ممكن تكسب كام؟', 'Work out what a trip could earn'), description: t('حاسبة أجرة بكل افتراضاتها قدامك: المسافة، الحجم، أيامك، ونسبة المشاوير اللي هيبقى فيها طرد. تقدير، مش وعد بدخل.', 'A fee calculator with every assumption in view: distance, size, your days and the share of trips with a parcel. An estimate, never a promise of income.') }, { og: 'earnings' }); }
+export async function generateMetadata({ params }: PageProps) { const l = (await here(params)).locale, t = tFor(l); return pageMeta(l, '/earnings', { title: t('احسب مشوارك: ممكن تكسب كام؟', 'Work out what a trip could earn'), description: t('حاسبة أجرة بكل افتراضاتها قدامك: المسافة، الحجم، أيامك، ونسبة المشاوير اللي هيبقى فيها طرد. تقدير، مش وعد بدخل.', 'A fee calculator with every assumption in view: distance, size, your days and the share of trips with a parcel. An estimate, never a promise of income.') }, { og: 'earnings' }); }
 export default async function Page({ params }: PageProps) {
-  const l = (await params).locale, t = tFor(l), r = defaultPricing; setRequestLocale(l); const ex = priceShipment(r, { size: 'M', km: 15, mode: 'route', pointCount: 1, cod: 0 });
+  const l = (await here(params)).locale, t = tFor(l), r = defaultPricing; setRequestLocale(l); const ex = priceShipment(r, { size: 'M', km: 15, mode: 'route', pointCount: 1, cod: 0 });
   const bars = [[t('إنت', 'You'), ex.commuterPayout, 'bg-mango'], [t('النقطة', 'The point'), ex.pointFee, 'bg-pistachio'], [t(`${brand.name.ar}`, `${brand.name.en}`), ex.platformFee, 'bg-[#efa3d2]']] as const;
   return (
     <>

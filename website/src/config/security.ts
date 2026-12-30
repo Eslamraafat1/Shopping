@@ -20,14 +20,14 @@ export function contentSecurityPolicy(nonce?: string): string {
     'object-src': "'none'",
     'base-uri': "'self'",
     'form-action': "'self' https://eg.checkout.paymob.com https://checkout.payments.tap.company",
-    'frame-ancestors': "'none'",
+    // The studio in the control room shows the website in a frame. No other site may, and a portal is never framed.
+    'frame-ancestors': nonce ? "'none'" : "'self'",
     ...(dev ? {} : { 'upgrade-insecure-requests': '' }),
   }).map(([k, v]) => `${k} ${v}`.trim()).join('; ');
 }
 export const mapWorkerPolicy = `default-src 'none'; script-src 'self' 'unsafe-eval'; connect-src 'self' ${TILES}`;
 export const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
-  { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'camera=(self), geolocation=(self), microphone=(), payment=(), usb=()' },
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },

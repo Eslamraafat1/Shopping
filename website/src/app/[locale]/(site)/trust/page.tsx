@@ -1,3 +1,4 @@
+import { here } from '@/server/site';
 import { brand } from '@/config/brand';
 import { setRequestLocale } from 'next-intl/server';
 import { Plain } from '@/components/site/go';
@@ -17,9 +18,9 @@ import { Belt, Climb, Halves, Word } from '@/components/scenes/mid';
 import { Stamps } from '@/components/scenes/heroes';
 import type { PageProps } from '../page-props';
 
-export async function generateMetadata({ params }: PageProps) { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/trust', { title: t(`الأمان والثقة في ${brand.name.ar}`, `Trust and safety at ${brand.name.en}`), description: t('إزاي بنتحقق من الناس، والختم والكود، ومستويات الثقة وحدودها، وحقوق اللي شايل واللي بيستلم.', 'How people are verified, how seals and codes work, trust levels and their limits, and the rights of carriers and recipients.') }, { og: 'trust' }); }
+export async function generateMetadata({ params }: PageProps) { const l = (await here(params)).locale, t = tFor(l); return pageMeta(l, '/trust', { title: t(`الأمان والثقة في ${brand.name.ar}`, `Trust and safety at ${brand.name.en}`), description: t('إزاي بنتحقق من الناس، والختم والكود، ومستويات الثقة وحدودها، وحقوق اللي شايل واللي بيستلم.', 'How people are verified, how seals and codes work, trust levels and their limits, and the rights of carriers and recipients.') }, { og: 'trust' }); }
 export default async function Page({ params }: PageProps) {
-  const l = (await params).locale, t = tFor(l); setRequestLocale(l);
+  const l = (await here(params)).locale, t = tFor(l); setRequestLocale(l);
   const rights = (title: string, items: string[], c: string) => <div className={`${c} px-4 py-12 md:px-10 md:py-20 xl:px-16`}><h2 className="text-4xl font-extrabold md:text-6xl md:leading-tight">{title}</h2><ul className="mt-6 grid gap-3 text-xl">{items.map((x) => <li key={x} className="border-t-[3px] border-current pt-3">{x}</li>)}</ul></div>;
   return (
     <>

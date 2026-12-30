@@ -121,6 +121,19 @@ export async function health(db: Database, actor: Actor, now = Date.now()) {
   const alerts = [late > 0 && { code: 'late_parcels', count: late }, openIncidents > 0 && { code: 'open_incidents', count: openIncidents }, review > 0 && { code: 'people_waiting_for_review', count: review }].filter((x) => x !== false);
   return { healthy: late === 0 && openIncidents === 0, alerts, createdToday: today, deliveredToday: delivered, waitingForMatch: waiting, tripsNext24h: supply, cashHeld: Number(heldCash[0]!.n), revenueToday: Number(revenue[0]!.n), states: Object.fromEntries(states.map((s) => [s.state, s.n])) };
 }
+/** The last 24 hours by Cairo hour, and the latest movements. No names of people: a code, a company and a place. */
+export async function pulse(db: Database, actor: Actor, now = Date.now()) {
+  requireStaff(actor, 'support', 'finance');
+  const since = new Date(now - 86_400_000), hour = (c: AnyPgColumn) => sql<number>`extract(hour from ${c} at time zone 'Africa/Cairo')::int`;
+  const [made, done, trips_, events] = await Promise.all([
+    db.select({ h: hour(shipments.createdAt).as('h'), n: count() }).from(shipments).where(gte(shipments.createdAt, since)).groupBy(sql`h`),
+    db.select({ h: hour(shipments.deliveredAt).as('h'), n: count() }).from(shipments).where(gte(shipments.deliveredAt, since)).groupBy(sql`h`),
+    db.select({ h: hour(tripInstances.departsAt).as('h'), n: count() }).from(tripInstances).where(and(eq(tripInstances.status, 'planned'), gte(tripInstances.departsAt, new Date(now)), sql`${tripInstances.departsAt} < ${new Date(now + 86_400_000).toISOString()}::timestamptz`)).groupBy(sql`h`),
+    db.select({ id: shipmentEvents.id, state: shipmentEvents.toState, at: shipmentEvents.at, code: shipments.code, company: companies.name, areaId: points.areaId }).from(shipmentEvents).innerJoin(shipments, eq(shipments.id, shipmentEvents.shipmentId)).innerJoin(companies, eq(companies.id, shipments.companyId)).innerJoin(points, eq(points.id, shipments.destinationPointId)).orderBy(desc(shipmentEvents.at)).limit(14),
+  ]);
+  const at = (rows: { h: number; n: number }[], h: number): number => rows.find((x) => x.h === h)?.n ?? 0;
+  return { hours: Array.from({ length: 24 }, (_, h) => ({ h, made: at(made, h), done: at(done, h), trips: at(trips_, h) })), events };
+}
 /** Replays the engine for one parcel and gives the reason for every trip it considered. */
 export async function inspectMatch(db: Database, actor: Actor, shipmentId: string, now = Date.now()) {
   requireStaff(actor, 'support');

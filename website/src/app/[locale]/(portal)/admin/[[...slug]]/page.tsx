@@ -7,7 +7,7 @@ import { requirePerson } from '@/server/session';
 
 type Props = { params: Promise<{ locale: string; slug?: string[] }> };
 const pages = {
-  '': dynamic(() => import('@/components/portal/admin/room').then((m) => m.Room)),
+  '': dynamic(() => import('@/components/portal/admin/control').then((m) => m.Room)),
   demand: dynamic(() => import('@/components/portal/admin/room').then((m) => m.Demand)),
   analytics: dynamic(() => import('@/components/portal/admin/room').then((m) => m.Analytics)),
   shipments: dynamic(() => import('@/components/portal/admin/operations').then((m) => m.Shipments)),
@@ -28,6 +28,8 @@ const pages = {
   payouts: dynamic(() => import('@/components/portal/admin/money').then((m) => m.Payouts)),
   ledger: dynamic(() => import('@/components/portal/admin/money').then((m) => m.Ledger)),
   growth: dynamic(() => import('@/components/portal/admin/money').then((m) => m.Growth)),
+  studio: dynamic(() => import('@/components/portal/admin/studio').then((m) => m.Studio)),
+  journal: dynamic(() => import('@/components/portal/admin/journal').then((m) => m.Journal)),
   content: dynamic(() => import('@/components/portal/admin/site').then((m) => m.Content)),
   leads: dynamic(() => import('@/components/portal/admin/site').then((m) => m.Leads)),
   testimonials: dynamic(() => import('@/components/portal/admin/site').then((m) => m.Testimonials)),

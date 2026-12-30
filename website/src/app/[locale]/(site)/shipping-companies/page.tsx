@@ -1,3 +1,4 @@
+import { here } from '@/server/site';
 import { setRequestLocale } from 'next-intl/server';
 import { Go, Plain } from '@/components/site/go';
 import { Crumbs, Direct, Ld, H2, NextStop, pad, Questions, Sec } from '@/components/pages/base';
@@ -12,9 +13,9 @@ import { pageMeta, service } from '@/lib/seo';
 import { Flood } from '@/components/scenes/mid';
 import type { PageProps } from '../page-props';
 
-export async function generateMetadata({ params }: PageProps) { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/shipping-companies', { title: t('سعة زيادة لشركات الشحن وقت الزحمة', 'Extra capacity for shipping companies'), description: t('حوّل الطرود الصغيرة الزيادة لناس متحقّق منهم على الخط، باسم شركتك، وترجع لأسطولك لما الزحمة تخلص.', 'Pass small overflow parcels to verified commuters under your own name, and go back to your fleet when the rush ends.') }, { og: 'shipping-companies' }); }
+export async function generateMetadata({ params }: PageProps) { const l = (await here(params)).locale, t = tFor(l); return pageMeta(l, '/shipping-companies', { title: t('سعة زيادة لشركات الشحن وقت الزحمة', 'Extra capacity for shipping companies'), description: t('حوّل الطرود الصغيرة الزيادة لناس متحقّق منهم على الخط، باسم شركتك، وترجع لأسطولك لما الزحمة تخلص.', 'Pass small overflow parcels to verified commuters under your own name, and go back to your fleet when the rush ends.') }, { og: 'shipping-companies' }); }
 export default async function Page({ params }: PageProps) {
-  const l = (await params).locale, t = tFor(l); setRequestLocale(l);
+  const l = (await here(params)).locale, t = tFor(l); setRequestLocale(l);
   return (
     <>
       <Sec className="relative"><Pic img={courier} l={l} priority sizes="100vw" className="h-[46svh] w-full object-cover object-[50%_60%] md:h-[58svh]" /><div className="absolute inset-x-0 top-0 px-4 pt-3 md:px-10 xl:px-16"><Crumbs l={l} className="inline-block bg-bg px-3" trail={[{ name: t('شركات الشحن', 'Shipping companies'), path: '/shipping-companies' }]} /></div>

@@ -1,0 +1,9 @@
+.night { background: radial-gradient(90% 80% at 50% 100%, #4a1b3c 0, #1c0a18 70%); color: #fbf1f7; }
+.night-tag { will-change: transform; transition: background-color .2s, color .2s; }
+.flap { position: relative; display: grid; min-width: 1.25em; place-items: center; overflow: hidden; border-radius: 4px; background: linear-gradient(#3d1a35 50%, #2b0f25 50%); color: #ffb945; font: 800 1.5rem/1.55 var(--font-display); perspective: 200px; }
+:root { --clock-made: #9c2f78; --clock-done: #1782ab; } [data-theme='dark'] { --clock-made: #c98214; --clock-done: #2b93bd; }
+[data-motion='on'] .ray { animation: ray-in .5s calc(var(--i) * 25ms) cubic-bezier(.2, .8, .2, 1) backwards; transform-box: view-box; transform-origin: 0 0; } @keyframes ray-in { from { transform: scale(.72); opacity: 0; } }
+.line-map::before { content: ''; position: absolute; inset-inline: 8.33%; top: 3.1rem; height: .75rem; border-radius: 99px; background: var(--ink); }
+.line-rider { position: absolute; top: 3.1rem; inset-inline-start: 8.33%; width: 66.6%; height: .75rem; pointer-events: none; display: none; }
+.line-rider::after { content: ''; position: absolute; top: -.2rem; left: 0; width: 1.6rem; height: 1.15rem; border-radius: 4px; background: var(--mango); border: 3px solid var(--ink); }
+[data-motion='on'] .line-rider { display: block; animation: rider 9s cubic-bezier(.45, .05, .55, .95) infinite; } @keyframes rider { from { transform: translateX(0); } 92%, to { transform: translateX(100%); } } [dir='rtl'] .line-rider::after { left: auto; right: 0; } [dir='rtl'][data-motion='on'] .line-rider { animation-name: rider-rtl; } @keyframes rider-rtl { from { transform: translateX(0); } 92%, to { transform: translateX(-100%); } }

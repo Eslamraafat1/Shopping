@@ -1,5 +1,6 @@
 import { boolean, index, integer, jsonb, pgTable, primaryKey, text, uniqueIndex } from 'drizzle-orm/pg-core';
 import { createdAt, id, instant, updatedAt } from './_shared';
+import type { SiteLive } from '../../lib/site-live';
 import { users } from './people';
 import { shipments } from './shipments';
 
@@ -129,3 +130,38 @@ export const jobRuns = pgTable('job_runs', {
   error: text('error'),
   createdAt: createdAt(),
 }, (t) => [uniqueIndex('job_runs_slot_unique').on(t.job, t.slot)]);
+
+/** Every time the owner publishes the website, whole. The newest row is live; any older one can be put back. */
+export const siteVersions = pgTable('site_versions', {
+  id: id(),
+  value: jsonb('value').$type<SiteLive>().notNull(),
+  createdBy: text('created_by').references(() => users.id, { onDelete: 'set null' }),
+  createdAt: createdAt(),
+}, (t) => [index('site_versions_time_idx').on(t.createdAt)]);
+
+/** Pictures the owner put on the website. They are small (one WebP each) and public, so they live beside the text and need no file storage. */
+export const siteImages = pgTable('site_images', {
+  id: id(),
+  data: text('data').notNull(),
+  width: integer('width').notNull(),
+  height: integer('height').notNull(),
+  clear: boolean('clear').notNull().default(false),
+  createdAt: createdAt(),
+});
+
+/** Journal articles written from the control room. One with the address of a built-in article takes its place. */
+export const siteArticles = pgTable('site_articles', {
+  slug: text('slug').primaryKey(),
+  topic: text('topic', { enum: ['commuter', 'brand', 'carrier', 'everyone'] }).notNull(),
+  titleAr: text('title_ar').notNull(),
+  titleEn: text('title_en').notNull(),
+  answerAr: text('answer_ar').notNull(),
+  answerEn: text('answer_en').notNull(),
+  bodyAr: text('body_ar').notNull(),
+  bodyEn: text('body_en').notNull(),
+  imageId: text('image_id').references(() => siteImages.id, { onDelete: 'set null' }),
+  published: boolean('published').notNull().default(false),
+  publishedAt: instant('published_at'),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});

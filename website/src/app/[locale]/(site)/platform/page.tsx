@@ -1,3 +1,4 @@
+import { here } from '@/server/site';
 import { brand } from '@/config/brand';
 import { setRequestLocale } from 'next-intl/server';
 import { Go, Plain } from '@/components/site/go';
@@ -13,9 +14,9 @@ import { Entrances, Wheel } from '@/components/scenes/mid';
 import { Xray } from '@/components/scenes/heroes';
 import type { PageProps } from '../page-props';
 
-export async function generateMetadata({ params }: PageProps) { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/platform', { title: t(`منصة ${brand.name.ar}: نظام تشغيل للتوصيل`, `The ${brand.name.en} platform: an operating system for delivery`), description: t('لوحة للشركة، تطبيق للراكب، شاشة للمحل، ومحرّك بيطابق ويسعّر ويحسب. جولة في النظام كله.', 'A dashboard for companies, an app for riders, a screen for shops and an engine that matches, prices and settles. A tour of the whole system.') }, { og: 'platform' }); }
+export async function generateMetadata({ params }: PageProps) { const l = (await here(params)).locale, t = tFor(l); return pageMeta(l, '/platform', { title: t(`منصة ${brand.name.ar}: نظام تشغيل للتوصيل`, `The ${brand.name.en} platform: an operating system for delivery`), description: t('لوحة للشركة، تطبيق للراكب، شاشة للمحل، ومحرّك بيطابق ويسعّر ويحسب. جولة في النظام كله.', 'A dashboard for companies, an app for riders, a screen for shops and an engine that matches, prices and settles. A tour of the whole system.') }, { og: 'platform' }); }
 export default async function Page({ params }: PageProps) {
-  const l = (await params).locale, t = tFor(l); setRequestLocale(l);
+  const l = (await here(params)).locale, t = tFor(l); setRequestLocale(l);
   return (
     <>
       <Sec className="bg-sky pb-14 pt-6 text-on-line"><div className={`${pad} grid gap-10 lg:min-h-[calc(94svh-var(--head))] lg:grid-cols-[1.05fr_1fr] lg:items-center`}><div><Crumbs l={l} trail={[{ name: t('المنصة', 'The platform'), path: '/platform' }]} /><h1 className="mt-6 max-w-6xl text-[clamp(2.7rem,min(6vw,12svh),7.4rem)] font-extrabold leading-[1.13]">{t('اللي بيحصل ورا الطرد.', 'What happens behind a parcel.')}</h1><div className="mt-5 grid gap-6"><p className="max-w-3xl text-xl leading-relaxed md:text-2xl">{t('أربع شاشات ومحرّك واحد. الشركة بتطلب، الراكب بيشيل، المحل بيمسك، والعميل بيتابع. كلهم بيقروا من نفس السجل، فمفيش نسختين من الحقيقة.', 'Four screens and one engine. The company orders, the rider carries, the shop holds, the customer follows. All read the same record, so there are never two versions of the truth.')}</p><Go href="/sign-in?join=company" l={l} big tone="ink" className="justify-self-start bg-[#2b0f25]! text-white!">{t('افتح لوحتك', 'Open your dashboard')}</Go></div></div><div><Xray l={l} facts={[[t('الختم', 'Seal'), 'BM-100001'], [t('مع مين', 'Held by'), t('سارة، خط ٢', 'Sara, line 2')], [t('الميعاد', 'Due'), t('قبل ٦ المسا', 'Before 6 pm')], [t('الأجرة', 'Fee'), t('اتحسبت واتقفلت', 'Priced and fixed')]]} /><p className="mt-3 text-base">{t('مثال على اللي السجل عارفه عن طرد واحد.', 'An example of what the record knows about one parcel.')}</p></div></div></Sec>

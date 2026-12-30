@@ -1,4 +1,5 @@
 'use client';
+import { wordsOf, say } from '@/lib/pair';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTheme } from 'next-themes';
 import { Icon, type IconName } from '@/components/ui/icon';
@@ -26,7 +27,7 @@ export default function Palette({ onClose }: { onClose: () => void }) {
       { icon: calm() ? 'play' : 'pause', text: calm() ? t('شغّل الحركة', 'Turn motion on') : t('وقّف الحركة', 'Turn motion off'), words: 'motion animation', run: () => setMotion(calm()) },
       { icon: 'globe', text: l === 'ar' ? 'English' : 'العربية', words: 'language لغة', run: leave(`/${l === 'ar' ? 'en' : 'ar'}${path === '/' ? '' : path}`) },
     ];
-    return [...acts, ...allStops.map((s) => ({ icon: 'network' as IconName, text: s[l], words: `${s.ar} ${s.en} ${more[s.path] ?? ''}`, run: () => router.push(s.path) })), ...helpPages.map((h) => ({ icon: 'info' as IconName, text: h[l].title, words: h.words, run: () => router.push(`/help/${h.slug}`) })), ...articles.map((a) => ({ icon: 'order' as IconName, text: a[l].title, words: `${a.ar.title} ${a.en.title} ${a.en.description}`, run: () => router.push(`/blog/${a.slug}`) }))];
+    return [...acts, ...allStops.map((s) => ({ icon: 'network' as IconName, text: say(l, s), words: `${s.ar} ${s.en} ${more[s.path] ?? ''}`, run: () => router.push(s.path) })), ...helpPages.map((h) => ({ icon: 'info' as IconName, text: wordsOf(l, h).title, words: h.words, run: () => router.push(`/help/${h.slug}`) })), ...articles.map((a) => ({ icon: 'order' as IconName, text: wordsOf(l, a).title, words: `${a.ar.title} ${a.en.title} ${a.en.description}`, run: () => router.push(`/blog/${a.slug}`) }))];
   }, [l, t, router, path, resolvedTheme, setTheme]);
   const code = q.trim().replace(/\s/g, ''), isCode = /^[2-9A-Za-z]{12}$/.test(code), n = plain(q.trim());
   const found = [...(isCode ? [{ icon: 'pin' as IconName, text: t(`تتبّع ${code}`, `Track ${code}`), words: '', run: () => router.push(`/track/${code}`) }] : []), ...all.filter((x) => !n || plain(`${x.text} ${x.words}`).includes(n))].slice(0, 9), pick = Math.min(at, found.length - 1);

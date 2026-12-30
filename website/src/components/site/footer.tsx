@@ -1,6 +1,7 @@
+import { company } from '@/config/company-facts';
 import { brand, type Locale } from '@/config/brand';
 import { industryStops, legalStops, navLines, type Stop } from '@/config/nav';
-import { tFor } from '@/lib/pair';
+import { tFor, say } from '@/lib/pair';
 import { LogoMark } from '@/components/brand/logo';
 import { FooterControls, Newsletter, Phrase } from './footer-parts';
 import { To } from './go';
@@ -8,12 +9,12 @@ import { To } from './go';
 const List = ({ title, stops, l, colour }: { title: string; stops: Stop[]; l: Locale; colour: string }) => (
   <div>
     <h2 className="mb-2 flex items-center gap-3 font-display text-lg font-extrabold"><span aria-hidden className="h-2 w-8 rounded-full" style={{ background: `var(--${colour})` }} />{title}</h2>
-    <ul>{stops.map((s) => <li key={s.path}><To href={s.path} l={l} className="inline-flex min-h-9 items-center hover:underline hover:decoration-mango hover:decoration-4 hover:underline-offset-4">{s[l]}</To></li>)}</ul>
+    <ul>{stops.map((s) => <li key={s.path}><To href={s.path} l={l} className="inline-flex min-h-9 items-center hover:underline hover:decoration-mango hover:decoration-4 hover:underline-offset-4">{say(l, s)}</To></li>)}</ul>
   </div>
 );
 /** The back of the microbus in front of you: painted phrase on the glass, everything else lettered on the body. */
 export function Footer({ l }: { l: Locale }) {
-  const t = tFor(l), { contacts, socials, legal } = brand, social = Object.entries(socials).filter((x): x is [string, string] => !!x[1]);
+  const t = tFor(l), contacts = company(), { socials, legal } = contacts, social = Object.entries(socials).filter((x): x is [string, string] => !!x[1]);
   return (
     <footer className="relative overflow-hidden bg-[#8d8296] pt-14 text-[#2b0f25] dark:bg-[#0f060d] md:pt-24">
       <div aria-hidden className="absolute inset-x-0 bottom-0 h-40 bg-[#5d5264] dark:bg-[#080307]" />
@@ -23,11 +24,11 @@ export function Footer({ l }: { l: Locale }) {
           <div className="relative grid min-h-52 place-items-center overflow-hidden rounded-[1.5rem] border-[10px] border-[#3a3440] bg-[#23303a] px-4 py-10 text-center md:min-h-80 md:rounded-[3rem]"><Phrase /></div>
           <div className="mt-6 h-4 bg-[#ffa91f] md:mt-10 md:h-6" aria-hidden />
           <div className="grid gap-x-8 gap-y-9 grid-cols-2 py-9 lg:grid-cols-4">
-            {navLines.map((x) => <List key={x.colour} title={x[l]} stops={x.stops} l={l} colour={x.colour === 'aubergine' ? 'paint-aubergine' : x.colour} />)}
+            {navLines.map((x) => <List key={x.colour} title={say(l, x)} stops={x.stops} l={l} colour={x.colour === 'aubergine' ? 'paint-aubergine' : x.colour} />)}
           </div>
           <div className="grid gap-x-8 gap-y-9 border-t-4 border-dotted border-[#cfc6cd] py-9 lg:grid-cols-[1.1fr_1fr_1.2fr]">
-            <nav aria-label={t('حسب شغلك', 'By trade')}><ul className="columns-2 gap-6">{industryStops.map((s) => <li key={s.path} className="break-inside-avoid"><To href={s.path} l={l} className="inline-flex min-h-9 items-center py-1 leading-snug hover:underline">{s[l]}</To></li>)}</ul></nav>
-            <nav aria-label={t('القانوني', 'Legal')}><ul className="columns-2 gap-6">{legalStops.map((s) => <li key={s.path} className="break-inside-avoid"><To href={s.path} l={l} className="inline-flex min-h-9 items-center py-1 leading-snug hover:underline">{s[l]}</To></li>)}</ul></nav>
+            <nav aria-label={t('حسب شغلك', 'By trade')}><ul className="columns-2 gap-6">{industryStops.map((s) => <li key={s.path} className="break-inside-avoid"><To href={s.path} l={l} className="inline-flex min-h-9 items-center py-1 leading-snug hover:underline">{say(l, s)}</To></li>)}</ul></nav>
+            <nav aria-label={t('القانوني', 'Legal')}><ul className="columns-2 gap-6">{legalStops.map((s) => <li key={s.path} className="break-inside-avoid"><To href={s.path} l={l} className="inline-flex min-h-9 items-center py-1 leading-snug hover:underline">{say(l, s)}</To></li>)}</ul></nav>
             <Newsletter />
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { here } from '@/server/site';
 import { setRequestLocale } from 'next-intl/server';
 import { Go, Plain, To } from '@/components/site/go';
 import { Crumbs, Direct, Ld, H2, NextStop, pad, Questions, Sec } from '@/components/pages/base';
@@ -22,10 +23,10 @@ import { Parade } from '@/components/scenes/heroes';
 import { trades } from '@/content/trades';
 import type { PageProps } from '../page-props';
 
-export async function generateMetadata({ params }: PageProps) { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/brands', { title: t('شبكة شحن باسم براندك، من غير ولا عربية', 'Your own shipping network, without a vehicle'), description: t('ابعت أوردراتك مع ناس متحقّق منهم رايحين نفس الاتجاه. صفحة تتبّع باسمك، تحصيل كاش بكشف حساب، وربط بمتجرك.', 'Send orders with verified people already going that way. Tracking in your name, cash on delivery with statements, and store connections.') }, { og: 'brands' }); }
+export async function generateMetadata({ params }: PageProps) { const l = (await here(params)).locale, t = tFor(l); return pageMeta(l, '/brands', { title: t('شبكة شحن باسم براندك، من غير ولا عربية', 'Your own shipping network, without a vehicle'), description: t('ابعت أوردراتك مع ناس متحقّق منهم رايحين نفس الاتجاه. صفحة تتبّع باسمك، تحصيل كاش بكشف حساب، وربط بمتجرك.', 'Send orders with verified people already going that way. Tracking in your name, cash on delivery with statements, and store connections.') }, { og: 'brands' }); }
 const people = [b, c, d, e, g];
 export default async function Page({ params }: PageProps) {
-  const l = (await params).locale, t = tFor(l); setRequestLocale(l); const goods = [t('جزمة', 'Shoes'), t('شنطة', 'Bag'), t('برفان', 'Perfume'), t('كتاب', 'Book'), t('هدية', 'Gift')];
+  const l = (await here(params)).locale, t = tFor(l); setRequestLocale(l); const goods = [t('جزمة', 'Shoes'), t('شنطة', 'Bag'), t('برفان', 'Perfume'), t('كتاب', 'Book'), t('هدية', 'Gift')];
   return (
     <>
       <Sec className="flex flex-col justify-between overflow-hidden bg-[#8fd6ee] text-[#2b0f25] lg:min-h-[calc(100svh-var(--head))]"><div className={`${pad} grid gap-6 pt-6 lg:grid-cols-[1.5fr_1fr] lg:items-end`}><div><Crumbs l={l} trail={[{ name: t('البراندات', 'Brands'), path: '/brands' }]} /><h1 className="mt-6 text-[clamp(2.8rem,min(7.2vw,13svh),8rem)] font-extrabold leading-[1.12]">{t('شبكة شحن باسمك. من غير ولا عربية.', 'Your own shipping network. Not one vehicle.')}</h1></div>

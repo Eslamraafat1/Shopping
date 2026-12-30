@@ -1,3 +1,4 @@
+import { here } from '@/server/site';
 import { brand } from '@/config/brand';
 import { setRequestLocale } from 'next-intl/server';
 import { Plain } from '@/components/site/go';
@@ -14,9 +15,9 @@ import { Struck } from '@/components/scenes/mid';
 import type { PageProps } from '../page-props';
 
 const from = priceShipment(defaultPricing, { size: 'S', km: 5, mode: 'route', pointCount: 0, cod: 0 }).companyPrice;
-export async function generateMetadata({ params }: PageProps) { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/pricing', { title: t(`أسعار الشحن مع ${brand.name.ar}: من ${money(from, l)}`, `${brand.name.en} pricing: parcels from ${money(from, l)}`), description: t(`الطرد الصغير بيبدأ من ${money(from, l)} لحد ٨ كم. من غير اشتراك ولا حد أدنى. احسب شحنتك وشوف مين بياخد إيه.`, `A small parcel starts at ${money(from, l)} for up to 8 km. No subscription and no minimum. Work out yours and see who gets what.`) }, { og: 'pricing' }); }
+export async function generateMetadata({ params }: PageProps) { const l = (await here(params)).locale, t = tFor(l); return pageMeta(l, '/pricing', { title: t(`أسعار الشحن مع ${brand.name.ar}: من ${money(from, l)}`, `${brand.name.en} pricing: parcels from ${money(from, l)}`), description: t(`الطرد الصغير بيبدأ من ${money(from, l)} لحد ٨ كم. من غير اشتراك ولا حد أدنى. احسب شحنتك وشوف مين بياخد إيه.`, `A small parcel starts at ${money(from, l)} for up to 8 km. No subscription and no minimum. Work out yours and see who gets what.`) }, { og: 'pricing' }); }
 export default async function Page({ params }: PageProps) {
-  const l = (await params).locale, t = tFor(l), r = defaultPricing; setRequestLocale(l);
+  const l = (await here(params)).locale, t = tFor(l), r = defaultPricing; setRequestLocale(l);
   const cases: { who: string; what: string; input: PriceInput }[] = [{ who: t('حلق من المعادي لوسط البلد', 'Earrings, Maadi to Downtown'), what: t('صغير، ١٢ كم، نقطة لقاء', 'Small, 12 km, meeting point'), input: { size: 'S', km: 12, mode: 'route', pointCount: 0, cod: 0 } }, { who: t('جزمة من مدينة نصر للجيزة', 'Shoes, Nasr City to Giza'), what: t('متوسط، ١٨ كم، محل شريك، تحصيل ٩٠٠ جنيه', 'Medium, 18 km, partner shop, EGP 900 collected'), input: { size: 'M', km: 18, mode: 'route', pointCount: 1, cod: 90_000 } }, { who: t('قطعة غيار مستعجلة لأكتوبر', 'An urgent part to October'), what: t('صغير، ٣٤ كم، عند الطلب', 'Small, 34 km, on demand'), input: { size: 'S', km: 34, mode: 'on_demand', pointCount: 0, cod: 0 } }];
   return (
     <>

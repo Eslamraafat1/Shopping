@@ -31,7 +31,7 @@ export function Field({ label, hint, error, children, className = '' }: { label:
 export function Panel({ title, action, children, line, className = '' }: { title?: ReactNode; action?: ReactNode; children: ReactNode; line?: 'mango' | 'sky' | 'pistachio' | 'aubergine' | 'bad'; className?: string }) {
   const edge = line ? { mango: 'border-s-8 border-s-mango', sky: 'border-s-8 border-s-sky', pistachio: 'border-s-8 border-s-pistachio', aubergine: 'border-s-8 border-s-aubergine', bad: 'border-s-8 border-s-bad' }[line] : '';
   return (
-    <section className={`rounded-md border-2 border-grout bg-surface p-4 md:p-6 ${edge} ${className}`}>
+    <section className={`rounded-xl bg-surface p-5 md:p-7 ${edge} ${className}`}>
       {title || action ? <header className="mb-4 flex flex-wrap items-center justify-between gap-3">{title ? <h2 className="text-xl font-bold">{title}</h2> : <span />}{action}</header> : null}
       {children}
     </section>

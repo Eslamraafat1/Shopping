@@ -1,4 +1,5 @@
 import { brand } from '@/config/brand';
+import { say } from '@/lib/pair';
 import type { Locale } from './brand';
 
 export type LineColour = 'aubergine' | 'mango' | 'sky' | 'pistachio';
@@ -23,4 +24,4 @@ export const industryStops: Stop[] = [
   { path: '/for/fashion', ar: 'الهدوم', en: 'Fashion' }, { path: '/for/shoes-and-bags', ar: 'الجزم والشنط', en: 'Shoes and bags' }, { path: '/for/beauty-and-perfume', ar: 'البرفان والتجميل', en: 'Beauty and perfume' }, { path: '/for/accessories', ar: 'الإكسسوارات', en: 'Accessories' }, { path: '/for/books-and-gifts', ar: 'الكتب والهدايا', en: 'Books and gifts' }, { path: '/for/handmade', ar: 'الهاند ميد', en: 'Handmade' }, { path: '/for/electronics-and-spare-parts', ar: 'الإلكترونيات وقطع الغيار', en: 'Electronics and spare parts' }, { path: '/for/print-and-documents', ar: 'المطبوعات والمستندات', en: 'Print and documents' },
 ];
 export const allStops: Stop[] = [{ path: '/', ar: 'الرئيسية', en: 'Home' }, ...navLines.flatMap((x) => x.stops), ...industryStops, ...legalStops];
-export const stopName = (path: string, l: Locale): string | undefined => allStops.find((s) => s.path === path)?.[l];
+export const stopName = (path: string, l: Locale): string | undefined => { const s = allStops.find((x) => x.path === path); return s && say(l, s); };

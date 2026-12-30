@@ -56,7 +56,8 @@ it('rates only finished parcels, and only by people in them', async () => {
 it('invoices a month once, from the ledger', async () => {
   const [s] = await h.db.select().from(shipments).limit(1);
   await h.db.transaction((tx) => post(tx, { key: `settle:${s!.id}`, kind: 'shipment_settled', currency: 'EGP', lines: [{ account: accounts.companyPayable('shop'), amount: 4200 }, { account: accounts.revenue, amount: -4200 }] }, s!.id));
-  const nextMonth = Date.now() + 32 * 86_400_000;
+  // The 5th of next month in Cairo. Adding 32 days skips a whole month when today is the 31st.
+  const [year, month] = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }).split('-').map(Number), nextMonth = Date.UTC(year!, month!, 5);
   expect(await G.invoiceMonth(h.db, nextMonth)).toBe(1);
   expect(await G.invoiceMonth(h.db, nextMonth)).toBe(0);
   expect((await h.db.select().from(invoices))[0]).toMatchObject({ total: 4200, status: 'paid' });

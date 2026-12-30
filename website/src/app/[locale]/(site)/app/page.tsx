@@ -1,3 +1,4 @@
+import { here } from '@/server/site';
 import { setRequestLocale } from 'next-intl/server';
 import { Go, Plain } from '@/components/site/go';
 import { Crumbs, H2, NextStop, pad, Questions, Sec } from '@/components/pages/base';
@@ -9,11 +10,12 @@ import straps from '@/images/app-straps';
 import { tFor } from '@/lib/pair';
 import { pageMeta, urlOf } from '@/lib/seo';
 import { Peek } from '@/components/scenes/mid';
+import { company } from '@/config/company-facts';
 import type { PageProps } from '../page-props';
 
-export async function generateMetadata({ params }: PageProps) { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/app', { title: t(`تطبيق ${brand.name.ar}`, `The ${brand.name.en} app`), description: t('مشوارك وطرودك وأرباحك في تطبيق واحد، للي ماشي وللمحل وللنقطة الشريكة، بالعربي والإنجليزي.', 'Your trips, parcels and earnings in one app, for commuters, shops and partner points, in Arabic and English.') }, { og: 'app' }); }
+export async function generateMetadata({ params }: PageProps) { const l = (await here(params)).locale, t = tFor(l); return pageMeta(l, '/app', { title: t(`تطبيق ${brand.name.ar}`, `The ${brand.name.en} app`), description: t('مشوارك وطرودك وأرباحك في تطبيق واحد، للي ماشي وللمحل وللنقطة الشريكة، بالعربي والإنجليزي.', 'Your trips, parcels and earnings in one app, for commuters, shops and partner points, in Arabic and English.') }, { og: 'app' }); }
 export default async function Page({ params }: PageProps) {
-  const l = (await params).locale, t = tFor(l), stores: [string, string][] = [...(brand.stores.ios ? [['App Store', brand.stores.ios] as [string, string]] : []), ...(brand.stores.android ? [['Google Play', brand.stores.android] as [string, string]] : [])]; setRequestLocale(l);
+  const l = (await here(params)).locale, t = tFor(l), own = company().stores, stores: [string, string][] = [...(own.ios ? [['App Store', own.ios] as [string, string]] : []), ...(own.android ? [['Google Play', own.android] as [string, string]] : [])]; setRequestLocale(l);
   return (
     <>
       <Sec className={`${pad} grid gap-8 bg-[#efe6da] pb-4 pt-6 text-[#2b0f25] lg:grid-cols-[1.6fr_1fr] lg:items-end`}><div><Crumbs l={l} trail={[{ name: t('التطبيق', 'The app'), path: '/app' }]} /><h1 className="mt-5 text-[clamp(2.8rem,min(7vw,13svh),8rem)] font-extrabold leading-[1.13]">{t('إيد في الماسكة، وإيد في شغلك.', 'One hand on the strap. One on your day.')}</h1></div>

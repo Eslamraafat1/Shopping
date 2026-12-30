@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Icon } from '@/components/ui/icon';
 import { Toasts } from '@/components/ui/kit';
 import { brand } from '@/config/brand';
+import { company } from '@/config/company-facts';
 import { api } from '@/lib/api';
 import { calm } from '@/lib/motion';
 import { useT } from '@/lib/t';
@@ -24,11 +25,11 @@ export function Extras() {
   }, []);
   // The chat button waits until the first screen has passed, so it never sits on the main actions.
   useEffect(() => {
-    if (!brand.contacts.whatsapp) return;
+    if (!company().whatsapp) return;
     const look = () => setAway(scrollY > innerHeight * 0.7);
     look(); addEventListener('scroll', look, { passive: true }); return () => removeEventListener('scroll', look);
   }, []);
-  const wa = brand.contacts.whatsapp?.replace(/\D/g, '');
+  const wa = company().whatsapp?.replace(/\D/g, '');
   return (
     <>
       {ready && cookies ? <Cookies /> : null}

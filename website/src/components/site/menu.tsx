@@ -1,4 +1,5 @@
 'use client';
+import { say } from '@/lib/pair';
 import { useEffect, useRef } from 'react';
 import { Logo } from '@/components/brand/logo';
 import { Icon } from '@/components/ui/icon';
@@ -25,16 +26,16 @@ export default function Menu({ onClose, onSearch }: { onClose: () => void; onSea
             <section key={line.colour} className="menu-line relative" style={{ '--c': `var(--${line.colour})`, '--i': i, '--shift': `${[0, 3, 6, 1.5][i]}rem` } as React.CSSProperties}>
               <div aria-hidden className="menu-track" />
               <div className="relative grid gap-x-8 gap-y-1 ps-12 pe-4 md:grid-cols-[13rem_1fr] md:ps-[calc(2.5rem+var(--shift))] md:pe-10">
-                <h2 className="font-display text-2xl font-extrabold md:pt-1 md:text-3xl">{line[l]}</h2>
+                <h2 className="font-display text-2xl font-extrabold md:pt-1 md:text-3xl">{say(l, line)}</h2>
                 <ul className="flex flex-col md:flex-row md:flex-wrap md:gap-x-10">
-                  {line.stops.map((s) => <li key={s.path} className="menu-stop"><To href={s.path} l={l} aria-current={path === s.path ? 'page' : undefined} onClick={() => { if (path === s.path) ref.current?.close(); }} className="flex min-h-11 items-center text-lg font-medium hover:underline hover:decoration-mango hover:decoration-4 hover:underline-offset-8 md:pt-9 md:text-xl">{s[l]}</To></li>)}
+                  {line.stops.map((s) => <li key={s.path} className="menu-stop"><To href={s.path} l={l} aria-current={path === s.path ? 'page' : undefined} onClick={() => { if (path === s.path) ref.current?.close(); }} className="flex min-h-11 items-center text-lg font-medium hover:underline hover:decoration-mango hover:decoration-4 hover:underline-offset-8 md:pt-9 md:text-xl">{say(l, s)}</To></li>)}
                 </ul>
               </div>
             </section>
           ))}
           <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-1 border-t-2 border-dashed border-grout px-4 pt-6 md:px-10">
             <span className="font-display text-lg font-bold">{t('حسب شغلك', 'By trade')}</span>
-            {industryStops.map((s) => <To key={s.path} href={s.path} l={l} className="inline-flex min-h-11 items-center text-ink-muted hover:text-ink">{s[l]}</To>)}
+            {industryStops.map((s) => <To key={s.path} href={s.path} l={l} className="inline-flex min-h-11 items-center text-ink-muted hover:text-ink">{say(l, s)}</To>)}
           </div>
         </nav>
       </div>

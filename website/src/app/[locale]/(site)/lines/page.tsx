@@ -1,3 +1,4 @@
+import { here } from '@/server/site';
 import { brand } from '@/config/brand';
 import { connection } from 'next/server';
 import { setRequestLocale } from 'next-intl/server';
@@ -16,10 +17,10 @@ import { Calendar } from '@/components/scenes/mid';
 import { Network } from '@/components/scenes/heroes';
 import type { PageProps } from '../page-props';
 
-export async function generateMetadata({ params }: PageProps) { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/lines', { title: t(`خطوط ${brand.name.ar} في القاهرة الكبرى`, `${brand.name.en} lines in Greater Cairo`), description: t('الخطوط اللي بنبدأ بيها، محطاتها ووقت كل واحدة، ومين بيشيل عليها. ولو خطك مش هنا قولّنا.', 'The lines we start with, their stops and timing, and who carries on them. If yours is missing, tell us.') }, { og: 'lines' }); }
+export async function generateMetadata({ params }: PageProps) { const l = (await here(params)).locale, t = tFor(l); return pageMeta(l, '/lines', { title: t(`خطوط ${brand.name.ar} في القاهرة الكبرى`, `${brand.name.en} lines in Greater Cairo`), description: t('الخطوط اللي بنبدأ بيها، محطاتها ووقت كل واحدة، ومين بيشيل عليها. ولو خطك مش هنا قولّنا.', 'The lines we start with, their stops and timing, and who carries on them. If yours is missing, tell us.') }, { og: 'lines' }); }
 export const lineFill = { aubergine: 'bg-[#6a1b52] text-white', mango: 'bg-mango text-on-line', sky: 'bg-sky text-on-line', pistachio: 'bg-pistachio text-on-line' } as const;
 export default async function Page({ params }: PageProps) {
-  const l = (await params).locale, t = tFor(l); setRequestLocale(l); await connection(); const all = await publicLines();
+  const l = (await here(params)).locale, t = tFor(l); setRequestLocale(l); await connection(); const all = await publicLines();
   return (
     <>
       <Sec className="flex flex-col justify-between overflow-hidden bg-[#efe6da] pt-6 text-[#2b0f25] lg:min-h-[calc(100svh-var(--head))]"><div className={pad}><Crumbs l={l} trail={[{ name: t('الخطوط', 'Lines'), path: '/lines' }]} /><div className="mt-5 grid gap-6 lg:grid-cols-[1.5fr_1fr] lg:items-end"><h1 className="text-[clamp(2.7rem,min(7vw,12svh),8rem)] font-extrabold leading-[1.13]">{t('بنبدأ من السكك اللي الناس عليها أصلًا.', 'We start where people already ride.')}</h1><p className="text-xl leading-relaxed">{t(`${num(all.length, l)} خطوط في القاهرة الكبرى. كل واحد له طبعه: مترو بميعاد، أو ميكروباص بيقوم لما يتملي. ادخل الخط وشوف محطاته.`, `${all.length} lines in Greater Cairo, each with its own temper: a metro that keeps time, a microbus that leaves when full. Step in and see the stops.`)}</p></div></div><Network className="mt-8 h-[44svh] min-h-[15rem] w-full" /></Sec>

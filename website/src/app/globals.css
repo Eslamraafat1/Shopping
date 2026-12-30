@@ -81,6 +81,9 @@
 @custom-variant calm (&:where(:not([data-motion='on']) > body *));
 @utility min-h-13 { min-height: 3.25rem; }
 
+/* Charts grow from their own axis, once. */
+[data-motion='on'] .chart-up { animation: chart-up .5s calc(var(--i, 0) * 14ms) cubic-bezier(.2, .8, .2, 1) backwards; transform-origin: bottom; } @keyframes chart-up { from { transform: scaleY(0); } }
+[data-motion='on'] .chart-along { animation: chart-along .7s cubic-bezier(.2, .8, .2, 1) backwards; transform-origin: left; } [dir='rtl'] .chart-along { transform-origin: right; } @keyframes chart-along { from { transform: scaleX(0); } }
 .go { isolation: isolate; transition: filter .2s; }
 .go-dot { position: absolute; inset-inline-start: 1.1rem; top: 50%; width: 1.1rem; height: 1.1rem; margin-top: -.55rem; border-radius: 50%; background: var(--mango); border: 3px solid currentColor; transition: inset-inline-start .45s cubic-bezier(.3, 1.4, .5, 1); }
 .go.bg-mango .go-dot { background: #fff; }

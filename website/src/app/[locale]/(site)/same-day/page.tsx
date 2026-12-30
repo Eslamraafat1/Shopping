@@ -1,3 +1,4 @@
+import { here } from '@/server/site';
 import { setRequestLocale } from 'next-intl/server';
 import { Plain } from '@/components/site/go';
 import { Crumbs, Direct, H2, NextStop, pad, Questions, Sec } from '@/components/pages/base';
@@ -11,9 +12,9 @@ import { DaySky } from '@/components/scenes/mid';
 import { Today } from '@/components/scenes/live';
 import type { PageProps } from '../page-props';
 
-export async function generateMetadata({ params }: PageProps) { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/same-day', { title: t('توصيل نفس اليوم: لوحة المواعيد المتاحة دلوقتي', 'Same-day delivery: what is open right now'), description: t('المناطق اللي نقدر نوصّل بينها النهارده وآخر ميعاد لكل خط، محسوبة من مشاوير حقيقية مش من إعلان.', 'Areas we can link today and the cut-off for each, worked out from real trips and not from an advert.') }, { og: 'same-day' }); }
+export async function generateMetadata({ params }: PageProps) { const l = (await here(params)).locale, t = tFor(l); return pageMeta(l, '/same-day', { title: t('توصيل نفس اليوم: لوحة المواعيد المتاحة دلوقتي', 'Same-day delivery: what is open right now'), description: t('المناطق اللي نقدر نوصّل بينها النهارده وآخر ميعاد لكل خط، محسوبة من مشاوير حقيقية مش من إعلان.', 'Areas we can link today and the cut-off for each, worked out from real trips and not from an advert.') }, { og: 'same-day' }); }
 export default async function Page({ params }: PageProps) {
-  const l = (await params).locale, t = tFor(l); setRequestLocale(l);
+  const l = (await here(params)).locale, t = tFor(l); setRequestLocale(l);
   return (
     <>
       <Sec><div className={`${pad} grid gap-6 pb-8 pt-6 lg:grid-cols-[1.5fr_1fr] lg:items-end`}><div><Crumbs l={l} trail={[{ name: t('نفس اليوم', 'Same-day'), path: '/same-day' }]} /><h1 className="mt-5 text-[clamp(2.7rem,min(6.6vw,12svh),7.6rem)] font-extrabold leading-[1.13]">{t('النهارده يعني النهارده.', 'Today means today.')}</h1></div><p className="text-xl leading-relaxed">{t('خط بيظهر هنا لما يكون عليه راكبين متحقّق منهم على الأقل، وأبطأهم يوصل قبل آخر اليوم. لو واحد اعتذر، التاني يلحق.', 'A pair appears here when at least two verified people are riding it and the slower one still arrives today. If one drops out, the other covers.')}</p></div><Today /></Sec>

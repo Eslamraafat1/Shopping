@@ -38,9 +38,9 @@ export function PortalShell({ items, line, who, extra, children }: { items: NavI
           return (
             <li key={i.href}>
               {i.group ? <p className="ms-11 mt-4 mb-1 text-sm text-ink-muted">{i.group[l]}</p> : null}
-              <Link ref={on ? (e) => { if (e && e.offsetTop > innerHeight - 160) e.scrollIntoView({ block: 'center' }); } : undefined} href={i.href} onClick={() => setOpen(false)} aria-current={on ? 'page' : undefined} className={`relative flex min-h-11 items-center gap-3 rounded-md pe-3 hover:bg-grout/40 ${on ? 'font-bold' : ''}`}>
+              <Link ref={on ? (e) => { if (e && e.offsetTop > innerHeight - 160) e.scrollIntoView({ block: 'center' }); } : undefined} href={i.href} onClick={() => setOpen(false)} aria-current={on ? 'page' : undefined} className={`group relative flex min-h-11 items-center gap-3 rounded-md pe-3 hover:bg-grout/40 ${on ? 'bg-bg font-bold' : ''}`}>
                 <span className="relative z-10 ms-2.5 grid size-5 shrink-0 place-items-center rounded-full border-[3px] border-ink bg-surface">{on ? <motion.span layoutId={`dot-${id}`} className="size-2.5 rounded-full bg-mango ring-2 ring-ink" transition={{ type: 'spring', stiffness: 420, damping: 34 }} /> : null}</span>
-                <Icon name={i.icon} className="size-5 text-ink-muted" dot={`var(--${line})`} /><span>{i[l]}</span>{i.icon === 'bell' && fresh > 0 ? <span className="ms-auto min-w-7 rounded-full bg-mango px-2 text-center text-sm font-bold text-on-line"><span className="sr-only">{t('جديد: ', 'New: ')}</span>{num(fresh, l)}</span> : null}
+                <Icon name={i.icon} className={`size-5 transition-transform group-hover:-translate-y-0.5 ${on ? 'text-ink' : 'text-ink-muted'}`} dot={`var(--${line})`} /><span>{i[l]}</span>{i.icon === 'bell' && fresh > 0 ? <span className="ms-auto min-w-7 rounded-full bg-mango px-2 text-center text-sm font-bold text-on-line"><span className="sr-only">{t('جديد: ', 'New: ')}</span>{num(fresh, l)}</span> : null}
               </Link>
             </li>
           );
@@ -66,7 +66,7 @@ export function PortalShell({ items, line, who, extra, children }: { items: NavI
           <button type="button" onClick={() => setOpen(true)} aria-expanded={open} className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 font-semibold hover:bg-grout/60"><Icon name="menu" />{t('المحطات', 'Menu')}{fresh > 0 ? <span className="min-w-7 rounded-full bg-mango px-2 text-sm font-bold text-on-line"><span className="sr-only">{t('إشعارات جديدة: ', 'New notices: ')}</span>{num(fresh, l)}</span> : null}</button>
         </header>
         <AnimatePresence>{open ? <Sheet key="sheet" onClose={() => setOpen(false)} label={t('المحطات', 'Menu')}><p className="font-display text-lg font-bold">{who.title}</p>{extra}{nav('sheet')}{foot}</Sheet> : null}</AnimatePresence>
-        <main id="content" className="min-w-0 px-4 py-6 md:px-8 md:py-8 print:p-0">{here === items[0] && path === root ? <Hello line={line} name={line === 'mango' ? who.sub : who.title} /> : null}{children}</main>
+        <main id="content" className="min-w-0 px-4 py-6 md:px-8 md:py-8 print:p-0">{here === items[0] && path === root && line !== 'aubergine' ? <Hello line={line} name={line === 'mango' ? who.sub : who.title} /> : null}{children}</main>
       </div>
       {palette ? <Palette items={items} onClose={() => setPalette(false)} go={(h) => router.push(`/${l}${h}`)} /> : null}
     </MotionConfig>
@@ -99,5 +99,5 @@ export function Palette({ items, onClose, go }: { items: NavItem[]; onClose: () 
   );
 }
 export function PageHead({ title, children, lead }: { title: string; lead?: ReactNode; children?: ReactNode }) {
-  return <header className="mb-6 flex flex-wrap items-end justify-between gap-4 print:hidden"><div><h1 className="text-3xl font-extrabold md:text-4xl">{title}</h1>{lead ? <p className="mt-1 max-w-2xl text-ink-muted">{lead}</p> : null}</div>{children ? <div className="flex flex-wrap gap-2">{children}</div> : null}</header>;
+  return <header className="head-line relative mb-7 flex flex-wrap items-end justify-between gap-4 pb-6 print:hidden"><div><h1 className="text-3xl font-extrabold md:text-4xl">{title}</h1>{lead ? <p className="mt-1 max-w-2xl text-ink-muted">{lead}</p> : null}</div>{children ? <div className="flex flex-wrap gap-2">{children}</div> : null}</header>;
 }

@@ -1,3 +1,4 @@
+import { here } from '@/server/site';
 import { setRequestLocale } from 'next-intl/server';
 import { Plain } from '@/components/site/go';
 import { Crumbs, H2, NextStop, pad, Questions, Sec } from '@/components/pages/base';
@@ -54,9 +55,9 @@ const widget = (u: string, l: string) => `<div data-belmarra-from="meet-downtown
      data-lang="${l}" data-color="#c2407e"></div>
 <script async src="${u}/widget.js"></script>`;
 
-export async function generateMetadata({ params }: PageProps) { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/developers', { title: t('المطوّرين: API وWebhooks وأداة المتجر', 'Developers: API, webhooks and shop widget'), description: t('واجهة برمجية لإنشاء الشحنات ومتابعتها، Webhooks موقّعة، مفاتيح تجريبية، وأداة جاهزة لصفحة المنتج.', 'An API to create and follow shipments, signed webhooks, test keys, and a ready widget for the product page.') }, { og: 'developers' }); }
+export async function generateMetadata({ params }: PageProps) { const l = (await here(params)).locale, t = tFor(l); return pageMeta(l, '/developers', { title: t('المطوّرين: API وWebhooks وأداة المتجر', 'Developers: API, webhooks and shop widget'), description: t('واجهة برمجية لإنشاء الشحنات ومتابعتها، Webhooks موقّعة، مفاتيح تجريبية، وأداة جاهزة لصفحة المنتج.', 'An API to create and follow shipments, signed webhooks, test keys, and a ready widget for the product page.') }, { og: 'developers' }); }
 export default async function Page({ params }: PageProps) {
-  const l = (await params).locale, t = tFor(l); setRequestLocale(l); const u = siteUrl();
+  const l = (await here(params)).locale, t = tFor(l); setRequestLocale(l); const u = siteUrl();
   const errors: [number, string, string][] = [[401, 'unauthenticated', t('المفتاح ناقص أو اتلغى.', 'The key is missing or revoked.')], [403, 'forbidden', t('المفتاح مش بتاع الشركة دي.', 'The key does not belong to this company.')], [404, 'not_found', t('مفيش حاجة بالرقم ده.', 'Nothing has that id.')], [422, 'invalid', t('الطلب ناقص؛ details بتقول أنهي خانة.', 'Something is wrong in the request; details names the field.')], [422, 'prohibited_item', t('النوع ده مابيتشالش.', 'That category is never carried.')], [429, 'too_many_requests', t('استنى شوية وابعت تاني.', 'Wait a little, then send again.')]];
   return (
     <>

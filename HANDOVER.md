@@ -83,7 +83,9 @@ npx tsx ../mobile-app/scripts/local-server.mts
 - **المناطق والخطوط والنقط:** تضيف منطقة أو محطة أو محل.
 - **سياسة الثقة:** إمتى المستوى يزيد أو ينقص، وحد الكاش.
 - **أنظمة الشغل:** على المشوار، عند الطلب، والباقي.
-- **المحتوى:** إعلان فوق الموقع، ونصوص صفحات الخطوط بالعربي والإنجليزي.
+- **استوديو الموقع:** الموقع نفسه قدامك. دوس على أي جملة أو صورة وغيّرها، أو غيّر الألوان وبيانات الشركة، أو اقفل محطة من الصفحة الرئيسية. مفيش حاجة بتظهر للناس قبل ما تدوس "انشر"، وكل نشرة بتتحفظ نسخة تقدر ترجع لها. مقالات المساعدة الطويلة، والنصوص القانونية، والرسومات، والأرقام المحسوبة مش بتتعدل من هنا.
+- **الجرنال:** تكتب مقالات، تعدّلها وتنشرها، وتشوف شكلها وإنت بتكتب.
+- **الإعلان وصفحات الخطوط:** إعلان فوق الموقع، ونصوص صفحات الخطوط بالعربي والإنجليزي.
 - **آراء الناس:** أضف رأي حقيقي بموافقة صاحبه، وهيظهر في صفحتي البراندات والماشيين. الموقع فاضي منها عن قصد، ومفيهوش آراء ولا أرقام مخترعة.
 
 السعر بيثبت وقت إنشاء الشحنة، فتغييره مابيأثرش على اللي فات.
@@ -173,6 +175,10 @@ npm run staff -- you@your-domain.com admin
 **عناوين إشعار الدفع:** `https://your-domain.com/api/hooks/payments/paymob` أو `/tap`.
 
 **تشغيل إشعارات أندرويد بـ Firebase (ببلاش):**
+
+**الطريقة السهلة على ويندوز:** دوس مرتين على `Firebase.cmd` في فولدر المشروع. هيفتحلك صفحة Google تدخل منها، ويعمل المشروع والتطبيقين، وبعدين يفتح صفحة المفتاح: دوس Generate new private key. الباقي عليه، وبعده الخطوة 7 بس. لو وقف في النص، شغّله تاني وهيكمّل من مكانه.
+
+**الطريقة اليدوي:**
 
 1. ادخل https://console.firebase.google.com بحساب Google، واعمل مشروع. Google Analytics مش مطلوب.
 2. من Project settings ثم General ضيف تطبيقين Android: `app.belmarra.mobile` (نسخة المتجر) و `app.belmarra.mobile.dev` (نسخة التجربة).
@@ -386,7 +392,9 @@ In the admin portal:
 - **Areas, lines and points:** add an area, a stop or a shop.
 - **Trust policy:** what raises or lowers a level, and cash limits.
 - **Work modes:** on the way, on demand and the rest.
-- **Content:** a notice at the top of the site, and the texts of the line pages in both languages.
+- **Site studio:** the site itself in front of you. Click any sentence or picture and change it, change the colours and company details, or close a stop on the home page. Visitors see nothing until you press Publish, and every publish is kept as a version you can go back to. Long help articles, legal texts, drawings and calculated figures are not edited here.
+- **Journal:** write, edit and publish articles, with a live preview.
+- **Notice and line pages:** a notice at the top of the site, and the texts of the line pages in both languages.
 - **Testimonials:** add a real one with its owner's consent and it shows on the Brands and Commuters pages. The site has none on purpose, and contains no invented reviews or figures.
 
 A price is fixed when a shipment is created, so changing it does not affect earlier ones.
@@ -476,6 +484,10 @@ In production, any service still set to its trial mode refuses to run instead of
 **Payment notification addresses:** `https://your-domain.com/api/hooks/payments/paymob` or `/tap`.
 
 **Android notifications with Firebase (free):**
+
+**The easy way, on Windows:** double-click `Firebase.cmd` in the project folder. It opens a Google page for you to sign in, creates the project and both apps, then opens the key page: press Generate new private key. It does the rest, leaving only step 7. If it stops half way, run it again and it carries on.
+
+**By hand:**
 
 1. Open https://console.firebase.google.com with a Google account and create a project. Google Analytics is not needed.
 2. In Project settings, General, add two Android apps: `app.belmarra.mobile` (store) and `app.belmarra.mobile.dev` (trial).

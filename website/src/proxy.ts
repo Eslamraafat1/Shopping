@@ -14,6 +14,7 @@ export default function proxy(request: NextRequest) {
   request.headers.set('x-nonce', nonce);
   const response = locale(request);
   response.headers.set('content-security-policy', policy);
+  response.headers.set('x-frame-options', 'DENY');
   return response;
 }
 export const config = { matcher: ['/((?!api|_next|_vercel|.*\\..*).*)'] };

@@ -1,3 +1,4 @@
+import { here } from '@/server/site';
 import { brand } from '@/config/brand';
 import { setRequestLocale } from 'next-intl/server';
 import { Go, Plain } from '@/components/site/go';
@@ -27,10 +28,10 @@ import { Baton } from '@/components/scenes/mid';
 import { Eyes } from '@/components/scenes/live';
 import type { PageProps } from '../page-props';
 
-export async function generateMetadata({ params }: PageProps) { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/how-it-works', { title: t(`${brand.name.ar} بيشتغل إزاي؟ رحلة الطرد من أول لآخر`, `How ${brand.name.en} works, from order to hand-over`), description: t('الطرد بيركب مع حد متحقّق منه رايح نفس الاتجاه، بختم برقم وكود تسليم. تابع نفس الطرد من عين الراكب والبراند والعميل.', 'A parcel rides with a verified person already going that way, under a numbered seal and a hand-over code. Follow one parcel through three pairs of eyes.') }, { og: 'how-it-works' }); }
+export async function generateMetadata({ params }: PageProps) { const l = (await here(params)).locale, t = tFor(l); return pageMeta(l, '/how-it-works', { title: t(`${brand.name.ar} بيشتغل إزاي؟ رحلة الطرد من أول لآخر`, `How ${brand.name.en} works, from order to hand-over`), description: t('الطرد بيركب مع حد متحقّق منه رايح نفس الاتجاه، بختم برقم وكود تسليم. تابع نفس الطرد من عين الراكب والبراند والعميل.', 'A parcel rides with a verified person already going that way, under a numbered seal and a hand-over code. Follow one parcel through three pairs of eyes.') }, { og: 'how-it-works' }); }
 
 export default async function Page({ params }: PageProps) {
-  const l = (await params).locale, t = tFor(l); setRequestLocale(l);
+  const l = (await here(params)).locale, t = tFor(l); setRequestLocale(l);
   const clock = l === 'ar' ? ['١٠:٢٠', '١٠:٢٤', '١١:٠٠', '٢:١٥', '٤:٤٠', '٤:٤١'] : ['10:20', '10:24', '11:00', '2:15', '4:40', '4:41'];
   const cams: { name: string; bg: string; shots: [Img, string][] }[] = [
     { name: t('الراكب', 'The commuter'), bg: 'bg-mango', shots: [[student, t('في المحاضرة. الموبايل ساكت.', 'In a lecture. The phone is quiet.')], [match, t('وصله طرد على سكته، وشايف الأجرة والحجم والوزن.', 'A parcel on their route, with fee, size and weight.')], [strap, t('قبل. المشوار زي ما هو.', 'Accepted. The trip stays the same.')], [carry, t('استلم من النقطة وركب.', 'Picks up at the point and gets on.')], [hand, t('سلّم، والمستلم قال الكود.', 'Hands over, the recipient says the code.')], [settle, t('الأجرة نزلت في المحفظة.', 'The fee is in the wallet.')]] },

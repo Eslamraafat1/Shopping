@@ -1,3 +1,4 @@
+import { here } from '@/server/site';
 import { brand } from '@/config/brand';
 import { setRequestLocale } from 'next-intl/server';
 import { Go, Plain } from '@/components/site/go';
@@ -18,13 +19,13 @@ import { Refuse } from '@/components/scenes/refuse';
 import { Street } from '@/components/scenes/heroes';
 import type { PageProps } from '../page-props';
 
-export async function generateMetadata({ params }: PageProps) { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/commuters', { title: t(`اكسب من مشوارك اليومي مع ${brand.name.ar}`, 'Earn from your daily trip'), description: t('بتركب مترو أو ميكروباص كل يوم؟ خد طرد صغير رايح نفس الاتجاه. من ١٨ سنة، من غير عربية، والرفض ببلاش.', 'On the metro or a microbus every day? Take a small parcel going your way. For people 18 and over, no vehicle needed, and declining is free.') }, { og: 'commuters' }); }
+export async function generateMetadata({ params }: PageProps) { const l = (await here(params)).locale, t = tFor(l); return pageMeta(l, '/commuters', { title: t(`اكسب من مشوارك اليومي مع ${brand.name.ar}`, 'Earn from your daily trip'), description: t('بتركب مترو أو ميكروباص كل يوم؟ خد طرد صغير رايح نفس الاتجاه. من ١٨ سنة، من غير عربية، والرفض ببلاش.', 'On the metro or a microbus every day? Take a small parcel going your way. For people 18 and over, no vehicle needed, and declining is free.') }, { og: 'commuters' }); }
 const pay = (km: number, size: 'S' | 'M' = 'S') => priceShipment(defaultPricing, { size, km, mode: 'route', pointCount: 1, cod: 0 }).commuterPayout;
 /** day, minutes, km, size: an example week, priced by the real pricing engine. */
 const week: { d: number; go: number; back: number; jobs: { at: number; km: number; size: 'S' | 'M' }[] }[] = [{ d: 0, go: 480, back: 960, jobs: [{ at: 480, km: 11, size: 'S' }] }, { d: 1, go: 480, back: 960, jobs: [{ at: 480, km: 9, size: 'S' }, { at: 960, km: 14, size: 'M' }] }, { d: 2, go: 540, back: 900, jobs: [] }, { d: 3, go: 480, back: 960, jobs: [{ at: 960, km: 12, size: 'S' }] }, { d: 4, go: 480, back: 840, jobs: [{ at: 480, km: 16, size: 'M' }, { at: 840, km: 9, size: 'S' }] }];
 
 export default async function Page({ params }: PageProps) {
-  const l = (await params).locale, t = tFor(l), days = weekdays(l); setRequestLocale(l); let n = -1; const total = week.flatMap((w) => w.jobs).reduce((s, j) => s + pay(j.km, j.size), 0), count = week.flatMap((w) => w.jobs).length;
+  const l = (await here(params)).locale, t = tFor(l), days = weekdays(l); setRequestLocale(l); let n = -1; const total = week.flatMap((w) => w.jobs).reduce((s, j) => s + pay(j.km, j.size), 0), count = week.flatMap((w) => w.jobs).length;
   const need: [IconName, string, string][] = [['shield', t('١٨ سنة أو أكتر', '18 or over'), t('ومعاك بطاقة سارية. بنتحقق منها مرة، وبتتخزن مشفّرة.', 'With a valid ID. We check it once and store it encrypted.')], ['phone', t('موبايل عليه نت', 'A phone with data'), t('التطبيق بيشتغل على أندرويد وآيفون، وبيستحمل لما الشبكة تقطع.', 'The app runs on Android and iPhone and copes when the signal drops.')], ['line', t('مشوار ثابت، أو ساعتين فاضيين', 'A regular trip, or two free hours'), t('مش محتاج عربية ولا موتوسيكل ولا خبرة.', 'No car, no motorbike, no experience needed.')]];
   return (
     <>

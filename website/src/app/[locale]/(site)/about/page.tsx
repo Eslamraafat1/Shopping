@@ -1,3 +1,4 @@
+import { here } from '@/server/site';
 import { brand } from '@/config/brand';
 import { setRequestLocale } from 'next-intl/server';
 import { Crumbs, H2, NextStop, pad, Sec } from '@/components/pages/base';
@@ -14,9 +15,9 @@ import { Signs } from '@/components/scenes/mid';
 import { Parade } from '@/components/scenes/heroes';
 import type { PageProps } from '../page-props';
 
-export async function generateMetadata({ params }: PageProps) { const l = (await params).locale, t = tFor(l); return pageMeta(l, '/about', { title: t(`الفكرة ورا ${brand.name.ar}`, `The idea behind ${brand.name.en}`), description: t('ليه نشغّل رحلة جديدة لكل طرد والناس رايحة أصلًا؟ دي الفكرة، وده اللي بنلتزم بيه.', 'Why start a new journey for each parcel when people are already going? The idea, and what we hold ourselves to.') }, { og: 'about' }); }
+export async function generateMetadata({ params }: PageProps) { const l = (await here(params)).locale, t = tFor(l); return pageMeta(l, '/about', { title: t(`الفكرة ورا ${brand.name.ar}`, `The idea behind ${brand.name.en}`), description: t('ليه نشغّل رحلة جديدة لكل طرد والناس رايحة أصلًا؟ دي الفكرة، وده اللي بنلتزم بيه.', 'Why start a new journey for each parcel when people are already going? The idea, and what we hold ourselves to.') }, { og: 'about' }); }
 export default async function Page({ params }: PageProps) {
-  const l = (await params).locale, t = tFor(l); setRequestLocale(l);
+  const l = (await here(params)).locale, t = tFor(l); setRequestLocale(l);
   const hold: [string, string][] = [[t('مانخترعش مشوار', 'We do not invent a trip'), t('لو مفيش حد رايح، بنقولك مش النهارده. مابنزقّش حد يلف عشان طرد.', 'If nobody is going, we say not today. We never push someone to detour for a parcel.')], [t('الأجر قبل الموافقة', 'Pay before you say yes'), t('الرقم اللي بتشوفه في العرض هو اللي بتاخده. ومابنوعدش بدخل شهري.', 'The amount in the offer is the amount you get. And we promise no monthly income.')], [t('الخصوصية في الأساس', 'Privacy from the ground up'), t('مشوارك مايتعرضش لحد، وبيتك مايتكتبش، والأرقام مخفية.', 'Your trip is shown to nobody, your home is never written down, and phone numbers are hidden.')], [t('السجل مايتمسحش', 'The record is not erased'), t('كل تسليم وكل جنيه له سطر. الغلط بيتصلّح بسطر جديد، مش بمسح القديم.', 'Every hand-over and every pound has a line. A mistake is corrected with a new line, not by erasing the old one.')]];
   return (
     <>

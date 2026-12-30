@@ -1,3 +1,7 @@
 @keyframes hello-pass { from { transform: translateX(-18rem); } to { transform: translateX(110vw); } } @keyframes hello-bob { to { transform: translateY(-4%) rotate(.8deg); } }
 .hello-pass { transform: translateX(var(--rest)); } [data-motion='on'] .hello-pass { animation: hello-pass var(--t) var(--d) linear infinite; } [data-motion='on'] .hello-bob { animation: hello-bob .5s ease-in-out infinite alternate; }
 [dir='rtl'] .hello-street { scale: -1 1; }
+/* The title of a screen stands on its line, and the train pulls in once. */
+.head-line::before { content: ''; position: absolute; inset: auto 0 .35rem; height: .4rem; border-radius: 99px; background: var(--grout); }
+.head-line::after { content: ''; position: absolute; bottom: 0; inset-inline-start: 0; width: 4.5rem; height: 1.1rem; border-radius: .35rem .35rem .2rem .2rem; border: 3px solid var(--ink); background: repeating-linear-gradient(90deg, #fff 0 .7rem, var(--mango) .7rem 1rem); }
+[data-motion='on'] .head-line::after { animation: pull-in 1s cubic-bezier(.15, .8, .2, 1) backwards; } @keyframes pull-in { from { transform: translateX(calc(var(--flow, 1) * 60vw)); } }

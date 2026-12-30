@@ -15,11 +15,12 @@ import { growthApi } from './growth';
 import { openApi } from './open';
 import { operationsApi } from './operations';
 import { shippingApi } from './shipping';
+import { siteApi } from './site';
 
-export const endpoints: readonly Endpoint[] = [...openApi, ...shippingApi, ...commuterApi, ...companyApi, ...accountApi, ...operationsApi, ...growthApi, ...connectionsApi, ...networkApi];
+export const endpoints: readonly Endpoint[] = [...openApi, ...shippingApi, ...commuterApi, ...companyApi, ...accountApi, ...operationsApi, ...growthApi, ...connectionsApi, ...networkApi, ...siteApi];
 const BASE = '/api/v1';
 const MAX_BODY = 256 * 1024;
-const PHOTO_PATHS = /^\/(me\/commuter\/(documents|photo)|photos|companies\/[^/]+\/(logo|papers))$/;
+const PHOTO_PATHS = /^\/(me\/commuter\/(documents|photo)|photos|companies\/[^/]+\/(logo|papers)|admin\/site(\/images)?)$/;
 const MAX_PHOTO_BODY = 12 * 1024 * 1024;
 
 async function identify(db: Database, auth: Auth, request: Request): Promise<Actor | null> {

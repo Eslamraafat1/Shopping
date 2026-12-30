@@ -1,3 +1,4 @@
+import { here } from '@/server/site';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
@@ -23,11 +24,11 @@ type Props = { params: Promise<{ locale: Locale; slug: string }> };
 const read = cache(async (slug: string) => { await connection(); const all = await publicLines(); return { line: all.find((x) => x.slug === slug), others: all.filter((x) => x.slug !== slug) }; });
 const pictures: Record<string, Img> = { metro, bus, microbus: micro, train }, paint = { aubergine: '#6a1b52', mango: '#ffa91f', sky: '#1fa9d6', pistachio: '#a4cf3f' } as const, fill = { aubergine: 'bg-[#6a1b52] text-white', mango: 'bg-mango text-on-line', sky: 'bg-sky text-on-line', pistachio: 'bg-pistachio text-on-line' } as const;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale: l, slug } = await params, t = tFor(l), { line } = await read(slug); if (!line) return {}; const name = l === 'ar' ? line.nameAr : line.nameEn, ends = [line.stops[0]?.[l], line.stops.at(-1)?.[l]];
+  const { locale: l, slug } = await here(params), t = tFor(l), { line } = await read(slug); if (!line) return {}; const name = l === 'ar' ? line.nameAr : line.nameEn, ends = [line.stops[0]?.[l], line.stops.at(-1)?.[l]];
   return pageMeta(l, `/lines/${slug}`, { title: t(`توصيل من ${ends[0]} ${toPlace(ends[1] ?? '')}: المحطات والسعر`, `Delivery from ${ends[0]} to ${ends[1]}: stops and price`), description: t(`خط ${name} بالـ${modeName(line.mode, l)}: ${num(line.stops.length, l)} محطات، ${num(line.stops.at(-1)?.minute ?? 0, l)} دقيقة ركوب، وسعر الطرد الصغير والمتوسط.`, `The ${name} line by ${modeName(line.mode, l).toLowerCase()}: ${line.stops.length} stops, ${line.stops.at(-1)?.minute ?? 0} minutes riding, and prices for small and medium parcels.`) }, { og: 'lines', index: line.published && !!line.content?.[l] });
 }
 export default async function Page({ params }: Props) {
-  const { locale: l, slug } = await params, t = tFor(l); setRequestLocale(l); const { line, others } = await read(slug); if (!line || line.stops.length < 2) notFound();
+  const { locale: l, slug } = await here(params), t = tFor(l); setRequestLocale(l); const { line, others } = await read(slug); if (!line || line.stops.length < 2) notFound();
   const name = l === 'ar' ? line.nameAr : line.nameEn, stops = line.stops, first = stops[0]!, last = stops.at(-1)!, text = (line.published ? line.content?.[l] ?? '' : '').split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean), intro = text[0];
   const km = (a: typeof first, b: typeof first) => (distanceMeters(a, b) * 1.3) / 1000, cost = (a: typeof first, b: typeof first, size: 'S' | 'M' | 'L') => priceShipment(defaultPricing, { size, km: km(a, b), mode: 'route', pointCount: 0, cod: 0 }).companyPrice, pairs = stops.flatMap((a, i) => stops.slice(i + 1).map((b) => [a, b] as const));
   return (

@@ -36,7 +36,7 @@ export function open(host: HTMLElement, section: HTMLElement, build: Build, data
 }
 /** Bodies are shared between scenes and pages, so they are the one thing left alone here. */
 function free(scene: THREE.Scene): void {
-  scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; if (!m.geometry.userData.shared) m.geometry.dispose(); for (const x of [m.material].flat()) { const map = (x as THREE.MeshBasicMaterial).map; map?.dispose(); x.dispose(); } });
+  scene.traverse((o) => { const m = o as THREE.Mesh; if ((o as THREE.Points).isPoints) { const q = o as THREE.Points; q.geometry.dispose(); (q.material as THREE.Material).dispose(); return; } if (!m.isMesh) return; if (!m.geometry.userData.shared) m.geometry.dispose(); for (const x of [m.material].flat()) { const map = (x as THREE.MeshBasicMaterial).map; map?.dispose(); x.dispose(); } });
 }
 
 const walk = `attribute vec4 gait;/* phase, skirt, hold, how much they move */
